@@ -8,7 +8,7 @@ import {
 } from '@/broadcast/deliver';
 import type { BroadcastMediaBucket } from '@/broadcast/deliver';
 import { BROADCAST_PENDING_TTL_MILLISECONDS } from '@/broadcast/logic';
-import { createFakeApolloEnvironment } from '@/configuration/testing';
+import { createFakeCadmusEnvironment } from '@/configuration/testing';
 import { listPendingDeviceMessages } from '@/memory/pending';
 import type {
   PendingDeviceMessagePayload,
@@ -102,7 +102,7 @@ function parseJsonFrameList(frameList: readonly RecordedFrame[]): unknown[] {
     .map((frame) => JSON.parse(frame));
 }
 
-const fakeEnvironment = createFakeApolloEnvironment();
+const fakeEnvironment = createFakeCadmusEnvironment();
 const immediateWait = async () => {};
 
 function buildTestPcmBuffer(byteLength: number): ArrayBuffer {

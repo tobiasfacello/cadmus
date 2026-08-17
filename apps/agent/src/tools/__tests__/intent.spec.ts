@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
-import { createFakeApolloEnvironment } from '@/configuration/testing';
+import { createFakeCadmusEnvironment } from '@/configuration/testing';
 import { setFocusTool, clearFocusTool } from '@/tools/focus';
 import { setWeatherLocationTool } from '@/tools/location';
 import { rememberFactTool } from '@/tools/memory';
@@ -142,7 +142,7 @@ describe('intent tools', () => {
     const result = await rememberFactTool.handler(
       { content: 'tomo mate' },
       {
-        environment: createFakeApolloEnvironment(),
+        environment: createFakeCadmusEnvironment(),
         nowMilliseconds: 1,
         effects,
       },
@@ -154,7 +154,7 @@ describe('intent tools', () => {
   it('set_focus and clear_focus call effects', async () => {
     const effects = createRecordingEffects();
     const context = {
-      environment: createFakeApolloEnvironment(),
+      environment: createFakeCadmusEnvironment(),
       nowMilliseconds: 1,
       effects,
     };
@@ -166,7 +166,7 @@ describe('intent tools', () => {
   it('start_research and set_reminder call effects', async () => {
     const effects = createRecordingEffects();
     const context = {
-      environment: createFakeApolloEnvironment(),
+      environment: createFakeCadmusEnvironment(),
       nowMilliseconds: 1,
       effects,
     };
@@ -179,7 +179,7 @@ describe('intent tools', () => {
   it('list_reminders and cancel_reminder use effects', async () => {
     const effects = createRecordingEffects();
     const context = {
-      environment: createFakeApolloEnvironment(),
+      environment: createFakeCadmusEnvironment(),
       nowMilliseconds: Date.parse('2026-08-05T18:00:00.000Z'),
       effects,
     };
@@ -198,7 +198,7 @@ describe('intent tools', () => {
     const result = await cancelReminderTool.handler(
       {},
       {
-        environment: createFakeApolloEnvironment(),
+        environment: createFakeCadmusEnvironment(),
         nowMilliseconds: 1,
         effects: createRecordingEffects(),
       },
@@ -224,7 +224,7 @@ describe('intent tools', () => {
       const result = await setWeatherLocationTool.handler(
         { locationQuery: 'Córdoba' },
         {
-          environment: createFakeApolloEnvironment(),
+          environment: createFakeCadmusEnvironment(),
           nowMilliseconds: 1,
           effects,
         },
@@ -279,7 +279,7 @@ describe('intent tools', () => {
       const result = await weatherNowTool.handler(
         { locationQuery: 'Rosario' },
         {
-          environment: createFakeApolloEnvironment(),
+          environment: createFakeCadmusEnvironment(),
           nowMilliseconds: 1,
           effects,
         },
@@ -311,7 +311,7 @@ describe('intent tools', () => {
       const result = await weatherNowTool.handler(
         {},
         {
-          environment: createFakeApolloEnvironment(),
+          environment: createFakeCadmusEnvironment(),
           nowMilliseconds: 1,
           effects,
         },
@@ -333,7 +333,7 @@ describe('intent tools', () => {
       const result = await weatherNowTool.handler(
         {},
         {
-          environment: createFakeApolloEnvironment(),
+          environment: createFakeCadmusEnvironment(),
           nowMilliseconds: 1,
           effects,
         },
@@ -355,7 +355,7 @@ describe('intent tools', () => {
       const result = await weatherNowTool.handler(
         {},
         {
-          environment: createFakeApolloEnvironment(),
+          environment: createFakeCadmusEnvironment(),
           nowMilliseconds: 1,
           effects,
         },
@@ -378,7 +378,7 @@ describe('intent tools', () => {
     const result = await weatherNowTool.handler(
       {},
       {
-        environment: createFakeApolloEnvironment(),
+        environment: createFakeCadmusEnvironment(),
         nowMilliseconds: 1,
         effects,
       },

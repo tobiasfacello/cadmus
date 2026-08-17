@@ -26,7 +26,7 @@ import {
   notifyBackgroundResultInputSchema,
   retryInitiativeUtterancePayloadSchema,
 } from '@/agents/rpc';
-import { concatenateArrayBufferList, executeApolloTurn } from '@/agents/runtime';
+import { concatenateArrayBufferList, executeCadmusTurn } from '@/agents/runtime';
 import {
   deliverBroadcastAudio,
   deliverBroadcastText,
@@ -44,7 +44,7 @@ import {
 import {
   DEVICE_CONNECTION_TAG,
   hasDeviceConnectionTag,
-  resolveApolloConnectionRole,
+  resolveCadmusConnectionRole,
 } from '@/auth/role';
 import { isDeviceSharedSecretValid } from '@/auth/token';
 import {
@@ -85,7 +85,7 @@ import {
   consoleWeatherInputSchema,
 } from '@/console/rpc';
 import { buildConsoleStatusSnapshot, type ConsoleStatusSnapshot } from '@/console/status';
-import { APOLLO_TTS_VOICE } from '@/configuration/identity';
+import { CADMUS_TTS_VOICE } from '@/configuration/identity';
 import {
   clearDeskFocus,
   createInactiveDeskFocusState,
@@ -147,7 +147,7 @@ import {
 import { runOwnerMemoryConsolidation } from '@/memory/nightly';
 import { deletePendingDeviceMessage, listPendingDeviceMessages } from '@/memory/pending';
 import {
-  createApolloSessionManager,
+  createCadmusSessionManager,
   LEGACY_THREAD_SESSION_ID,
   rememberFactInSession,
 } from '@/memory/session';
@@ -306,7 +306,7 @@ export type DeskUiState =
   | 'focus'
   | 'dashboard';
 
-export type ApolloState = {
+export type CadmusState = {
   readonly uiState: DeskUiState;
   readonly speechMode: string;
   readonly focusEndsAt: number | null;
@@ -316,8 +316,8 @@ export type ApolloState = {
   readonly pendingConfirmSummary: string | null;
 };
 
-export class Apollo extends Agent<Env, ApolloState> {
-  initialState: ApolloState = {
+export class Cadmus extends Agent<Env, CadmusState> {
+  initialState: CadmusState = {
     uiState: 'idle',
     speechMode: 'default',
     focusEndsAt: null,
@@ -351,7 +351,7 @@ export class Apollo extends Agent<Env, ApolloState> {
 
   get sessionManager(): SessionManager {
     if (this.#sessionManager === undefined) {
-      this.#sessionManager = createApolloSessionManager(this, this.env);
+      this.#sessionManager = createCadmusSessionManager(this, this.env);
     }
     return this.#sessionManager;
   }
@@ -411,7 +411,7 @@ export class Apollo extends Agent<Env, ApolloState> {
       )
     `;
     // The SDK owns the server rows in cf_agents_mcp_servers; which of their
-    // tools Apollo may actually call is ours.
+    // tools Cadmus may actually call is ours.
     void this.sql`
       CREATE TABLE IF NOT EXISTS mcp_tool_settings (
         namespaced_name TEXT PRIMARY KEY,
@@ -422,7 +422,7 @@ export class Apollo extends Agent<Env, ApolloState> {
       )
     `;
     // Thread classification and summaries live outside the SDK's session
-    // tables so the SDK schema stays untouched by Apollo concerns.
+    // tables so the SDK schema stays untouched by Cadmus concerns.
     void this.sql`
       CREATE TABLE IF NOT EXISTS thread_meta (
         session_id TEXT PRIMARY KEY,
@@ -431,7 +431,7 @@ export class Apollo extends Agent<Env, ApolloState> {
         last_turn_at INTEGER NOT NULL
       )
     `;
-    this.#sessionManager = createApolloSessionManager(this, this.env);
+    this.#sessionManager = createCadmusSessionManager(this, this.env);
     const storedActiveThreadSessionId = await getSessionPreference(
       this.#sqlExecutor(),
       ACTIVE_THREAD_SESSION_PREFERENCE_KEY,
@@ -519,14 +519,14 @@ export class Apollo extends Agent<Env, ApolloState> {
     _connection: Connection,
     connectionContext: ConnectionContext,
   ): Promise<string[]> {
-    const connectionRole = await resolveApolloConnectionRole(
+    const connectionRole = await resolveCadmusConnectionRole(
       new URL(connectionContext.request.url),
       this.env,
     );
     return connectionRole === null ? [] : [connectionRole];
   }
 
-  // The SDK's own frames are not part of the Apollo protocol, and the firmware
+  // The SDK's own frames are not part of the Cadmus protocol, and the firmware
   // answers an unrecognized frame with an error.
   shouldSendProtocolMessages(
     connection: Connection,
@@ -604,7 +604,7 @@ export class Apollo extends Agent<Env, ApolloState> {
       console.error(
         JSON.stringify({
           level: 'error',
-          message: 'apollo_device_message_invalid',
+          message: 'cadmus_device_message_invalid',
           error: error instanceof Error ? error.message : String(error),
         }),
       );
@@ -685,7 +685,7 @@ export class Apollo extends Agent<Env, ApolloState> {
   }
 
   @callable()
-  async confirmAction(isApproved: boolean): Promise<ApolloState> {
+  async confirmAction(isApproved: boolean): Promise<CadmusState> {
     const connection = [...this.getConnections(DEVICE_CONNECTION_TAG)][0];
     if (connection === undefined) {
       return this.state;
@@ -911,7 +911,7 @@ export class Apollo extends Agent<Env, ApolloState> {
       connectionList: [...this.getConnections(DEVICE_CONNECTION_TAG)],
       sqlExecutor: this.#sqlExecutor(),
       environment: this.env,
-      ttsVoiceId: APOLLO_TTS_VOICE,
+      ttsVoiceId: CADMUS_TTS_VOICE,
       isMockVoice: this.env.MOCK_VOICE === '1',
       playChimeEffect: () => this.#broadcastPlayEffect('chime'),
     });
@@ -1153,14 +1153,14 @@ export class Apollo extends Agent<Env, ApolloState> {
   }
 
   @callable()
-  async setConsoleSpeechMode(rawInput: ConsoleSpeechModeInput): Promise<ApolloState> {
+  async setConsoleSpeechMode(rawInput: ConsoleSpeechModeInput): Promise<CadmusState> {
     const input = consoleSpeechModeInputSchema.parse(rawInput);
     await this.#assertDashboardSecret(input.secret);
     return this.setSpeechMode(input.speechModeId);
   }
 
   @callable()
-  async setSpeechMode(speechModeId: string): Promise<ApolloState> {
+  async setSpeechMode(speechModeId: string): Promise<CadmusState> {
     const speechMode = resolveDeskSpeechMode(speechModeId);
     await setSessionPreference(this.#sqlExecutor(), 'speechMode', speechMode.id);
     this.setState({
@@ -1238,7 +1238,7 @@ export class Apollo extends Agent<Env, ApolloState> {
       focusState: this.#currentFocusState(),
       environment: this.env,
       deviceId: this.name ?? 'default',
-      ttsVoiceId: APOLLO_TTS_VOICE,
+      ttsVoiceId: CADMUS_TTS_VOICE,
       isMockVoice: this.env.MOCK_VOICE === '1',
     });
   }
@@ -1258,7 +1258,7 @@ export class Apollo extends Agent<Env, ApolloState> {
       focusState: this.#currentFocusState(),
       environment: this.env,
       deviceId: this.name ?? 'default',
-      ttsVoiceId: APOLLO_TTS_VOICE,
+      ttsVoiceId: CADMUS_TTS_VOICE,
       isMockVoice: this.env.MOCK_VOICE === '1',
     });
   }
@@ -1332,7 +1332,7 @@ export class Apollo extends Agent<Env, ApolloState> {
         focusState: this.#currentFocusState(),
         environment: this.env,
         deviceId: this.name ?? 'default',
-        ttsVoiceId: APOLLO_TTS_VOICE,
+        ttsVoiceId: CADMUS_TTS_VOICE,
         isMockVoice: this.env.MOCK_VOICE === '1',
         announceKind: input.priority === 'critical' ? 'critical' : undefined,
       });
@@ -1835,7 +1835,7 @@ export class Apollo extends Agent<Env, ApolloState> {
           connectionList: [connection],
           mediaBucket: this.env.MEDIA,
           environment: this.env,
-          ttsVoiceId: APOLLO_TTS_VOICE,
+          ttsVoiceId: CADMUS_TTS_VOICE,
           isMockVoice: this.env.MOCK_VOICE === '1',
           playChimeEffect: () => this.#broadcastPlayEffect('chime'),
         });
@@ -2265,7 +2265,7 @@ export class Apollo extends Agent<Env, ApolloState> {
     const toolDefinitionMap = await this.#buildTurnToolDefinitionMap(deskToolEffects);
 
     try {
-      await executeApolloTurn(
+      await executeCadmusTurn(
         connection,
         {
           environment: this.env,
@@ -2307,7 +2307,7 @@ export class Apollo extends Agent<Env, ApolloState> {
       console.error(
         JSON.stringify({
           level: 'error',
-          message: 'apollo_turn_failed',
+          message: 'cadmus_turn_failed',
           deviceId,
           error: error instanceof Error ? error.message : String(error),
         }),
@@ -2340,11 +2340,11 @@ export class Apollo extends Agent<Env, ApolloState> {
   }
 }
 
-export async function authorizeApolloConnection(
+export async function authorizeCadmusConnection(
   request: Request,
   environment: Env,
 ): Promise<Response | undefined> {
-  const connectionRole = await resolveApolloConnectionRole(
+  const connectionRole = await resolveCadmusConnectionRole(
     new URL(request.url),
     environment,
   );

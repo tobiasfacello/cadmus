@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 
-const WAKE_PHRASE_LIST = ['heyapolo', 'heyapollo'] as const;
+// The device wake word is still the trained "Hey, Apólo" model, so both
+// spellings stay live alongside the current name.
+const WAKE_PHRASE_LIST = ['heyapolo', 'heyapollo', 'heycadmus'] as const;
 const WAKE_BUFFER_LIMIT = 24;
 const WAKE_ECHO_MILLISECONDS = 2600;
 const WAKE_PUNCTUATION_PATTERN = /^[,.;:!?¡¿'"‘’“”-]$/;

@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "apollo-console",
+  "name": "cadmus-console",
   "compatibility_date": "2026-08-05",
   "routes": [{ "pattern": "heyapollo.dev", "custom_domain": true }],
   "workers_dev": true,

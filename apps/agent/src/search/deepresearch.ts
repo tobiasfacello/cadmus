@@ -21,7 +21,7 @@ export async function runDeepResearchWithPerplexity(input: {
       {
         role: 'system',
         content:
-          `Sos Apollo en modo deep research. Hoy es ${formatCurrentDateTimeForPrompt(input.nowMilliseconds)}. ` +
+          `Sos Cadmus en modo deep research. Hoy es ${formatCurrentDateTimeForPrompt(input.nowMilliseconds)}. ` +
           'Investigá a fondo en la web priorizando información vigente y escribí un informe en markdown en español: resumen ejecutivo, hallazgos, matices/contradicciones, y sección Fuentes con links. Citá las fuentes y aclará la fecha de los datos cuando importe.',
       },
       { role: 'user', content: input.prompt },

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 import type { SessionMessage } from 'agents/experimental/memory/session';
 
-import { createFakeApolloEnvironment } from '@/configuration/testing';
+import { createFakeCadmusEnvironment } from '@/configuration/testing';
 import {
   compactThreadMessageList,
   mapRecentHistoryToChatMessageList,
@@ -36,7 +36,7 @@ function createFakeOpenRouterFetch(summaryText: string): typeof fetch {
 
 describe('compactThreadMessageList', () => {
   it('skips compaction entirely in mock voice mode', async () => {
-    const environment = createFakeApolloEnvironment({ MOCK_VOICE: '1' });
+    const environment = createFakeCadmusEnvironment({ MOCK_VOICE: '1' });
     const compactionResult = await compactThreadMessageList(
       environment,
       buildLongMessageList(30),
@@ -45,7 +45,7 @@ describe('compactThreadMessageList', () => {
   });
 
   it('leaves short threads untouched', async () => {
-    const environment = createFakeApolloEnvironment({ MOCK_VOICE: '0' });
+    const environment = createFakeCadmusEnvironment({ MOCK_VOICE: '0' });
     const compactionResult = await compactThreadMessageList(
       environment,
       buildLongMessageList(12),
@@ -54,7 +54,7 @@ describe('compactThreadMessageList', () => {
   });
 
   it('returns null when the compactable stretch has no spoken text', async () => {
-    const environment = createFakeApolloEnvironment({ MOCK_VOICE: '0' });
+    const environment = createFakeCadmusEnvironment({ MOCK_VOICE: '0' });
     const silentMessageList = Array.from({ length: 30 }, (unused, messageIndex) => ({
       id: `m${messageIndex}`,
       role: 'user' as const,
@@ -68,7 +68,7 @@ describe('compactThreadMessageList', () => {
   });
 
   it('summarizes the old stretch and keeps the recent tail out of it', async () => {
-    const environment = createFakeApolloEnvironment({ MOCK_VOICE: '0' });
+    const environment = createFakeCadmusEnvironment({ MOCK_VOICE: '0' });
     const messageList = buildLongMessageList(30);
     const compactionResult = await compactThreadMessageList(
       environment,
@@ -83,7 +83,7 @@ describe('compactThreadMessageList', () => {
   });
 
   it('returns null when the model produces an empty summary', async () => {
-    const environment = createFakeApolloEnvironment({ MOCK_VOICE: '0' });
+    const environment = createFakeCadmusEnvironment({ MOCK_VOICE: '0' });
     const compactionResult = await compactThreadMessageList(
       environment,
       buildLongMessageList(30),

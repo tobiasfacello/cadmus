@@ -78,14 +78,14 @@ export function flattenRecentHistoryToTranscript(
     if (spokenText.length === 0) {
       continue;
     }
-    const speakerLabel = message.role === 'user' ? 'Usuario' : 'Apollo';
+    const speakerLabel = message.role === 'user' ? 'Usuario' : 'Cadmus';
     lineList.push(`${speakerLabel}: ${spokenText}`);
   }
   return lineList.join('\n');
 }
 
 const EXTRACTION_SYSTEM_PROMPT = [
-  'Sos el módulo de memoria de Apollo, un asistente de escritorio. Analizás la',
+  'Sos el módulo de memoria de Cadmus, un asistente de escritorio. Analizás la',
   'transcripción reciente de conversaciones con su dueño y mantenés una lista de',
   'hechos duraderos sobre esa persona: preferencias, datos personales, contexto',
   'en curso (proyectos, trabajo, rutinas) y relaciones (personas, mascotas).',

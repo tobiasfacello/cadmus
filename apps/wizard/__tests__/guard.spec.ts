@@ -26,7 +26,7 @@ describe('findForbiddenPatternViolationList', () => {
   it('accepts allowed paths and matches case-insensitively', () => {
     const violationList = findForbiddenPatternViolationList({
       fileContentByRelativePath: new Map([
-        ['README.md', 'the hosted console at HeyApollo.dev/console'],
+        ['README.md', 'the hosted console at HeyCadmus.dev/console'],
         ['documentation/console/product.md', 'deployed at heyapollo.dev'],
       ]),
       ruleList,

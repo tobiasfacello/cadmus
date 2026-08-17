@@ -22,7 +22,7 @@ function isPlainLeftClick(event: MouseEvent<HTMLAnchorElement>): boolean {
 }
 
 const REPOSITORY_API_URL = 'https://api.github.com/repos/galfrevn/apollo';
-const STAR_COUNT_STORAGE_KEY = 'apollo:github-star-count';
+const STAR_COUNT_STORAGE_KEY = 'cadmus:github-star-count';
 const repositorySchema = z.object({ stargazers_count: z.number() });
 const storedStarCountSchema = z.coerce.number().int().nonnegative();
 
@@ -83,7 +83,7 @@ export function LandingNav() {
   const starCount = useGithubStarCount();
 
   return (
-    <nav aria-label="Apollo" className="fixed inset-x-0 top-0 z-10">
+    <nav aria-label="Cadmus" className="fixed inset-x-0 top-0 z-10">
       <div
         aria-hidden
         className="absolute inset-0 -bottom-4 bg-gradient-to-b from-background/70 to-background/0 backdrop-blur-md [mask-image:linear-gradient(to_bottom,black_40%,transparent)]"
@@ -101,7 +101,7 @@ export function LandingNav() {
           className="flex items-center gap-3 font-serif text-lg"
         >
           <Icons.LogoMark size={26} />
-          <span className="max-sm:hidden">Apollo</span>
+          <span className="max-sm:hidden">Cadmus</span>
         </a>
         <div className="flex items-center gap-4 text-sm text-muted-foreground sm:gap-7">
           <a

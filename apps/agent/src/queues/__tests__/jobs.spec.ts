@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'bun:test';
 
-import { parseApolloQueueJob } from '@/queues/jobs';
+import { parseCadmusQueueJob } from '@/queues/jobs';
 
-describe('apollo queue jobs', () => {
+describe('cadmus queue jobs', () => {
   it('parses index_memory job', () => {
-    const job = parseApolloQueueJob({
+    const job = parseCadmusQueueJob({
       type: 'index_memory',
       memoryId: 'm1',
       content: 'tomo mate',
@@ -17,7 +17,7 @@ describe('apollo queue jobs', () => {
   });
 
   it('defaults deviceId for background job', () => {
-    const job = parseApolloQueueJob({
+    const job = parseCadmusQueueJob({
       type: 'run_background',
       workflowName: 'apollo-background',
       prompt: 'investigá el clima',

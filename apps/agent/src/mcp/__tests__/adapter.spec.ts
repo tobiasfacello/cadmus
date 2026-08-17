@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
-import { createFakeApolloEnvironment } from '@/configuration/testing';
+import { createFakeCadmusEnvironment } from '@/configuration/testing';
 import { buildNamespacedMcpToolName } from '@/mcp/naming';
 import {
   buildInstalledMcpToolDefinitionList,
@@ -201,14 +201,14 @@ describe('installed mcp tool definitions', () => {
       callInstalledMcpTool,
     });
     const result = await definition?.handler(
-      { repository: 'example/apollo' },
-      { environment: createFakeApolloEnvironment(), nowMilliseconds: 0 },
+      { repository: 'example/cadmus' },
+      { environment: createFakeCadmusEnvironment(), nowMilliseconds: 0 },
     );
     expect(readCallList()).toEqual([
       {
         serverId: 'github',
         toolName: 'list_issues',
-        argumentRecord: { repository: 'example/apollo' },
+        argumentRecord: { repository: 'example/cadmus' },
       },
     ]);
     expect(result).toEqual({ ok: true, summary: 'done' });
@@ -222,7 +222,7 @@ describe('installed mcp tool definitions', () => {
     });
     const result = await definition?.handler(
       {},
-      { environment: createFakeApolloEnvironment(), nowMilliseconds: 0 },
+      { environment: createFakeCadmusEnvironment(), nowMilliseconds: 0 },
     );
     expect(result?.ok).toBe(false);
     expect(result?.summary).toContain('socket hang up');
@@ -268,7 +268,7 @@ describe('installed mcp tool definitions', () => {
     expect(() => definition?.buildConfirmSummary?.(circularArguments)).not.toThrow();
     expect(() => definition?.buildConfirmSummary?.(undefined)).not.toThrow();
     expect(() => definition?.buildConfirmSummary?.('not an object')).not.toThrow();
-    expect(definition?.buildConfirmSummary?.({ repository: 'apollo' })).toContain(
+    expect(definition?.buildConfirmSummary?.({ repository: 'cadmus' })).toContain(
       'GitHub: list_issues',
     );
   });

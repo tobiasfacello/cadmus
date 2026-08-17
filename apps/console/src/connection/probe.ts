@@ -2,13 +2,13 @@ import { z } from 'zod';
 
 const workerHealthSchema = z.object({
   ok: z.literal(true),
-  name: z.literal('apollo'),
+  name: z.literal('cadmus'),
 });
 
 export type WorkerProbeResult =
   | { readonly outcome: 'ok' }
   | { readonly outcome: 'unreachable' }
-  | { readonly outcome: 'not-apollo' };
+  | { readonly outcome: 'not-cadmus' };
 
 type FetchLike = (input: string) => Promise<Response>;
 
@@ -23,12 +23,12 @@ export async function probeWorkerHealth(
     return { outcome: 'unreachable' };
   }
   if (!response.ok) {
-    return { outcome: 'not-apollo' };
+    return { outcome: 'not-cadmus' };
   }
   try {
     const parsedBody = workerHealthSchema.safeParse(await response.json());
-    return parsedBody.success ? { outcome: 'ok' } : { outcome: 'not-apollo' };
+    return parsedBody.success ? { outcome: 'ok' } : { outcome: 'not-cadmus' };
   } catch {
-    return { outcome: 'not-apollo' };
+    return { outcome: 'not-cadmus' };
   }
 }

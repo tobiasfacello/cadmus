@@ -1,6 +1,6 @@
 # Broadcast
 
-Broadcast lets the owner speak through the desk from the console: type a phrase and Apollo reads it aloud in its own voice, or record audio and the device plays the owner's actual voice. It exists for leaving messages to whoever is near the desk when the owner is not — "vuelvo a las ocho" sounding in the room, not a notification on a phone.
+Broadcast lets the owner speak through the desk from the console: type a phrase and Cadmus reads it aloud in its own voice, or record audio and the device plays the owner's actual voice. It exists for leaving messages to whoever is near the desk when the owner is not — "vuelvo a las ocho" sounding in the room, not a notification on a phone.
 
 ## Delivery
 
@@ -18,7 +18,7 @@ A broadcast sent while the device is offline is not lost: text is stored as a pe
 
 ## Where the code lives
 
-`apps/agent/src/broadcast/` holds the pure upload/session logic (`logic.ts`) and the delivery orchestration (`deliver.ts`); the `@callable` wrappers sit in `apps/agent/src/agents/apollo.ts`. The console page is `apps/console/src/broadcast/` — recorder, upload client, and the panel UI.
+`apps/agent/src/broadcast/` holds the pure upload/session logic (`logic.ts`) and the delivery orchestration (`deliver.ts`); the `@callable` wrappers sit in `apps/agent/src/agents/cadmus.ts`. The console page is `apps/console/src/broadcast/` — recorder, upload client, and the panel UI.
 
 ## Navigation
 

@@ -14,8 +14,8 @@ Every list tool defaults to the list named `super` (`DEFAULT_LIST_NAME` in
 
 ## Storage
 
-Rows live in the `list_items` SQL table on the Apollo Durable Object (created in
-`onStart`, `apps/agent/src/agents/apollo.ts`): `id`, `list_name`, `content`, `created_at`. Helpers
+Rows live in the `list_items` SQL table on the Cadmus Durable Object (created in
+`onStart`, `apps/agent/src/agents/cadmus.ts`): `id`, `list_name`, `content`, `created_at`. Helpers
 are in `apps/agent/src/lists/store.ts`.
 
 ## Speaking a list

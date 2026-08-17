@@ -1,7 +1,7 @@
 import { describe, expect, it, mock } from 'bun:test';
 
 import {
-  createFakeApolloEnvironment,
+  createFakeCadmusEnvironment,
   createInMemoryPendingConfirmationSqlExecutor,
 } from '@/configuration/testing';
 import { DEFAULT_SANDBOX_COMMAND_TIMEOUT_MILLISECONDS } from '@/sandbox/runner';
@@ -49,7 +49,7 @@ mock.module('@cloudflare/sandbox', () => ({
   }),
 }));
 
-const fakeEnvironment = createFakeApolloEnvironment();
+const fakeEnvironment = createFakeCadmusEnvironment();
 
 describe('sandbox end-to-end wiring', () => {
   it('routes a sandbox call through confirmation, hibernation, and execution', async () => {
@@ -95,7 +95,7 @@ describe('sandbox end-to-end wiring', () => {
     expect(result.ok).toBe(true);
     expect(result.summary).toBe('4');
     expect(capturedSandboxCallList).toEqual([
-      { sandboxId: 'apollo-desk-01', code: 'print(2 + 2)' },
+      { sandboxId: 'cadmus-desk-01', code: 'print(2 + 2)' },
     ]);
 
     await deletePendingToolConfirmations(sqlExecutor);
@@ -128,7 +128,7 @@ describe('sandbox end-to-end wiring', () => {
     expect(result.ok).toBe(true);
     expect(capturedSandboxCallList).toEqual([
       {
-        sandboxId: 'apollo-desk-01',
+        sandboxId: 'cadmus-desk-01',
         command: 'ls /workspace',
         timeoutMilliseconds: DEFAULT_SANDBOX_COMMAND_TIMEOUT_MILLISECONDS,
       },

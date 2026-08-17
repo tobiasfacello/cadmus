@@ -59,7 +59,7 @@ describe('flattenRecentHistoryToTranscript', () => {
         parts: [{ type: 'text', text: '¿Cómo andás?' }],
       },
     ]);
-    expect(transcript).toBe('Usuario: Hola\nApollo: ¿Cómo andás?');
+    expect(transcript).toBe('Usuario: Hola\nCadmus: ¿Cómo andás?');
   });
 
   it('skips messages without spoken text', () => {
@@ -74,7 +74,7 @@ describe('flattenRecentHistoryToTranscript', () => {
 describe('parseMemoryExtractionResult', () => {
   const validExtractionJson = JSON.stringify(
     createExtraction({
-      newFactList: [{ content: 'Trabaja en Apollo', category: 'context' }],
+      newFactList: [{ content: 'Trabaja en Cadmus', category: 'context' }],
     }),
   );
 
@@ -289,10 +289,10 @@ describe('renderOwnerMemoryBlock', () => {
   it('groups facts under Spanish category headers', () => {
     const renderedBlock = renderOwnerMemoryBlock([
       createFact(),
-      createFact({ id: 'fact-2', content: 'Trabaja en Apollo', category: 'context' }),
+      createFact({ id: 'fact-2', content: 'Trabaja en Cadmus', category: 'context' }),
     ]);
     expect(renderedBlock).toBe(
-      'Preferencias:\n- Toma mate amargo\n\nContexto actual:\n- Trabaja en Apollo',
+      'Preferencias:\n- Toma mate amargo\n\nContexto actual:\n- Trabaja en Cadmus',
     );
   });
 

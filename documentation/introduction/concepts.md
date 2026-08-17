@@ -4,7 +4,7 @@ These terms show up throughout the handbook.
 
 ## Agent with a body
 
-Apollo behaves like a companion in the room rather than a chat thread: idle until you wake or hold-to-talk, then it listens, thinks, optionally confirms a tool, speaks, and returns to idle or focus/dashboard modes.
+Cadmus behaves like a companion in the room rather than a chat thread: idle until you wake or hold-to-talk, then it listens, thinks, optionally confirms a tool, speaks, and returns to idle or focus/dashboard modes.
 
 ## UI states
 
@@ -16,7 +16,7 @@ A turn is one user contribution (audio or text) processed into STT (when needed)
 
 ## Session
 
-Session state lives with the Apollo Durable Object: conversation memory, preferences, pending confirmations, and desk focus. It is not a stateless HTTP handler.
+Session state lives with the Cadmus Durable Object: conversation memory, preferences, pending confirmations, and desk focus. It is not a stateless HTTP handler.
 
 ## Tools
 

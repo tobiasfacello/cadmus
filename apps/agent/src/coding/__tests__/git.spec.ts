@@ -18,7 +18,7 @@ import {
 } from '@/coding/git';
 import { parseGithubRepositoryReference } from '@/github/repository';
 
-const apolloRepository = parseGithubRepositoryReference('example/apollo');
+const cadmusRepository = parseGithubRepositoryReference('example/cadmus');
 
 describe('quoteShellArgument', () => {
   it('neutralizes quotes and shell metacharacters', () => {
@@ -45,9 +45,9 @@ describe('buildBranchSlug', () => {
 });
 
 describe('buildCodingBranchName', () => {
-  it('namespaces the branch under apollo/ with a unique suffix', () => {
+  it('namespaces the branch under cadmus/ with a unique suffix', () => {
     expect(buildCodingBranchName('arreglar typo', () => 'a1b2c3d4')).toBe(
-      'apollo/arreglar-typo-a1b2c3d4',
+      'cadmus/arreglar-typo-a1b2c3d4',
     );
   });
 });
@@ -55,13 +55,13 @@ describe('buildCodingBranchName', () => {
 describe('git command builders', () => {
   it('clones the base branch shallowly without putting the token in the command', () => {
     const command = buildCloneCommand({
-      repository: apolloRepository,
+      repository: cadmusRepository,
       baseBranch: 'main',
     });
 
     expect(command).toContain('--depth 1');
     expect(command).toContain("--branch 'main'");
-    expect(command).toContain("'https://github.com/example/apollo.git'");
+    expect(command).toContain("'https://github.com/example/cadmus.git'");
     // The credential helper reads the token from the environment at run time,
     // so no secret is ever present in argv.
     expect(command).toContain(`$${CODING_TOKEN_ENVIRONMENT_NAME}`);
@@ -71,18 +71,18 @@ describe('git command builders', () => {
 
   it('configures the bot identity for the commit', () => {
     const command = buildConfigureIdentityCommand({
-      name: 'apollo[bot]',
-      email: '1+apollo[bot]@users.noreply.github.com',
+      name: 'cadmus[bot]',
+      email: '1+cadmus[bot]@users.noreply.github.com',
     });
-    expect(command).toContain("git config user.name 'apollo[bot]'");
+    expect(command).toContain("git config user.name 'cadmus[bot]'");
     expect(command).toContain(
-      "git config user.email '1+apollo[bot]@users.noreply.github.com'",
+      "git config user.email '1+cadmus[bot]@users.noreply.github.com'",
     );
   });
 
   it('quotes a branch name and a commit message that contain quotes', () => {
-    expect(buildCreateBranchCommand("apollo/it's-fine")).toBe(
-      "git checkout -b 'apollo/it'\\''s-fine'",
+    expect(buildCreateBranchCommand("cadmus/it's-fine")).toBe(
+      "git checkout -b 'cadmus/it'\\''s-fine'",
     );
     expect(buildCommitCommand("arreglar el bug de 'foo'")).toContain(
       "commit -m 'arreglar el bug de '\\''foo'\\'''",
@@ -98,10 +98,10 @@ describe('git command builders', () => {
 
   it('disables hooks on every command that runs in the publish sandbox', () => {
     const publishCommandList = [
-      buildCloneCommand({ repository: apolloRepository, baseBranch: 'main' }),
+      buildCloneCommand({ repository: cadmusRepository, baseBranch: 'main' }),
       buildApplyPatchCommand(),
       buildCommitCommand('fix: algo'),
-      buildPushBranchCommand('apollo/x-1'),
+      buildPushBranchCommand('cadmus/x-1'),
     ];
 
     for (const command of publishCommandList) {
@@ -110,8 +110,8 @@ describe('git command builders', () => {
   });
 
   it('pushes only the named branch, skipping hooks, and refuses an empty one', () => {
-    const command = buildPushBranchCommand('apollo/x-1');
-    expect(command).toContain("push --no-verify origin 'apollo/x-1'");
+    const command = buildPushBranchCommand('cadmus/x-1');
+    expect(command).toContain("push --no-verify origin 'cadmus/x-1'");
     expect(command).not.toContain('--force');
     expect(() => buildPushBranchCommand('   ')).toThrow();
   });

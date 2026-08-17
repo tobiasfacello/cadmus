@@ -10,7 +10,7 @@ import { encodeServerToDeviceMessage } from '@/protocol/schema';
 import { TTS_PCM_CHANNEL_COUNT, TTS_PCM_SAMPLE_RATE_HZ } from '@/voice/elevenlabs';
 import { sanitizeTextForSpeech } from '@/voice/sanitize';
 import { streamAudioChunksAtPlaybackPace } from '@/voice/stream';
-import { synthesizeApolloSpeech } from '@/voice/synthesize';
+import { synthesizeCadmusSpeech } from '@/voice/synthesize';
 
 export type DeskDeviceNotification =
   | { readonly type: 'reminder'; readonly message: string }
@@ -129,7 +129,7 @@ async function announceNotificationWithTts(input: {
   );
   const ttsAudio = input.isMockVoice
     ? encodeMockSpeechAudio(spokenText)
-    : await synthesizeApolloSpeech({
+    : await synthesizeCadmusSpeech({
         environment: input.environment,
         text: spokenText,
         voiceId: input.ttsVoiceId,

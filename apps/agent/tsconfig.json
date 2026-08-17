@@ -1,5 +1,5 @@
 {
-  "extends": ["@apollo/typescript-config/base.json", "agents/tsconfig"],
+  "extends": ["@cadmus/typescript-config/base.json", "agents/tsconfig"],
   "compilerOptions": {
     "types": ["bun"],
     "lib": ["es2023"],

@@ -434,7 +434,7 @@ async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response
 
 ## Development & Testing
 
-> **Does not apply to this repo.** Apollo tests with `bun test`, not Vitest — tests live
+> **Does not apply to this repo.** Cadmus tests with `bun test`, not Vitest — tests live
 > beside the code as `__tests__/*.spec.ts` and favor focused unit tests over the Workers
 > pool. Do not add `@cloudflare/vitest-pool-workers` here. The rest of this section is
 > upstream background only; see `documentation/operations/testing.md`.

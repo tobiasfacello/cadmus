@@ -1,8 +1,8 @@
 import type { GithubRepositoryReference } from '@/github/repository';
 
 export const CODING_WORKSPACE_PATH = '/workspace/repo';
-export const CODING_TOKEN_ENVIRONMENT_NAME = 'APOLLO_GITHUB_TOKEN';
-export const DISABLED_GIT_HOOKS_PATH = '/var/empty/apollo-no-hooks';
+export const CODING_TOKEN_ENVIRONMENT_NAME = 'CADMUS_GITHUB_TOKEN';
+export const DISABLED_GIT_HOOKS_PATH = '/var/empty/cadmus-no-hooks';
 export const CODING_PATCH_PATH = '/workspace/changes.patch';
 
 const BRANCH_SLUG_MAX_LENGTH = 40;
@@ -29,7 +29,7 @@ export function buildCodingBranchName(
   taskText: string,
   createSuffix: () => string = () => crypto.randomUUID().slice(0, 8),
 ): string {
-  return `apollo/${buildBranchSlug(taskText)}-${createSuffix()}`;
+  return `cadmus/${buildBranchSlug(taskText)}-${createSuffix()}`;
 }
 
 // Reads the token from the environment so it never lands in argv or the remote

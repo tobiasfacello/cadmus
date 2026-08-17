@@ -34,10 +34,10 @@ export const sandboxRunCodeTool: ToolDefinition = {
     return `Ejecutar código ${parsedArgs.language} en sandbox`;
   },
   async handler(args, context) {
-    const { runCodeInApolloSandbox } = await import('@/sandbox/runner');
+    const { runCodeInCadmusSandbox } = await import('@/sandbox/runner');
     const parsedArgs = sandboxRunCodeArgsSchema.parse(args);
     const deviceId = context.deviceId ?? 'default';
-    const result = await runCodeInApolloSandbox({
+    const result = await runCodeInCadmusSandbox({
       environment: context.environment,
       deviceId,
       code: parsedArgs.code,
@@ -69,10 +69,10 @@ export const sandboxExecTool: ToolDefinition = {
     return `Ejecutar en sandbox: ${parsedArgs.command}`;
   },
   async handler(args, context) {
-    const { execCommandInApolloSandbox } = await import('@/sandbox/runner');
+    const { execCommandInCadmusSandbox } = await import('@/sandbox/runner');
     const parsedArgs = sandboxExecArgsSchema.parse(args);
     const deviceId = context.deviceId ?? 'default';
-    const result = await execCommandInApolloSandbox({
+    const result = await execCommandInCadmusSandbox({
       environment: context.environment,
       deviceId,
       command: parsedArgs.command,

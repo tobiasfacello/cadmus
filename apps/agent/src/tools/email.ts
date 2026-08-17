@@ -9,7 +9,7 @@ const sendEmailArgsSchema = z.object({
 });
 
 // Safe without confirmation because the recipient is pinned to the owner's
-// address (APOLLO_OWNER_EMAIL): the model cannot email anyone else.
+// address (CADMUS_OWNER_EMAIL): the model cannot email anyone else.
 export const sendEmailTool: ToolDefinition = {
   name: 'send_email',
   safety: 'safe',
@@ -25,12 +25,12 @@ export const sendEmailTool: ToolDefinition = {
   },
   async handler(args, context) {
     const parsedArgs = sendEmailArgsSchema.parse(args);
-    const ownerEmailAddress = context.environment.APOLLO_OWNER_EMAIL;
+    const ownerEmailAddress = context.environment.CADMUS_OWNER_EMAIL;
     if (!context.environment.RESEND_API_KEY || !ownerEmailAddress) {
       return {
         ok: false,
         summary:
-          'El email no está configurado todavía (falta RESEND_API_KEY o APOLLO_OWNER_EMAIL).',
+          'El email no está configurado todavía (falta RESEND_API_KEY o CADMUS_OWNER_EMAIL).',
       };
     }
     try {

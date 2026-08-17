@@ -1,6 +1,6 @@
 # Coding
 
-Apollo can clone a GitHub repository, change it, run its tests, and open a pull request — by voice.
+Cadmus can clone a GitHub repository, change it, run its tests, and open a pull request — by voice.
 
 ## The shape of a run
 
@@ -10,7 +10,7 @@ Apollo can clone a GitHub repository, change it, run its tests, and open a pull 
 2. Clones fresh into `/workspace/repo` in the agent sandbox.
 3. Runs the agent loop (`apps/agent/src/coding/agent.ts`) with four tools: `list_files`, `read_file`, `write_file`, `run_command`.
 4. Extracts the agent's changes as a binary patch — no token involved.
-5. In a second, fresh sandbox: clones again, cuts an `apollo/<slug>-<id>` branch, applies the patch, commits as the bot, pushes, and opens the pull request.
+5. In a second, fresh sandbox: clones again, cuts an `cadmus/<slug>-<id>` branch, applies the patch, commits as the bot, pushes, and opens the pull request.
 6. Destroys both sandboxes.
 
 The result comes back through the same path as deep research: a short spoken summary, the full run log in R2, and a `background_result` on the wire.
@@ -18,7 +18,7 @@ The result comes back through the same path as deep research: a short spoken sum
 ## Naming a repository by voice
 
 Nobody dictates `owner/repo` out loud, so the tool accepts the name however the
-user says it — "apollo", "apollo firmware" — and resolves it against the App's
+user says it — "cadmus", "cadmus firmware" — and resolves it against the App's
 installation list (`resolveSpokenRepositoryReference`, `apps/agent/src/github/repository.ts`),
 ignoring case and separators. An exact name wins over a containment; an ambiguous
 name comes back as a spoken question listing the candidates, and an unknown one
@@ -34,7 +34,7 @@ Container disk is ephemeral — when an instance sleeps, it restarts with a fres
 
 ## Identity
 
-Commits and pull requests are authored by the GitHub App's bot, not by you, so Apollo's work is distinguishable from yours in `git log`. The identity is derived from the App at run time, not configured: `<slug>[bot]`, where the slug comes from `GET /app`, with a `<bot-user-id>+<slug>[bot]@users.noreply.github.com` address. So an App named "Apollo Desk" commits as `apollo-desk[bot]`. The id is the bot user's, not the App ID.
+Commits and pull requests are authored by the GitHub App's bot, not by you, so Cadmus's work is distinguishable from yours in `git log`. The identity is derived from the App at run time, not configured: `<slug>[bot]`, where the slug comes from `GET /app`, with a `<bot-user-id>+<slug>[bot]@users.noreply.github.com` address. So an App named "Cadmus Desk" commits as `cadmus-desk[bot]`. The id is the bot user's, not the App ID.
 
 Installation tokens last an hour, so one is minted immediately before the push rather than reused from clone time.
 
@@ -56,7 +56,7 @@ Installation tokens last an hour, so one is minted immediately before the push r
 | `OPENROUTER_CODING_MODEL` | Var, default `moonshotai/kimi-k3` |
 | `instance_type` | `standard-1` — `lite` cannot hold a clone plus an install |
 
-Create the App with **Contents: read & write**, **Pull requests: read & write**, **Metadata: read**, then install it on the repositories Apollo may touch.
+Create the App with **Contents: read & write**, **Pull requests: read & write**, **Metadata: read**, then install it on the repositories Cadmus may touch.
 
 ## Navigation
 

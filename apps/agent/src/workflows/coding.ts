@@ -39,22 +39,22 @@ import {
 import { chatWithOpenRouter } from '@/voice/llm';
 import type { notifyBackgroundResultInputSchema } from '@/agents/rpc';
 
-export type ApolloCodingParams = {
+export type CadmusCodingParams = {
   readonly repository: string;
   readonly task: string;
   readonly deviceId: string;
 };
 
-export type ApolloCodingResult = {
+export type CadmusCodingResult = {
   readonly summary: string;
   readonly pullRequestUrl?: string;
 };
 
-export class ApolloCoding extends WorkflowEntrypoint<Env, ApolloCodingParams> {
+export class CadmusCoding extends WorkflowEntrypoint<Env, CadmusCodingParams> {
   async run(
-    event: WorkflowEvent<ApolloCodingParams>,
+    event: WorkflowEvent<CadmusCodingParams>,
     step: WorkflowStep,
-  ): Promise<ApolloCodingResult> {
+  ): Promise<CadmusCodingResult> {
     // The tool layer already refuses to enqueue without the binding; this
     // guard covers instances created any other way (console, replays).
     if (this.env.Sandbox === undefined) {
@@ -261,7 +261,7 @@ export class ApolloCoding extends WorkflowEntrypoint<Env, ApolloCodingParams> {
               console.error(
                 JSON.stringify({
                   level: 'error',
-                  message: 'apollo_coding_sandbox_destroy_failed',
+                  message: 'cadmus_coding_sandbox_destroy_failed',
                   sandboxId,
                   error: error instanceof Error ? error.message : String(error),
                 }),
@@ -324,7 +324,7 @@ export class ApolloCoding extends WorkflowEntrypoint<Env, ApolloCodingParams> {
     summary: string,
     documentKey?: string,
   ): Promise<void> {
-    const apollo = await getAgentByName(this.env.Apollo, deviceId);
+    const cadmus = await getAgentByName(this.env.Cadmus, deviceId);
     const backgroundResultNotification: z.infer<
       typeof notifyBackgroundResultInputSchema
     > = {
@@ -334,7 +334,7 @@ export class ApolloCoding extends WorkflowEntrypoint<Env, ApolloCodingParams> {
     if (documentKey !== undefined) {
       backgroundResultNotification.documentKey = documentKey;
     }
-    await apollo.notifyBackgroundResult(backgroundResultNotification);
+    await cadmus.notifyBackgroundResult(backgroundResultNotification);
   }
 }
 
@@ -361,7 +361,7 @@ export function buildPullRequestBody(input: {
     input.changedFileSummary,
     '```',
     '',
-    '— Abierto por Apollo desde el escritorio. Revisá antes de mergear.',
+    '— Abierto por Cadmus desde el escritorio. Revisá antes de mergear.',
   ].join('\n');
 }
 
@@ -374,7 +374,7 @@ function buildRunLog(input: {
   readonly pullRequestUrl?: string;
 }): string {
   return [
-    `# Apollo — ${input.repositoryLabel}`,
+    `# Cadmus — ${input.repositoryLabel}`,
     '',
     `**Tarea:** ${input.taskText}`,
     `**Branch:** ${input.branchName}`,

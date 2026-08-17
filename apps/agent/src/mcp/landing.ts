@@ -22,7 +22,7 @@ export function buildMcpOauthLandingResponse(result: McpOauthCallbackResult): Re
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark" />
-    <title>Apollo — ${headline}</title>
+    <title>Cadmus — ${headline}</title>
   </head>
   <body style="margin:0;min-height:100dvh;display:grid;place-items:center;background:#0d0d0d;color:#fafafa;font-family:system-ui,sans-serif;">
     <main style="max-width:26rem;padding:2rem;text-align:center;">

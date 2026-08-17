@@ -3,42 +3,42 @@ import { describe, expect, it } from 'bun:test';
 import {
   DEVICE_CONNECTION_TAG,
   hasDeviceConnectionTag,
-  resolveApolloConnectionRole,
+  resolveCadmusConnectionRole,
 } from '@/auth/role';
-import { createFakeApolloEnvironment } from '@/configuration/testing';
+import { createFakeCadmusEnvironment } from '@/configuration/testing';
 
 function buildConnectionUrl(token?: string): URL {
-  const requestUrl = new URL('https://apollo.example/agents/apollo/desk');
+  const requestUrl = new URL('https://cadmus.example/agents/cadmus/desk');
   if (token !== undefined) {
     requestUrl.searchParams.set('token', token);
   }
   return requestUrl;
 }
 
-describe('apollo connection role', () => {
-  const environment = createFakeApolloEnvironment();
+describe('cadmus connection role', () => {
+  const environment = createFakeCadmusEnvironment();
 
   it('resolves the device secret to the device role', async () => {
     await expect(
-      resolveApolloConnectionRole(buildConnectionUrl('secret'), environment),
+      resolveCadmusConnectionRole(buildConnectionUrl('secret'), environment),
     ).resolves.toBe('device');
   });
 
   it('resolves the dashboard secret to the dashboard role', async () => {
     await expect(
-      resolveApolloConnectionRole(buildConnectionUrl('dashboard-secret'), environment),
+      resolveCadmusConnectionRole(buildConnectionUrl('dashboard-secret'), environment),
     ).resolves.toBe('dashboard');
   });
 
   it('rejects an unknown or absent token', async () => {
     await expect(
-      resolveApolloConnectionRole(buildConnectionUrl('nope'), environment),
+      resolveCadmusConnectionRole(buildConnectionUrl('nope'), environment),
     ).resolves.toBeNull();
     await expect(
-      resolveApolloConnectionRole(buildConnectionUrl(), environment),
+      resolveCadmusConnectionRole(buildConnectionUrl(), environment),
     ).resolves.toBeNull();
     await expect(
-      resolveApolloConnectionRole(buildConnectionUrl(''), environment),
+      resolveCadmusConnectionRole(buildConnectionUrl(''), environment),
     ).resolves.toBeNull();
   });
 
@@ -49,15 +49,15 @@ describe('apollo connection role', () => {
   });
 
   it('rejects every token when the matching secret is unset', async () => {
-    const environmentWithoutSecrets = createFakeApolloEnvironment({
+    const environmentWithoutSecrets = createFakeCadmusEnvironment({
       DEVICE_SHARED_SECRET: '',
       DASHBOARD_SHARED_SECRET: '',
     });
     await expect(
-      resolveApolloConnectionRole(buildConnectionUrl(''), environmentWithoutSecrets),
+      resolveCadmusConnectionRole(buildConnectionUrl(''), environmentWithoutSecrets),
     ).resolves.toBeNull();
     await expect(
-      resolveApolloConnectionRole(
+      resolveCadmusConnectionRole(
         buildConnectionUrl('dashboard-secret'),
         environmentWithoutSecrets,
       ),

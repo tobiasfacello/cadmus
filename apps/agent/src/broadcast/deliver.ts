@@ -18,7 +18,7 @@ import type {
 import type { MemorySqlExecutor } from '@/memory/store';
 import { encodeServerToDeviceMessage } from '@/protocol/schema';
 import { sanitizeTextForSpeech } from '@/voice/sanitize';
-import { synthesizeApolloSpeech } from '@/voice/synthesize';
+import { synthesizeCadmusSpeech } from '@/voice/synthesize';
 
 // The subset of R2Bucket the broadcast path touches, kept structural so the
 // spec can substitute an in-memory bucket.
@@ -181,7 +181,7 @@ async function speakBroadcastText(input: {
   const spokenText = sanitizeTextForSpeech(input.message);
   const speechAudio = input.isMockVoice
     ? encodeMockSpeechAudio(spokenText)
-    : await synthesizeApolloSpeech({
+    : await synthesizeCadmusSpeech({
         environment: input.environment,
         text: spokenText,
         voiceId: input.ttsVoiceId,

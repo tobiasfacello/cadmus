@@ -8,7 +8,7 @@ import { reportStep, runWrangler } from './shell';
 import { generateSharedSecret, parseDevelopmentVariableMap } from './vars';
 
 const DEVELOPMENT_VARIABLES_FILE = '.dev.vars';
-const DEPLOYMENT_STATE_FILE = '.apollo.json';
+const DEPLOYMENT_STATE_FILE = '.cadmus.json';
 const DEVICE_INSTANCE_NAME = 'desk';
 const GENERATED_SECRET_NAME_LIST = [
   'DEVICE_SHARED_SECRET',
@@ -52,11 +52,11 @@ async function runPreflight(): Promise<void> {
   const variableMap = await readDevelopmentVariableMap();
   const identityContent = await Bun.file('src/configuration/identity.ts').text();
   const isVoicePlaceholderEmpty = identityContent.includes(
-    "export const APOLLO_TTS_VOICE = '';",
+    "export const CADMUS_TTS_VOICE = '';",
   );
   if (isVoicePlaceholderEmpty && variableMap.get('MOCK_VOICE') !== '1') {
     console.log(
-      '[warn] APOLLO_TTS_VOICE in src/configuration/identity.ts is still empty — real TTS will fail. Fill it, or set MOCK_VOICE=1 for trial mode.',
+      '[warn] CADMUS_TTS_VOICE in src/configuration/identity.ts is still empty — real TTS will fail. Fill it, or set MOCK_VOICE=1 for trial mode.',
     );
   }
 }
@@ -153,7 +153,7 @@ async function probeDeviceHandshake(
   workerUrl: string,
   deviceSharedSecret: string,
 ): Promise<string> {
-  const webSocketUrl = `${workerUrl.replace(/^https/, 'wss')}/agents/apollo/${DEVICE_INSTANCE_NAME}?token=${encodeURIComponent(deviceSharedSecret)}`;
+  const webSocketUrl = `${workerUrl.replace(/^https/, 'wss')}/agents/cadmus/${DEVICE_INSTANCE_NAME}?token=${encodeURIComponent(deviceSharedSecret)}`;
   return new Promise((resolve, reject) => {
     const webSocket = new WebSocket(webSocketUrl);
     const timeoutHandle = setTimeout(() => {

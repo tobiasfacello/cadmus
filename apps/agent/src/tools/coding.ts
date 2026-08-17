@@ -28,7 +28,7 @@ export const listCodingRepositoriesTool: ToolDefinition = {
   name: 'list_coding_repositories',
   safety: 'safe',
   description:
-    'Lista los repositorios de GitHub donde Apollo puede programar (los que tienen el App instalado)',
+    'Lista los repositorios de GitHub donde Cadmus puede programar (los que tienen el App instalado)',
   parameters: {
     type: 'object',
     properties: {},
@@ -71,7 +71,7 @@ export const startCodingTaskTool: ToolDefinition = {
   safety: 'unsafe',
   description:
     'Clona un repositorio de GitHub en un sandbox, hace los cambios pedidos y abre un pull request (requiere confirmación). ' +
-    'Alcanza con el nombre del repo tal como lo dice el usuario (ej: "apollo"): se resuelve contra los repos instalados. ' +
+    'Alcanza con el nombre del repo tal como lo dice el usuario (ej: "cadmus"): se resuelve contra los repos instalados. ' +
     'Nunca le pidas al usuario una URL ni el formato owner/repo; ante la duda usá list_coding_repositories.',
   parameters: {
     type: 'object',

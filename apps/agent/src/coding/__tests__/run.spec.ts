@@ -63,10 +63,10 @@ function createFakeSandbox(
   };
 }
 
-const apolloRepository = parseGithubRepositoryReference('example/apollo');
+const cadmusRepository = parseGithubRepositoryReference('example/cadmus');
 const commitIdentity = {
-  name: 'apollo[bot]',
-  email: '1+apollo[bot]@users.noreply.github.com',
+  name: 'cadmus[bot]',
+  email: '1+cadmus[bot]@users.noreply.github.com',
 };
 
 describe('prepareCodingWorkspace', () => {
@@ -75,7 +75,7 @@ describe('prepareCodingWorkspace', () => {
 
     await prepareCodingWorkspace({
       sandbox,
-      repository: apolloRepository,
+      repository: cadmusRepository,
       baseBranch: 'main',
       installationToken: 'ghs_secrettoken',
     });
@@ -104,7 +104,7 @@ describe('prepareCodingWorkspace', () => {
     try {
       await prepareCodingWorkspace({
         sandbox,
-        repository: apolloRepository,
+        repository: cadmusRepository,
         baseBranch: 'main',
         installationToken: 'ghs_secrettoken',
       });
@@ -175,9 +175,9 @@ describe('publishCodingChanges', () => {
     const { sandbox, execList, writeList } = createFakeSandbox();
     await publishCodingChanges({
       sandbox,
-      repository: apolloRepository,
+      repository: cadmusRepository,
       baseBranch: 'main',
-      branchName: 'apollo/x-1',
+      branchName: 'cadmus/x-1',
       commitIdentity,
       commitMessage: 'fix: arreglar typo',
       patchText: 'diff --git a/src/index.ts b/src/index.ts\n',
@@ -192,10 +192,10 @@ describe('publishCodingChanges', () => {
     const commandList = execList.map((call) => call.command);
     expect(commandList[0]).toContain('clone');
     expect(commandList[1]).toContain('git config user.email');
-    expect(commandList[2]).toContain("checkout -b 'apollo/x-1'");
+    expect(commandList[2]).toContain("checkout -b 'cadmus/x-1'");
     expect(commandList[3]).toContain('apply --index');
     expect(commandList[4]).toContain('commit -m');
-    expect(commandList[5]).toContain("push --no-verify origin 'apollo/x-1'");
+    expect(commandList[5]).toContain("push --no-verify origin 'cadmus/x-1'");
     expect(writeList).toEqual([
       { path: CODING_PATCH_PATH, content: 'diff --git a/src/index.ts b/src/index.ts\n' },
     ]);

@@ -1,5 +1,5 @@
 {
-  "name": "@apollo/console",
+  "name": "@cadmus/console",
   "private": true,
   "type": "module",
   "scripts": {
@@ -33,7 +33,7 @@
     "zod": "^3.25.76"
   },
   "devDependencies": {
-    "@apollo/typescript-config": "workspace:*",
+    "@cadmus/typescript-config": "workspace:*",
     "@tailwindcss/vite": "^4.1.16",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",

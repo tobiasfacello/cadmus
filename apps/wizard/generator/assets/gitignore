@@ -3,4 +3,4 @@ node_modules/
 coverage/
 worker-configuration.d.ts
 .dev.vars
-.apollo.json
+.cadmus.json

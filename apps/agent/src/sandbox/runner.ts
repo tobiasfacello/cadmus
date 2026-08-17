@@ -1,6 +1,6 @@
 import { SANDBOX_UNAVAILABLE_SPOKEN_SUMMARY } from '@/sandbox/capability';
 import {
-  buildApolloSandboxId,
+  buildCadmusSandboxId,
   formatSandboxCodeSummary,
   type SandboxCodeLanguage,
 } from '@/sandbox/helpers';
@@ -20,7 +20,7 @@ export type SandboxCommandRunResult = {
   readonly exitCode: number;
 };
 
-export async function runCodeInApolloSandbox(input: {
+export async function runCodeInCadmusSandbox(input: {
   readonly environment: Env;
   readonly deviceId: string;
   readonly code: string;
@@ -36,7 +36,7 @@ export async function runCodeInApolloSandbox(input: {
     };
   }
   const { getSandbox } = await import('@cloudflare/sandbox');
-  const sandbox = getSandbox(sandboxNamespace, buildApolloSandboxId(input.deviceId), {
+  const sandbox = getSandbox(sandboxNamespace, buildCadmusSandboxId(input.deviceId), {
     normalizeId: true,
   });
   const codeContext = await sandbox.createCodeContext({
@@ -72,7 +72,7 @@ export async function runCodeInApolloSandbox(input: {
 
 export const DEFAULT_SANDBOX_COMMAND_TIMEOUT_MILLISECONDS = 30_000;
 
-export async function execCommandInApolloSandbox(input: {
+export async function execCommandInCadmusSandbox(input: {
   readonly environment: Env;
   readonly deviceId: string;
   readonly command: string;
@@ -89,7 +89,7 @@ export async function execCommandInApolloSandbox(input: {
     };
   }
   const { getSandbox } = await import('@cloudflare/sandbox');
-  const sandbox = getSandbox(sandboxNamespace, buildApolloSandboxId(input.deviceId), {
+  const sandbox = getSandbox(sandboxNamespace, buildCadmusSandboxId(input.deviceId), {
     normalizeId: true,
   });
   const execResult = await sandbox.exec(input.command, {

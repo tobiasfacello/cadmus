@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'bun:test';
 
-import { createFakeApolloEnvironment } from '@/configuration/testing';
+import { createFakeCadmusEnvironment } from '@/configuration/testing';
 import { sendEmailTool } from '@/tools/email';
 
 const originalFetch = globalThis.fetch;
@@ -14,16 +14,16 @@ describe('sendEmailTool', () => {
     const result = await sendEmailTool.handler(
       { subject: 'Hola', body: 'Probando' },
       {
-        environment: createFakeApolloEnvironment({
+        environment: createFakeCadmusEnvironment({
           RESEND_API_KEY: 'resend-key',
-          APOLLO_OWNER_EMAIL: undefined,
+          CADMUS_OWNER_EMAIL: undefined,
         }),
         nowMilliseconds: 0,
       },
     );
 
     expect(result.ok).toBe(false);
-    expect(result.summary).toContain('APOLLO_OWNER_EMAIL');
+    expect(result.summary).toContain('CADMUS_OWNER_EMAIL');
   });
 
   it('delivers to the configured owner address and nowhere else', async () => {
@@ -40,9 +40,9 @@ describe('sendEmailTool', () => {
     const result = await sendEmailTool.handler(
       { subject: 'Hola', body: 'Probando' },
       {
-        environment: createFakeApolloEnvironment({
+        environment: createFakeCadmusEnvironment({
           RESEND_API_KEY: 'resend-key',
-          APOLLO_OWNER_EMAIL: 'owner@example.com',
+          CADMUS_OWNER_EMAIL: 'owner@example.com',
         }),
         nowMilliseconds: 0,
       },

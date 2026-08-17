@@ -33,7 +33,7 @@ async function chooseVoice(identityContent: string): Promise<{
       const currentVoiceId = readCurrentTtsVoiceId(identityContent) ?? '';
       const chosenVoiceId = requireAnswer(
         await select({
-          message: 'Pick the voice Apollo speaks with',
+          message: 'Pick the voice Cadmus speaks with',
           options: [
             ...(currentVoiceId !== ''
               ? [{ value: currentVoiceId, label: 'Keep current', hint: currentVoiceId }]
@@ -177,7 +177,7 @@ export async function collectRealModeConfiguration(input: {
       );
       developmentVariablesContent = upsertDevelopmentVariable(
         developmentVariablesContent,
-        'APOLLO_OWNER_EMAIL',
+        'CADMUS_OWNER_EMAIL',
         ownerEmail,
       );
       emailLabel = `${picocolors.green('on')} ${picocolors.dim(`· reports to ${ownerEmail}`)}`;

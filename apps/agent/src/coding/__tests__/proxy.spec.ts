@@ -5,7 +5,7 @@ import {
   mintCodingProxyToken,
   verifyCodingProxyToken,
 } from '@/coding/proxy';
-import { createFakeApolloEnvironment } from '@/configuration/testing';
+import { createFakeCadmusEnvironment } from '@/configuration/testing';
 
 const OPENROUTER_API_KEY = 'sk-or-test-key';
 
@@ -78,14 +78,14 @@ describe('handleCodingLlmProxyRequest', () => {
       openRouterApiKey: OPENROUTER_API_KEY,
       nowMilliseconds: Date.now(),
     });
-    return new Request('https://apollo.example/coding-llm/v1/chat/completions', {
+    return new Request('https://cadmus.example/coding-llm/v1/chat/completions', {
       method: 'POST',
       headers: { authorization: `Bearer ${token}` },
       body: JSON.stringify(requestBody),
     });
   }
 
-  const environment = createFakeApolloEnvironment({
+  const environment = createFakeCadmusEnvironment({
     OPENROUTER_API_KEY,
   });
 
@@ -122,7 +122,7 @@ describe('handleCodingLlmProxyRequest', () => {
 
   it('rejects a missing token, a foreign model, and a stray path', async () => {
     const unauthorizedRequest = new Request(
-      'https://apollo.example/coding-llm/v1/chat/completions',
+      'https://cadmus.example/coding-llm/v1/chat/completions',
       { method: 'POST', body: '{}' },
     );
     const unauthorizedResponse = await handleCodingLlmProxyRequest(
@@ -151,7 +151,7 @@ describe('handleCodingLlmProxyRequest', () => {
     );
     expect(foreignModelResponse.status).toBe(403);
 
-    const strayPathRequest = new Request('https://apollo.example/coding-llm/v1/models', {
+    const strayPathRequest = new Request('https://cadmus.example/coding-llm/v1/models', {
       method: 'POST',
       body: '{}',
     });

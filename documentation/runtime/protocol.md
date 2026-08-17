@@ -33,7 +33,7 @@ focus mode as `critical`.
 Gesture meaning lives on the server, not the device: `tap` toggles the dashboard,
 `swipe_left` / `swipe_right` cycle the speech mode, and `double_tap` is deliberately a
 no-op (it used to mute the microphone and did so invisibly — see `#handleGesture` in
-`apps/agent/src/agents/apollo.ts`).
+`apps/agent/src/agents/cadmus.ts`).
 
 ## Server → device
 
@@ -116,7 +116,7 @@ normally. See [Deploy](../operations/deploy.md) for the R2 publishing steps.
 
 `abort` and `tts_aborted` are the two halves of barge-in:
 
-1. The device sends `abort` (today: a tap while Apollo is speaking)
+1. The device sends `abort` (today: a tap while Cadmus is speaking)
 2. The server sets a flag; the paced TTS loop checks it between chunks and stops sending
 3. The server sends `tts_aborted`
 

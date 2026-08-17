@@ -7,7 +7,7 @@ import { DeviceControls } from '@/device/controls';
 import { DEVICE_MESSAGES } from '@/device/copy';
 import { WeatherPanel } from '@/device/weather';
 
-import type { ApolloAgentHandle } from '@/agent/hook';
+import type { CadmusAgentHandle } from '@/agent/hook';
 import type { ConsoleRpc } from '@/agent/rpc';
 import type { ConsoleStatus } from '@/agent/schema';
 
@@ -23,7 +23,7 @@ export function DevicePage({
   agent,
   consoleRpc,
 }: {
-  readonly agent: ApolloAgentHandle;
+  readonly agent: CadmusAgentHandle;
   readonly consoleRpc: ConsoleRpc;
 }) {
   const deviceMessages = DEVICE_MESSAGES;

@@ -1,17 +1,17 @@
-# Apollo Starter
+# Cadmus Starter
 
-A personal agent with a body: this Cloudflare Worker handles voice turns, tools, memory, and background work for an ESP32 device (or any client speaking the Apollo protocol). Entry point `src/index.ts`.
+A personal agent with a body: this Cloudflare Worker handles voice turns, tools, memory, and background work for an ESP32 device (or any client speaking the Cadmus protocol). Entry point `src/index.ts`.
 
 **Read the skills first.** `.claude/skills/` holds the task playbooks — route by task before touching code:
 
 | Task | Skill |
 |---|---|
-| Deploy / provision / configure from zero | `apollo-setup` |
-| Wire contract, firmware or client debugging | `apollo-protocol` |
-| Write firmware or a client for new hardware | `apollo-firmware` |
-| Change voice, language, timezone, name, region | `apollo-persona` |
-| Add/remove tools, MCP servers, enable coding | `apollo-tooling` |
-| Debug a live deployment, OTA, costs, upgrades | `apollo-operate` |
+| Deploy / provision / configure from zero | `cadmus-setup` |
+| Wire contract, firmware or client debugging | `cadmus-protocol` |
+| Write firmware or a client for new hardware | `cadmus-firmware` |
+| Change voice, language, timezone, name, region | `cadmus-persona` |
+| Add/remove tools, MCP servers, enable coding | `cadmus-tooling` |
+| Debug a live deployment, OTA, costs, upgrades | `cadmus-operate` |
 
 For depth, the handbook lives in the upstream monorepo at https://github.com/galfrevn/apollo/tree/main/documentation and is meant to be read in order; its `reference/mapping.md` maps each topic to its `src/` folder.
 
@@ -21,14 +21,14 @@ For depth, the handbook lives in the upstream monorepo at https://github.com/gal
 bun run dev          # wrangler dev — uses the *preview* R2 bucket (apollo-media-preview)
 bun run check        # the quality gate: types + typecheck + test — must pass before a change is done
 bun run types        # regenerate worker-configuration.d.ts from wrangler.jsonc
-bun run bootstrap    # provision / secrets / deploy / verify (see apollo-setup)
+bun run bootstrap    # provision / secrets / deploy / verify (see cadmus-setup)
 bun run setup        # interactive human wizard wrapping the same bootstrap steps
 bun run probe        # protocol-level client for a live worker
 ```
 
 ## Architecture
 
-Durable Objects hold all state: `Apollo` (the agent, SQLite-backed), plus the `ApolloBackground` and `ApolloCoding` workflows. Bindings: `MEDIA` (R2), `VECTORIZE`, `APOLLO_QUEUE`. The `Sandbox` container binding is an opt-in (see `apollo-tooling`); without it the coding tools degrade with a spoken summary.
+Durable Objects hold all state: `Cadmus` (the agent, SQLite-backed), plus the `CadmusBackground` and `CadmusCoding` workflows. Bindings: `MEDIA` (R2), `VECTORIZE`, `CADMUS_QUEUE`. The `Sandbox` container binding is an opt-in (see `cadmus-tooling`); without it the coding tools degrade with a spoken summary.
 
 `src/` is grouped by capability — one folder per domain (`voice/`, `memory/`, `tools/`, `mcp/`, `ota/`, …), each holding single-word files. `configuration/` holds pure data only; `src/configuration/identity.ts` is the owner seam (voice id, timezone, weather default, email sender).
 
@@ -58,6 +58,6 @@ Two groups, blank line between, never mixed: **third-party** (Node builtins and 
 
 # Deployment gotchas
 
-- `wrangler types` turns each `vars` entry in `wrangler.jsonc` into a **literal** string type; `createFakeApolloEnvironment` in `src/configuration/testing.ts` must repeat the exact value or typecheck fails.
+- `wrangler types` turns each `vars` entry in `wrangler.jsonc` into a **literal** string type; `createFakeCadmusEnvironment` in `src/configuration/testing.ts` must repeat the exact value or typecheck fails.
 - The Vectorize index must be 1536 dimensions / cosine (pinned to the embedding model); a wrong-dims index fails silently at the first memory write.
 - The device instance name (`desk` by convention) is the last segment of the WebSocket URL — device and console must use the same one.

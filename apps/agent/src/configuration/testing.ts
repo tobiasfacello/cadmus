@@ -162,7 +162,7 @@ export async function buildTestRsaPrivateKeyPem(): Promise<string> {
   return `-----BEGIN PRIVATE KEY-----\n${base64Body}\n-----END PRIVATE KEY-----`;
 }
 
-export function createFakeApolloEnvironment(overrides: Partial<Env> = {}): Env {
+export function createFakeCadmusEnvironment(overrides: Partial<Env> = {}): Env {
   // SAFETY: specs read only the vars, secrets, and owner email above the
   // binding stubs; the empty binding objects exist to satisfy Env's shape and
   // are never invoked unless a test overrides them with a working fake.
@@ -181,11 +181,11 @@ export function createFakeApolloEnvironment(overrides: Partial<Env> = {}): Env {
     RESEND_API_KEY: '',
     GITHUB_APP_ID: '',
     GITHUB_APP_PRIVATE_KEY: '',
-    APOLLO_OWNER_EMAIL: 'owner@example.com',
-    Apollo: {} as Env['Apollo'],
+    CADMUS_OWNER_EMAIL: 'owner@example.com',
+    Cadmus: {} as Env['Cadmus'],
     MEDIA: {} as Env['MEDIA'],
     VECTORIZE: {} as Env['VECTORIZE'],
-    APOLLO_QUEUE: {} as Env['APOLLO_QUEUE'],
+    CADMUS_QUEUE: {} as Env['CADMUS_QUEUE'],
     BACKGROUND: {} as Env['BACKGROUND'],
     CODING: {} as Env['CODING'],
     Sandbox: {} as Env['Sandbox'],

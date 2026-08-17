@@ -84,7 +84,7 @@ GSAP is sanctioned only on the landing surface (`src/landing/`), never in the co
 
 ## Layout
 
-- **Rail** (`apps/console/src/layout/nav.tsx`) — fixed left, full height, `hidden md:flex`; 70px wide collapsed, expanding to 240px (`w-60`) on hover or focus. The expansion pushes: the shell animates the content column's `margin-left` from 70px to 240px in step with the rail, so nothing is ever covered. Three bands: 70px brand row (LogoMark + "Apollo Console"), nav list (h-10 square items, active = `border-border bg-active text-foreground`, inactive = `text-dim` borderless), 70px identity footer (device initial in a bordered `bg-accent` square, device name + worker host).
+- **Rail** (`apps/console/src/layout/nav.tsx`) — fixed left, full height, `hidden md:flex`; 70px wide collapsed, expanding to 240px (`w-60`) on hover or focus. The expansion pushes: the shell animates the content column's `margin-left` from 70px to 240px in step with the rail, so nothing is ever covered. Three bands: 70px brand row (LogoMark + "Cadmus Console"), nav list (h-10 square items, active = `border-border bg-active text-foreground`, inactive = `text-dim` borderless), 70px identity footer (device initial in a bordered `bg-accent` square, device name + worker host).
 - **Header** (`apps/console/src/layout/shell.tsx`) — sticky, 70px, `border-b bg-background/70 backdrop-blur-xl`, z-40. Left: LogoMark (mobile only) + search trigger; right: connection Chip (`Link up` live / `Linking` busy / `Unauthorized` down) + ghost disconnect button.
 - **Content** — everything offset `md:ml-[70px]`, animating to `md:ml-60` while the rail is expanded. Main is `px-4 py-6 md:px-8`. Section pages: `settle space-y-5`/`space-y-6`, full width. Overview: a single centered `mx-auto max-w-3xl space-y-8` column (greeting → insights → confirm/caption → tiles), vertically centered in the viewport below the header on md+. Device page: `lg:grid-cols-2 gap-6` — the 3D model centered in the left half (`min-h-[28rem]`), a self-centered stack of Mode / Volume & brightness / Weather location panels on the right. The jobs page adds `lg:mr-[calc(100vw/3)]` while its Sheet is open, squeezing in step with the panel.
 - **Mobile** — rail hidden; a `scrollbar-hide` horizontal chip row of h-9 square nav buttons under the header.
@@ -129,7 +129,7 @@ GSAP is sanctioned only on the landing surface (`src/landing/`), never in the co
 
 The founding brief, previously an HTML comment shipped inside `index.html` and moved here so visitors stop downloading it:
 
-> THESIS: Apollo's instrument panel — quiet grayscale surfaces where live device truth is the only emphasis; refuses the amber-accent pixel-console arrangement that preceded it.
+> THESIS: Cadmus's instrument panel — quiet grayscale surfaces where live device truth is the only emphasis; refuses the amber-accent pixel-console arrangement that preceded it.
 > OWN-WORLD: Monochrome dark: #0d0d0d ground, #0c0c0c cards, #1d1d1d hairlines, #fafafa ink, #878787/#666666 grays, red reserved for failure; Hedvig Letters Sans UI with a single serif greeting; square corners everywhere; elevation by 1px border; Material outline icons; 70px hover-expanding rail.
 > STORY: The owner connects, is greeted by their device with live insight sentences, scans stat tiles, and drills into sections to audit and control the agent.
 > FIRST VIEWPORT: Left icon rail; 70px header with search; centered column — serif greeting, dashed-underline insights, 3x2 stat tile grid.

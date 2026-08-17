@@ -1,8 +1,8 @@
-import { APOLLO_TTS_VOICE } from '@/configuration/identity';
+import { CADMUS_TTS_VOICE } from '@/configuration/identity';
 import type { DeskFocusState } from '@/focus/logic';
 import { recallMemoryRecords, type MemorySqlExecutor } from '@/memory/store';
 import { buildCurrentTimePromptNote } from '@/persona/clock';
-import { buildApolloSoulPrompt } from '@/persona/soul';
+import { buildCadmusSoulPrompt } from '@/persona/soul';
 import type { DeskUiEventName } from '@/session/machine';
 import { executeToolByName, resolvePendingToolConfirmation } from '@/tools/router';
 import type {
@@ -210,7 +210,7 @@ export async function runDeskTurn(input: TurnInput): Promise<TurnOutput> {
   const systemPromptBase =
     input.systemPromptOverride === undefined
       ? buildOpenRouterSystemPrompt({
-          soulSystemPrompt: buildApolloSoulPrompt(input.speechMode),
+          soulSystemPrompt: buildCadmusSoulPrompt(input.speechMode),
           memoryContentList,
           isFocusActive: input.focusState.active,
         })
@@ -283,7 +283,7 @@ export async function runDeskTurn(input: TurnInput): Promise<TurnOutput> {
         speculativeSegment = {
           text: firstClosedSegmentText,
           audioPromise: input.adapters
-            .tts(firstClosedSegmentText, APOLLO_TTS_VOICE)
+            .tts(firstClosedSegmentText, CADMUS_TTS_VOICE)
             .catch(() => undefined),
         };
       },
@@ -357,7 +357,7 @@ export async function runDeskTurn(input: TurnInput): Promise<TurnOutput> {
       : undefined;
   const ttsAudio =
     speculativeAudio ??
-    (await input.adapters.tts(targetFirstSegmentText, APOLLO_TTS_VOICE));
+    (await input.adapters.tts(targetFirstSegmentText, CADMUS_TTS_VOICE));
   uiEventList.push('SPEAK_DONE');
 
   return {

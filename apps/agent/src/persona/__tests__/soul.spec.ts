@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'bun:test';
 
-import { buildApolloSoulPrompt, buildInstalledToolPromptNote } from '@/persona/soul';
+import { buildCadmusSoulPrompt, buildInstalledToolPromptNote } from '@/persona/soul';
 
-describe('apollo soul prompt', () => {
-  it('always includes Apollo identity and shared tools base', () => {
-    const soulPrompt = buildApolloSoulPrompt('default');
-    expect(soulPrompt).toContain('Sos Apollo');
+describe('cadmus soul prompt', () => {
+  it('always includes Cadmus identity and shared tools base', () => {
+    const soulPrompt = buildCadmusSoulPrompt('default');
+    expect(soulPrompt).toContain('Sos Cadmus');
     expect(soulPrompt).toContain('remember_fact');
     expect(soulPrompt).toContain('weather_now');
     expect(soulPrompt).toContain('set_weather_location');
@@ -15,19 +15,19 @@ describe('apollo soul prompt', () => {
   });
 
   it('includes nerd technical register', () => {
-    expect(buildApolloSoulPrompt('nerd')).toContain('Modo nerd');
-    expect(buildApolloSoulPrompt('nerd')).toContain('técnico');
+    expect(buildCadmusSoulPrompt('nerd')).toContain('Modo nerd');
+    expect(buildCadmusSoulPrompt('nerd')).toContain('técnico');
   });
 
   it('includes playful slang guidance', () => {
-    const soulPrompt = buildApolloSoulPrompt('playful');
+    const soulPrompt = buildCadmusSoulPrompt('playful');
     expect(soulPrompt).toContain('Modo playful');
     expect(soulPrompt).toContain('boludo');
     expect(soulPrompt).toContain('nunca humilles');
   });
 
   it('includes warm closeness guidance', () => {
-    expect(buildApolloSoulPrompt('warm')).toContain('Modo warm');
+    expect(buildCadmusSoulPrompt('warm')).toContain('Modo warm');
   });
 });
 

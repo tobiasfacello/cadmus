@@ -3,7 +3,7 @@ import { z } from 'zod';
 import type { GithubRepositoryReference } from '@/github/repository';
 
 export const GITHUB_API_BASE_URL = 'https://api.github.com';
-export const GITHUB_API_USER_AGENT = 'apollo-desk-agent';
+export const GITHUB_API_USER_AGENT = 'cadmus-desk-agent';
 
 // GitHub rejects a JWT whose `exp` is more than 10 minutes out, and clocks
 // between here and GitHub drift, so the window stays deliberately short.
@@ -125,7 +125,7 @@ export async function resolveGithubInstallationId(input: {
 
   if (response.status === 404) {
     throw new Error(
-      `El GitHub App de Apollo no está instalado en ${input.repository.owner}/${input.repository.repository}`,
+      `El GitHub App de Cadmus no está instalado en ${input.repository.owner}/${input.repository.repository}`,
     );
   }
   if (!response.ok) {

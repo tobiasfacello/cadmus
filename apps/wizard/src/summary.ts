@@ -37,7 +37,7 @@ export function buildOutroMessage(input: {
   readonly isTrialMode: boolean;
 }): string {
   const outroLineList = [
-    picocolors.bold(picocolors.green('✦ Apollo is live')),
+    picocolors.bold(picocolors.green('✦ Cadmus is live')),
     '',
     `   ${picocolors.dim('Worker'.padEnd(10))}${picocolors.cyan(input.workerUrl)}`,
     `   ${picocolors.dim('Device'.padEnd(10))}${picocolors.cyan(input.deviceWebSocketUrl)}`,

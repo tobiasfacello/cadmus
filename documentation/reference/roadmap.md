@@ -20,7 +20,7 @@ screen goes back to just the face.
   one blocking request after `hold_end`/`audio_end` (`apps/agent/src/voice/stt.ts`). Needs streaming
   STT over the chunks already arriving on the WebSocket, plus an incremental caption message.
 - **Firmware**: closer than it looks. `application.cc` already has an `stt` handler that
-  renders a user caption, but the Apollo protocol never emits that type. Wire the branch,
+  renders a user caption, but the Cadmus protocol never emits that type. Wire the branch,
   and clear explicitly on end of turn — today captions only clear on the transition to Idle
   or on channel close.
 
@@ -37,7 +37,7 @@ and the 1.85C layout even declares a 150 px `qrcode` object, but nothing routes 
 Needs an auto-close timeout.
 
 The firmware currently discards the dashboard state on purpose ("dashboard has no UI yet",
-`apollo_protocol.cc`) while the server keeps pushing clock + weather on tap and refreshing
+`cadmus_protocol.cc`) while the server keeps pushing clock + weather on tap and refreshing
 every 30 minutes; that dashboard comes back in through here.
 
 ### 3. `long_press`
@@ -71,7 +71,7 @@ The server half landed 2026-08-12: external MCP servers install at runtime throu
 What is left is the page. Vite + React using `useAgent` from `agents/react`, served by an
 `assets` binding on the worker so one origin covers both the page and the WebSocket. The
 `DASHBOARD_SHARED_SECRET` it authenticates with is a deliberate placeholder for Cloudflare
-Access, which would replace `resolveApolloConnectionRole` and nothing else.
+Access, which would replace `resolveCadmusConnectionRole` and nothing else.
 
 Beyond the MCP installer, the panels worth having are the ones that explain rather than
 configure: which initiative candidates were suppressed and by which rule, what the
@@ -90,7 +90,7 @@ at the hour the owner actually shows up.
 
 ### 7. Curiosity loop
 
-Apollo occasionally asks a question of its own — "¿cómo salió la reunión?", "¿en qué andás
+Cadmus occasionally asks a question of its own — "¿cómo salió la reunión?", "¿en qué andás
 hoy?" — to fill gaps in its owner model. The mechanics already exist: session flow keeps the
 mic open when a turn ends with a question, and `turn_end { expectsReply }` steers it. What is
 missing is the impulse: a policy that, in a lull or at a natural turn boundary, decides a
@@ -111,7 +111,7 @@ listed and cancelled apart from the owner's.
 The coding engine already resolves the owner's repositories from the GitHub App installations
 (`list_coding_repositories`, `apps/agent/src/coding/`). Watch them: poll on a cron or take webhooks into
 the worker, and when CI goes red or a review is requested, announce it through the initiative
-engine and offer to act — "se rompió el build de apollo, ¿lo miro?". Acceptance flows through
+engine and offer to act — "se rompió el build de cadmus, ¿lo miro?". Acceptance flows through
 the Sí/No confirmation, which already replays the approval into the next LLM turn. Turns the
 coding stack from on-demand into a standing watch.
 
@@ -126,13 +126,13 @@ rides every `ui_state` — but the mapping is a pure lookup with `idle → neutr
 
 No commitment on any of these.
 
-- **Voice barge-in** — interrupting by *talking* over Apollo. Untested; the raw mic path has
+- **Voice barge-in** — interrupting by *talking* over Cadmus. Untested; the raw mic path has
   no AEC. Touch barge-in already works, so this is only the hands-free case. The VAD watchdog
   gives session flow an endpointer, but nothing listens during playback.
 - **Morning briefing** — weather plus the day's reminders at a fixed hour, on top of the
   existing reminder cron. Item 6 would pick the hour.
 - **Night mode** — minimum brightness, quieter effects, silenced notifications in a range.
-- **Multi-device** — the protocol already routes by `device_id`; formalize a second Apollo
+- **Multi-device** — the protocol already routes by `device_id`; formalize a second Cadmus
   with shared memory and reminders. Note that installed MCP servers are per-instance, so
   this needs a decision about what a second device inherits.
 

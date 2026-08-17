@@ -1,6 +1,6 @@
 # Persona
 
-Apollo’s voice is shaped by a soul prompt plus a selectable speech mode.
+Cadmus’s voice is shaped by a soul prompt plus a selectable speech mode.
 
 ## Soul
 

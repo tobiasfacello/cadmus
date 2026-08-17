@@ -1,6 +1,6 @@
 # Face
 
-Apollo's desk hardware (Waveshare ESP32-S3-Touch-LCD-1.85C-BOX) has a round 360×360 touch LCD. The server doesn't render pixels — it tells the device what to feel, and the device draws it.
+Cadmus's desk hardware (Waveshare ESP32-S3-Touch-LCD-1.85C-BOX) has a round 360×360 touch LCD. The server doesn't render pixels — it tells the device what to feel, and the device draws it.
 
 ## Design principle
 

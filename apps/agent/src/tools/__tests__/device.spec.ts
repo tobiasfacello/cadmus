@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 
 import {
-  createFakeApolloEnvironment,
+  createFakeCadmusEnvironment,
   createStubDeskToolEffects,
 } from '@/configuration/testing';
 import {
@@ -21,7 +21,7 @@ function createContextWithDeviceCallRecorder(
 ) {
   const callList: DeviceToolCallInput[] = [];
   const context: ToolExecutionContext = {
-    environment: createFakeApolloEnvironment(),
+    environment: createFakeCadmusEnvironment(),
     nowMilliseconds: 0,
     effects: createStubDeskToolEffects({
       callDeviceTool: async (input) => {
@@ -63,7 +63,7 @@ describe('set_volume', () => {
   it('fails without effects', async () => {
     const result = await setVolumeTool.handler(
       { volume: 10 },
-      { environment: createFakeApolloEnvironment(), nowMilliseconds: 0 },
+      { environment: createFakeCadmusEnvironment(), nowMilliseconds: 0 },
     );
     expect(result.ok).toBe(false);
   });

@@ -60,15 +60,15 @@ const opencodeConfigModelSchema = z.object({ model: z.string() });
 describe('buildOpencodeConfig', () => {
   it('points the provider at the worker proxy with the token as env reference', () => {
     const configText = buildOpencodeConfig({
-      proxyOrigin: 'https://apollo.example',
+      proxyOrigin: 'https://cadmus.example',
       modelId: 'moonshotai/kimi-k3',
     });
     const config = opencodeConfigModelSchema.parse(JSON.parse(configText));
 
-    expect(configText).toContain('https://apollo.example/coding-llm/v1');
-    expect(configText).toContain('{env:APOLLO_LLM_TOKEN}');
+    expect(configText).toContain('https://cadmus.example/coding-llm/v1');
+    expect(configText).toContain('{env:CADMUS_LLM_TOKEN}');
     expect(configText).not.toContain('sk-or');
-    expect(config.model).toBe('apollo/moonshotai/kimi-k3');
+    expect(config.model).toBe('cadmus/moonshotai/kimi-k3');
     expect(configText).toContain('"webfetch": "deny"');
   });
 });
@@ -81,7 +81,7 @@ describe('runOpencodeAgent', () => {
 
     const outcome = await runOpencodeAgent({
       sandbox,
-      proxyOrigin: 'https://apollo.example',
+      proxyOrigin: 'https://cadmus.example',
       proxyToken: 'wf-1.999.abc',
       modelId: 'moonshotai/kimi-k3',
       taskText: 'agregá un endpoint de status',
@@ -92,10 +92,10 @@ describe('runOpencodeAgent', () => {
     expect(writtenFileByPath[OPENCODE_SUMMARY_PATH]).toBe('');
     const execCall = execCallList[0];
     expect(execCall.command).toContain('opencode run');
-    expect(execCall.command).toContain("'apollo/moonshotai/kimi-k3'");
+    expect(execCall.command).toContain("'cadmus/moonshotai/kimi-k3'");
     expect(execCall.command).toContain('agregá un endpoint de status');
     expect(execCall.options?.cwd).toBe('/workspace/repo');
-    expect(execCall.options?.env?.APOLLO_LLM_TOKEN).toBe('wf-1.999.abc');
+    expect(execCall.options?.env?.CADMUS_LLM_TOKEN).toBe('wf-1.999.abc');
     expect(execCall.options?.env?.OPENCODE_CONFIG).toBe(OPENCODE_CONFIG_PATH);
     expect(outcome.summary).toBe('Agregué el endpoint y los tests pasan.');
     expect(outcome.didReachRoundLimit).toBe(false);
@@ -112,7 +112,7 @@ describe('runOpencodeAgent', () => {
 
     const outcome = await runOpencodeAgent({
       sandbox,
-      proxyOrigin: 'https://apollo.example',
+      proxyOrigin: 'https://cadmus.example',
       proxyToken: 't',
       modelId: 'moonshotai/kimi-k3',
       taskText: 'arreglá el formulario',
@@ -129,7 +129,7 @@ describe('runOpencodeAgent', () => {
     await expect(
       runOpencodeAgent({
         sandbox,
-        proxyOrigin: 'https://apollo.example',
+        proxyOrigin: 'https://cadmus.example',
         proxyToken: 't',
         modelId: 'moonshotai/kimi-k3',
         taskText: 'tarea',
@@ -142,7 +142,7 @@ describe('runOpencodeAgent', () => {
       modelId: 'moonshotai/kimi-k3',
       taskText: 'auditá el repo',
     });
-    expect(command).not.toContain('APOLLO_LLM_TOKEN=');
+    expect(command).not.toContain('CADMUS_LLM_TOKEN=');
     expect(command).toContain(OPENCODE_SUMMARY_PATH);
   });
 });

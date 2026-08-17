@@ -82,7 +82,7 @@ function renderBannerRow(row: BannerRow): string {
 function composeCompactBanner(taglineLabel: string): string {
   return [
     `   ${picocolors.bold(picocolors.yellow(OPEN_EYE_GLYPH_PAIR))}`,
-    `   ${picocolors.yellow('‾‾‾‾')}   ${picocolors.bold('apollo')} ${picocolors.dim('— your desk, listening')}`,
+    `   ${picocolors.yellow('‾‾‾‾')}   ${picocolors.bold('cadmus')} ${picocolors.dim('— your desk, listening')}`,
     `          ${picocolors.dim(taglineLabel)}`,
   ].join('\n');
 }

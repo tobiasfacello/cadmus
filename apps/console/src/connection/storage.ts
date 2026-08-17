@@ -1,7 +1,7 @@
 import { consoleConnectionSchema } from '@/connection/schema';
 import type { ConsoleConnection } from '@/connection/schema';
 
-const CONNECTION_STORAGE_KEY = 'apollo-console-connection';
+const CONNECTION_STORAGE_KEY = 'cadmus-console-connection';
 
 export function loadStoredConnection(storage: Storage): ConsoleConnection | null {
   const storedValue = storage.getItem(CONNECTION_STORAGE_KEY);

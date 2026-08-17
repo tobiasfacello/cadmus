@@ -2,10 +2,10 @@ import { useEffect } from 'react';
 
 import type { DocsChapterEntry } from '@/docs/catalog';
 
-export const DOCS_DOCUMENT_TITLE = 'Apollo | Handbook';
+export const DOCS_DOCUMENT_TITLE = 'Cadmus | Handbook';
 
 export const DOCS_DOCUMENT_DESCRIPTION =
-  'The Apollo handbook: how the agent works inside, from the voice turn to deployment.';
+  'The Cadmus handbook: how the agent works inside, from the voice turn to deployment.';
 
 export function useDocsMetadata(activeChapter: DocsChapterEntry | null): void {
   useEffect(() => {

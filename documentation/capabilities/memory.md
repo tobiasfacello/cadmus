@@ -1,6 +1,6 @@
 # Memory
 
-Apollo keeps both conversational session memory and longer-lived facts.
+Cadmus keeps both conversational session memory and longer-lived facts.
 
 ## Layers
 
@@ -28,7 +28,7 @@ embedding calls; keyword recall from the SQL store still works.
 ## Tables on the Durable Object
 
 `memories`, `session_prefs`, `pending_device_messages`, and `list_items` (see
-[Lists](lists.md)) are created in `onStart` (`apps/agent/src/agents/apollo.ts`).
+[Lists](lists.md)) are created in `onStart` (`apps/agent/src/agents/cadmus.ts`).
 
 ## Consolidación nocturna (owner memory)
 
@@ -49,7 +49,7 @@ under `ownerMemoryState`; an idle day (unchanged leaf) skips the LLM call, and
 `MOCK_VOICE=1` skips the run entirely.
 
 "¿Qué aprendiste de mí?" needs no tool: the block sits in the system prompt and the
-persona instructs Apollo to answer from it in first person (`apps/agent/src/persona/soul.ts`).
+persona instructs Cadmus to answer from it in first person (`apps/agent/src/persona/soul.ts`).
 
 ## Preferences
 

@@ -10,14 +10,14 @@ import { runDeepResearchWithPerplexity } from '@/search/deepresearch';
 import { buildResearchDocumentObjectKey } from '@/search/keys';
 import { synthesizeResearchSpokenSummary } from '@/search/synthesize';
 
-export type ApolloBackgroundParams = {
+export type CadmusBackgroundParams = {
   readonly prompt: string;
   readonly deviceId: string;
 };
 
-export class ApolloBackground extends WorkflowEntrypoint<Env, ApolloBackgroundParams> {
+export class CadmusBackground extends WorkflowEntrypoint<Env, CadmusBackgroundParams> {
   async run(
-    event: WorkflowEvent<ApolloBackgroundParams>,
+    event: WorkflowEvent<CadmusBackgroundParams>,
     step: WorkflowStep,
   ): Promise<{ readonly summary: string; readonly documentKey?: string }> {
     // Sonar plans and runs its own multi-source searches: one long step
@@ -38,9 +38,9 @@ export class ApolloBackground extends WorkflowEntrypoint<Env, ApolloBackgroundPa
     if (reportMarkdown.length === 0) {
       const failureSummary =
         'No pude conseguir fuentes web útiles para esa investigación.';
-      await step.do('notify-apollo-failure', async () => {
-        const apollo = await getAgentByName(this.env.Apollo, event.payload.deviceId);
-        await apollo.notifyBackgroundResult({
+      await step.do('notify-cadmus-failure', async () => {
+        const cadmus = await getAgentByName(this.env.Cadmus, event.payload.deviceId);
+        await cadmus.notifyBackgroundResult({
           prompt: event.payload.prompt,
           summary: failureSummary,
         });
@@ -65,7 +65,7 @@ export class ApolloBackground extends WorkflowEntrypoint<Env, ApolloBackgroundPa
     // owner's inbox. Best-effort: no email config (or a send failure) must not
     // sink the research that already succeeded.
     await step.do('email-report', async () => {
-      const ownerEmailAddress = this.env.APOLLO_OWNER_EMAIL;
+      const ownerEmailAddress = this.env.CADMUS_OWNER_EMAIL;
       if (!this.env.RESEND_API_KEY || !ownerEmailAddress) {
         return false;
       }
@@ -73,7 +73,7 @@ export class ApolloBackground extends WorkflowEntrypoint<Env, ApolloBackgroundPa
         await sendEmailWithResend({
           resendApiKey: this.env.RESEND_API_KEY,
           toAddress: ownerEmailAddress,
-          subject: `Informe de Apollo: ${event.payload.prompt.slice(0, 120)}`,
+          subject: `Informe de Cadmus: ${event.payload.prompt.slice(0, 120)}`,
           textBody: reportMarkdown,
         });
         return true;
@@ -81,7 +81,7 @@ export class ApolloBackground extends WorkflowEntrypoint<Env, ApolloBackgroundPa
         console.error(
           JSON.stringify({
             level: 'error',
-            message: 'apollo_research_email_failed',
+            message: 'cadmus_research_email_failed',
             error: error instanceof Error ? error.message : String(error),
           }),
         );
@@ -101,9 +101,9 @@ export class ApolloBackground extends WorkflowEntrypoint<Env, ApolloBackgroundPa
         }),
     );
 
-    await step.do('notify-apollo', async () => {
-      const apollo = await getAgentByName(this.env.Apollo, event.payload.deviceId);
-      await apollo.notifyBackgroundResult({
+    await step.do('notify-cadmus', async () => {
+      const cadmus = await getAgentByName(this.env.Cadmus, event.payload.deviceId);
+      await cadmus.notifyBackgroundResult({
         prompt: event.payload.prompt,
         summary: spokenSummary,
         documentKey,

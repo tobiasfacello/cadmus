@@ -91,7 +91,7 @@ async function confirmCloudflareAccount(): Promise<void> {
 async function runWizard(): Promise<void> {
   await playOpeningBanner({
     taglineLabel: await readSetupTaglineLabel(),
-    isReturningRun: existsSync('.apollo.json'),
+    isReturningRun: existsSync('.cadmus.json'),
   });
   intro(picocolors.bold("Let's give your agent a body"));
 
@@ -168,7 +168,7 @@ async function runWizard(): Promise<void> {
     });
   }
   note(
-    'Apollo ships speaking Rioplatense Spanish. Keeping it costs nothing;\nswapping language or voice later is a guided task — see .claude/skills/apollo-persona.',
+    'Cadmus ships speaking Rioplatense Spanish. Keeping it costs nothing;\nswapping language or voice later is a guided task — see .claude/skills/cadmus-persona.',
     'Persona',
   );
 
@@ -214,15 +214,15 @@ async function runWizard(): Promise<void> {
 
   const variableMap = parseDevelopmentVariableMap(developmentVariablesContent);
   let workerUrl = 'https://<your-worker>.workers.dev';
-  if (existsSync('.apollo.json')) {
+  if (existsSync('.cadmus.json')) {
     const deploymentState = deploymentStateSchema.safeParse(
-      JSON.parse(await Bun.file('.apollo.json').text()),
+      JSON.parse(await Bun.file('.cadmus.json').text()),
     );
     if (deploymentState.success && deploymentState.data.workerUrl !== undefined) {
       workerUrl = deploymentState.data.workerUrl;
     }
   }
-  const deviceWebSocketUrl = `${workerUrl.replace(/^https/, 'wss')}/agents/apollo/desk?token=<DEVICE_SHARED_SECRET>`;
+  const deviceWebSocketUrl = `${workerUrl.replace(/^https/, 'wss')}/agents/cadmus/desk?token=<DEVICE_SHARED_SECRET>`;
   outro(
     buildOutroMessage({
       workerUrl,
@@ -234,7 +234,7 @@ async function runWizard(): Promise<void> {
 
 if (!process.stdout.isTTY) {
   console.log(
-    'No interactive terminal detected — use `bun run bootstrap all` (see .claude/skills/apollo-setup).',
+    'No interactive terminal detected — use `bun run bootstrap all` (see .claude/skills/cadmus-setup).',
   );
   process.exitCode = 1;
 } else {

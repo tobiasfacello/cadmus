@@ -1,17 +1,17 @@
 ---
-name: apollo-firmware
-description: Build a body for Apollo — write firmware or any client (a different ESP32 board, a screenless speaker, a button instead of touch, a Python or desktop client) that talks to the Apollo worker. Use when porting to new hardware, implementing mic/speaker/wake/telemetry/OTA on a device, or validating a client against the simulator before hardware exists.
+name: cadmus-firmware
+description: Build a body for Cadmus — write firmware or any client (a different ESP32 board, a screenless speaker, a button instead of touch, a Python or desktop client) that talks to the Cadmus worker. Use when porting to new hardware, implementing mic/speaker/wake/telemetry/OTA on a device, or validating a client against the simulator before hardware exists.
 ---
 
-# Building a body for Apollo
+# Building a body for Cadmus
 
-Doctrine: **the firmware adapts to Apollo, never the reverse.** The worker's wire contract is fixed; every body — whatever its hardware — implements some subset of it. The reference implementation is https://github.com/galfrevn/apollo-firmware, firmware for one specific board (Waveshare ESP32-S3 Touch LCD 1.85C V2). It is a reference, not a dependency: nothing in this starter requires that board, that screen, or a screen at all.
+Doctrine: **the firmware adapts to Cadmus, never the reverse.** The worker's wire contract is fixed; every body — whatever its hardware — implements some subset of it. The reference implementation is https://github.com/galfrevn/apollo-firmware, firmware for one specific board (Waveshare ESP32-S3 Touch LCD 1.85C V2). It is a reference, not a dependency: nothing in this starter requires that board, that screen, or a screen at all.
 
-The full wire contract (every message, every field) lives in the `apollo-protocol` skill (`.claude/skills/apollo-protocol`) and `documentation/runtime/protocol.md`; the executable truth is `src/protocol/schema.ts`. This skill does not repeat those tables — it tells you which subset to implement and in what order.
+The full wire contract (every message, every field) lives in the `cadmus-protocol` skill (`.claude/skills/cadmus-protocol`) and `documentation/runtime/protocol.md`; the executable truth is `src/protocol/schema.ts`. This skill does not repeat those tables — it tells you which subset to implement and in what order.
 
 ## Transport basics
 
-- Connect: `wss://<host>/agents/apollo/desk?token=<DEVICE_SHARED_SECRET>`. The token rides in the query string on both the websocket and the OTA routes (an accepted exposure; it appears in device logs).
+- Connect: `wss://<host>/agents/cadmus/desk?token=<DEVICE_SHARED_SECRET>`. The token rides in the query string on both the websocket and the OTA routes (an accepted exposure; it appears in device logs).
 - Control messages are JSON text frames, validated with Zod on the server — **strict on device→server** (send exactly the schema; unknown types or bad fields fail parse). Every device message carries `ts` (nonnegative integer); `hello` also carries `deviceId`.
 - Server→device: the client must **tolerate unknown message types and absent optional fields**. Optional fields stay optional — missing caption, emotion, accentColor, focus seconds are normal.
 - Audio rides alongside as raw binary frames, no JSON wrapper, direction inferred from context (uplink while listening, downlink inside a `tts_start` run).
@@ -47,7 +47,7 @@ Pick exactly ONE listen entry path to start: `hold_start`/`hold_end`, or `wake`/
 
 That is a complete conversational body. Everything below is optional rungs, each independent:
 
-- **Gestures** — send `gesture` with `tap` / `double_tap` / `swipe_left` / `swipe_right`. Meaning lives on the server (tap toggles the dashboard, swipes cycle the speech mode, `double_tap` is deliberately a no-op). Two contextual exceptions the client resolves itself: a tap *while Apollo is speaking* is sent as `abort` (barge-in), a tap *while listening* is sent as `listen_cancel` (discard the open session, no turn runs).
+- **Gestures** — send `gesture` with `tap` / `double_tap` / `swipe_left` / `swipe_right`. Meaning lives on the server (tap toggles the dashboard, swipes cycle the speech mode, `double_tap` is deliberately a no-op). Two contextual exceptions the client resolves itself: a tap *while Cadmus is speaking* is sent as `abort` (barge-in), a tap *while listening* is sent as `listen_cancel` (discard the open session, no turn runs).
 - **Telemetry** — send `telemetry` right after connect, then every 60 seconds, and immediately on a charging edge. Every payload field (`battery` 0–100 int, `charging`, `volume`, `wifiRssi`, `firmwareVersion`) is optional; omit what the hardware cannot measure. The server stamps a fresh snapshot (≤5 min old) into the prompt and announces low battery at ≤15% (30-min cooldown, re-armed by charging or recovery to 25%).
 - **Confirm flow** — render `confirm_request { id, summary, expiresAt }`, answer with `confirm { ok, ts }`, drop the screen on `confirm_close { id, reason: resolved | expired | orphaned }`.
 - **ui_state rendering** — `state` is one of `idle | listening | thinking | confirm | speaking | focus | dashboard`; also carries `speechMode`, optional `caption`, `focusRemainingSec` / `focusStartedAt` / `focusEndsAt` (epoch seconds — pushes are event-driven, count down locally between them), `emotion`, `accentColor`.
@@ -105,7 +105,7 @@ Deploy (or `wrangler dev`) with the `MOCK_VOICE=1` var. Then:
 `scripts/probe.ts` is a working reference client:
 
 ```
-bun run probe -- --url wss://<host>/agents/apollo/desk --token <secret> --text "hola"
+bun run probe -- --url wss://<host>/agents/cadmus/desk --token <secret> --text "hola"
 ```
 
 To fake mic input at the protocol level (no microphone involved): send `hold_start`, then binary frames of s16le 16 kHz mono PCM (any ≥8000 bytes — even generated silence-plus-tone — since MOCK_VOICE never transcribes it), then `hold_end`. The full listen→turn→TTS-run→`turn_end` cycle runs against your client exactly as it will with real voice.

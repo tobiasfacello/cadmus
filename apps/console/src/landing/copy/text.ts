@@ -2,7 +2,7 @@ import type { LandingMessages } from '@/landing/copy/messages';
 
 export const LANDING_MESSAGES: LandingMessages = {
   metadata: {
-    documentTitle: 'Apollo | The brain for physical agents',
+    documentTitle: 'Cadmus | The brain for physical agents',
     documentDescription:
       'The open source brain for physical voice agents. It listens, remembers, and gets things done. You bring the body, you pick its name, and it runs on infrastructure you own.',
   },
@@ -15,7 +15,7 @@ export const LANDING_MESSAGES: LandingMessages = {
     lineOne: 'The brain for',
     lineTwo: 'physical agents',
     subhead:
-      'Not every agent belongs in a chat window. Apollo is the open source brain that gives one a voice, a memory, and a face. You bring the body it speaks through.',
+      'Not every agent belongs in a chat window. Cadmus is the open source brain that gives one a voice, a memory, and a face. You bring the body it speaks through.',
   },
   showcase: {
     actIndexLabel: '01 · Listen',
@@ -24,13 +24,13 @@ export const LANDING_MESSAGES: LandingMessages = {
       lead: 'An agent in a tab waits for you to come to it. This one listens from across the room: you say its name and ',
       emphasis: 'it wakes, listens, and answers out loud',
       trail:
-        '. The name is yours to pick. I called mine Apollo, and the face on its screen stays with me through the whole turn.',
+        '. The name is yours to pick. I called mine Cadmus, and the face on its screen stays with me through the whole turn.',
     },
     exchangeCellLabel: 'A full turn',
     conversationTurnList: [
       {
         speakerLabel: 'Wake word',
-        spokenText: '“Hey, Apollo.”',
+        spokenText: '“Hey, Cadmus.”',
         isReply: false,
       },
       {
@@ -39,7 +39,7 @@ export const LANDING_MESSAGES: LandingMessages = {
         isReply: false,
       },
       {
-        speakerLabel: 'Apollo',
+        speakerLabel: 'Cadmus',
         spokenText:
           '“Two things: the design review at four, and watering the plant behind you.”',
         isReply: true,
@@ -66,7 +66,7 @@ export const LANDING_MESSAGES: LandingMessages = {
     liveAnswersCaption:
       'It searches the web and tells you only the part you need to hear.',
     codingCellLabel: 'Coding agent',
-    codingTerminalText: 'apollo run · opening a pull request',
+    codingTerminalText: 'cadmus run · opening a pull request',
     codingCaption:
       'You ask for a change, it works in a sandbox and tells you when the pull request is ready.',
     toolsCellLabel: 'Your tools',
@@ -195,7 +195,7 @@ export const LANDING_MESSAGES: LandingMessages = {
     terminalCaption: 'About five minutes. Trial mode works with zero API keys.',
     agentPromptLabel: 'Paste into any agent that reads AGENTS.md',
     agentPrompt:
-      'Run `bun create heyapollo`, open the new folder, read AGENTS.md, and follow the apollo-setup skill to provision my account and deploy. I will paste API keys into .dev.vars myself; never ask for them in chat.',
+      'Run `bun create heyapollo`, open the new folder, read AGENTS.md, and follow the cadmus-setup skill to provision my account and deploy. I will paste API keys into .dev.vars myself; never ask for them in chat.',
     agentCaption: 'Keys never enter the chat; they go straight into .dev.vars.',
     copyCommandLabel: 'Copy the command',
     copyPromptLabel: 'Copy the prompt',
@@ -203,7 +203,7 @@ export const LANDING_MESSAGES: LandingMessages = {
   },
   footer: {
     echoWordList: ['Give', 'it', 'a', 'body'],
-    wakePhrase: '“Hey, Apollo.”',
+    wakePhrase: '“Hey, Cadmus.”',
     builtByPrefix: 'Built by ',
   },
 };

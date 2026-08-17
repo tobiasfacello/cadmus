@@ -1,11 +1,11 @@
 ---
-name: apollo-tooling
-description: Add, remove, or gate Apollo's voice-tool capabilities — writing a new ToolDefinition, wiring it into the catalog and operating prompt, the safe/unsafe confirmation doctrine, connecting MCP servers, or enabling the coding/sandbox opt-in (Containers, GitHub App, CODING_PROXY_ORIGIN).
+name: cadmus-tooling
+description: Add, remove, or gate Cadmus's voice-tool capabilities — writing a new ToolDefinition, wiring it into the catalog and operating prompt, the safe/unsafe confirmation doctrine, connecting MCP servers, or enabling the coding/sandbox opt-in (Containers, GitHub App, CODING_PROXY_ORIGIN).
 ---
 
-# Apollo tooling: capabilities in and out
+# Cadmus tooling: capabilities in and out
 
-Tools are how Apollo acts beyond talking. Built-ins live one file per concern under `src/tools/`, assembled in `src/tools/catalog.ts`, dispatched by `src/tools/router.ts`. Read `documentation/capabilities/tools.md` first; `documentation/reference/mapping.md` maps every topic to its folder.
+Tools are how Cadmus acts beyond talking. Built-ins live one file per concern under `src/tools/`, assembled in `src/tools/catalog.ts`, dispatched by `src/tools/router.ts`. Read `documentation/capabilities/tools.md` first; `documentation/reference/mapping.md` maps every topic to its folder.
 
 ## The safety doctrine
 
@@ -13,7 +13,7 @@ Every `ToolDefinition` declares `safety: 'safe' | 'unsafe'` (`src/tools/types.ts
 
 `buildConfirmSummary` is required in practice for every `unsafe` tool, and it doubles as the argument gate: the router calls it *before* creating the confirmation, it must `parse` the args with the tool's own Zod schema, and a throw comes back as an ordinary retryable tool error (`No pude preparar la confirmación de ${toolName}: argumentos inválidos`) instead of failing the turn. Without it the device shows the useless default `Confirmar ${toolName}`.
 
-**Structural safety beats prompt safety.** A tool earns `safe` by construction, never by instructions in the prompt. The canonical example is `send_email` (`src/tools/email.ts`, rationale in `documentation/capabilities/email.md`): the recipient is not a parameter — it is pinned to the `APOLLO_OWNER_EMAIL` secret — so the blast radius of a hallucinated call is one email to the owner's own inbox. Same pattern elsewhere: `set_weather_location` only persists on an explicit ask; `remove_from_list` requires an item match or an explicit `clearAll`. Anything genuinely destructive or able to reach a third party must be `unsafe` with a real `buildConfirmSummary`. Never "fix" safety by adding prompt text.
+**Structural safety beats prompt safety.** A tool earns `safe` by construction, never by instructions in the prompt. The canonical example is `send_email` (`src/tools/email.ts`, rationale in `documentation/capabilities/email.md`): the recipient is not a parameter — it is pinned to the `CADMUS_OWNER_EMAIL` secret — so the blast radius of a hallucinated call is one email to the owner's own inbox. Same pattern elsewhere: `set_weather_location` only persists on an explicit ask; `remove_from_list` requires an item match or an explicit `clearAll`. Anything genuinely destructive or able to reach a third party must be `unsafe` with a real `buildConfirmSummary`. Never "fix" safety by adding prompt text.
 
 ## Adding a tool
 
@@ -84,7 +84,7 @@ Repo conventions apply: long descriptive identifiers, booleans `is/has/should`, 
 
 2. **Register it** in `src/tools/catalog.ts`: import, and append to the array in `listBuiltinToolDefinitionList()`.
 
-3. **Name it in the operating prompt.** Add a clause to `apolloOperatingBasePrompt` in `src/persona/soul.ts`, e.g. `'tech_news para titulares de tecnología. '`. This is not optional: as the comment above `buildInstalledToolPromptNote` states, the base prompt names every builtin in prose — a builtin absent from the prose reaches the model through the function schema alone and gets picked far less reliably. Match the existing register (rioplatense Spanish, terse, verb-first).
+3. **Name it in the operating prompt.** Add a clause to `cadmusOperatingBasePrompt` in `src/persona/soul.ts`, e.g. `'tech_news para titulares de tecnología. '`. This is not optional: as the comment above `buildInstalledToolPromptNote` states, the base prompt names every builtin in prose — a builtin absent from the prose reaches the model through the function schema alone and gets picked far less reliably. Match the existing register (rioplatense Spanish, terse, verb-first).
 
 4. **Test it** beside the code: `src/tools/__tests__/news.spec.ts`. Test exported pure helpers directly (`src/tools/__tests__/dollar.spec.ts` is the model — it asserts exact spoken strings):
 
@@ -110,7 +110,7 @@ Four deletions, mirror of adding — `dollar_rate` as the worked example:
 
 1. `src/tools/catalog.ts` — remove the `dollarRateTool` import and its array entry.
 2. Delete `src/tools/dollar.ts` and its backing module `src/rates/dollar.ts` (one tool per file means removal is a file deletion, not surgery).
-3. `src/persona/soul.ts` — remove the prose clause (`'dollar_rate para cotizaciones del dólar. '`); a prompt that promises a tool the catalog no longer has teaches the model to call `Herramienta desconocida`. Prompt-prose edits are the `apollo-persona` skill's territory — cross-reference it if you are reshaping more than the one clause.
+3. `src/persona/soul.ts` — remove the prose clause (`'dollar_rate para cotizaciones del dólar. '`); a prompt that promises a tool the catalog no longer has teaches the model to call `Herramienta desconocida`. Prompt-prose edits are the `cadmus-persona` skill's territory — cross-reference it if you are reshaping more than the one clause.
 4. Delete `src/tools/__tests__/dollar.spec.ts`, then `bun run check`.
 
 Also drop the tool's line from `documentation/capabilities/tools.md` if you keep the handbook current.
@@ -121,7 +121,7 @@ Also drop the tool's line from `documentation/capabilities/tools.md` if you keep
 
 **Outbound — installed servers.** The owner connects external MCP servers at runtime, no deploy. `@callable()` RPC on the Durable Object: `installMcpServer` (returns `READY` or `AUTHENTICATING` + `authUrl` for OAuth), `uninstallMcpServer`, `listMcpServers`, `enableMcpTool`/`disableMcpTool`. URLs must be absolute `https` (`src/mcp/servers.ts`). A newly installed server contributes **nothing** — every tool is opt-in by name (`mcp_tool_settings` table, `src/mcp/settings.ts`), because a model choosing among seventy tools picks worse than one choosing among thirty. Installed tools reach the model as `mcp_{serverId}_{toolName}_{hash}` (sanitized to `/^[A-Za-z0-9_]+$/`, capped at 64 chars, hash of the raw identity — `src/mcp/naming.ts`); nothing ever parses the name back apart, and built-ins are appended last so an installed server can never capture a catalog name. Safety default: an installed tool is `unsafe` unless the server marks it `readOnlyHint`, and never enabled if it marks `destructiveHint`; the owner can override per tool. Server tool descriptions land in the system prompt verbatim — install servers you would give a shell to.
 
-**Inbound — the device bridge** (`src/mcp/bridge.ts`). Apollo calls tools *on the firmware* over the device WebSocket using MCP `tools/call` framing with integer request ids. The catalog wrappers `set_volume`, `set_brightness`, `device_status` (`src/tools/device.ts`) forward to the firmware's `self.*` tools — `self.audio_speaker.set_volume`, `self.screen.set_brightness`, `self.get_device_status`. To surface a new firmware capability, add a `self.*` tool in firmware, then a thin catalog wrapper going through `context.effects.callDeviceTool`.
+**Inbound — the device bridge** (`src/mcp/bridge.ts`). Cadmus calls tools *on the firmware* over the device WebSocket using MCP `tools/call` framing with integer request ids. The catalog wrappers `set_volume`, `set_brightness`, `device_status` (`src/tools/device.ts`) forward to the firmware's `self.*` tools — `self.audio_speaker.set_volume`, `self.screen.set_brightness`, `self.get_device_status`. To surface a new firmware capability, add a `self.*` tool in firmware, then a thin catalog wrapper going through `context.effects.callDeviceTool`.
 
 ## Enabling coding (the sandbox opt-in)
 
@@ -131,7 +131,7 @@ The starter ships with sandbox/coding **off**: no `containers` block, no `Sandbo
 
 **Runbook:**
 
-1. Add to `wrangler.jsonc` — the `containers` block, the extra Durable Object binding alongside the existing `Apollo` one, and a new migration tag appended after the last existing tag (`"v2"` if the starter still has only `"v1"`; never edit shipped tags):
+1. Add to `wrangler.jsonc` — the `containers` block, the extra Durable Object binding alongside the existing `Cadmus` one, and a new migration tag appended after the last existing tag (`"v2"` if the starter still has only `"v1"`; never edit shipped tags):
 
 ```jsonc
 "containers": [
@@ -158,7 +158,7 @@ The starter ships with sandbox/coding **off**: no `containers` block, no `Sandbo
 
 3. **Create the GitHub App** (Settings → Developer settings → GitHub Apps):
    - Permissions: **Contents: read & write**, **Pull requests: read & write**, **Metadata: read**. Nothing else.
-   - Install it on exactly the repositories Apollo may touch — the installation list *is* the allowlist; anything else fails at `GET /repos/{owner}/{repo}/installation` before a container boots.
+   - Install it on exactly the repositories Cadmus may touch — the installation list *is* the allowlist; anything else fails at `GET /repos/{owner}/{repo}/installation` before a container boots.
    - Generate a private key. GitHub hands out PKCS#1 (`BEGIN RSA PRIVATE KEY`) and WebCrypto needs PKCS#8, so convert first:
 
 ```bash
@@ -167,7 +167,7 @@ openssl pkcs8 -topk8 -inform PEM -outform PEM -nocrypt -in key.pem -out key-pkcs
 
 4. **Secrets**, through the same bootstrap path as the rest (`bunx wrangler secret put <NAME>`): `GITHUB_APP_ID` (the App's numeric id) and `GITHUB_APP_PRIVATE_KEY` (the converted PKCS#8 PEM). Commits and PRs will be authored as `<app-slug>[bot]`, not as you.
 
-5. **Deploy**, then set `CODING_PROXY_ORIGIN` — ordering matters. The opencode engine inside the sandbox calls back to the worker's own `/coding-llm/v1/chat/completions` route (`src/coding/proxy.ts`), so the value must be *this deployment's own* `https` origin (e.g. `https://apollo.example.workers.dev` or your custom domain) — and you only know that URL after the first deploy. Until it is set, coding runs but falls back to the legacy hand-rolled agent loop (`src/workflows/coding.ts`: opencode requires `CODING_ENGINE !== 'legacy'` *and* a defined proxy origin). Set it as a secret and redeploy. The proxy exists so the real `OPENROUTER_API_KEY` never enters the sandbox — it only sees a short-lived HMAC token, pinned to `OPENROUTER_CODING_MODEL`.
+5. **Deploy**, then set `CODING_PROXY_ORIGIN` — ordering matters. The opencode engine inside the sandbox calls back to the worker's own `/coding-llm/v1/chat/completions` route (`src/coding/proxy.ts`), so the value must be *this deployment's own* `https` origin (e.g. `https://cadmus.example.workers.dev` or your custom domain) — and you only know that URL after the first deploy. Until it is set, coding runs but falls back to the legacy hand-rolled agent loop (`src/workflows/coding.ts`: opencode requires `CODING_ENGINE !== 'legacy'` *and* a defined proxy origin). Set it as a secret and redeploy. The proxy exists so the real `OPENROUTER_API_KEY` never enters the sandbox — it only sees a short-lived HMAC token, pinned to `OPENROUTER_CODING_MODEL`.
 
 6. **Escape hatch:** `CODING_ENGINE=legacy` forces the hand-rolled loop even with the proxy origin set — use it if opencode misbehaves.
 

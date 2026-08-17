@@ -14,7 +14,7 @@ type ConstantAnchor = {
 const constantAnchorList: readonly ConstantAnchor[] = [
   {
     constantName: 'MINIMUM_TURN_AUDIO_BYTE_LENGTH',
-    sourceRelativePath: 'apps/agent/src/agents/apollo.ts',
+    sourceRelativePath: 'apps/agent/src/agents/cadmus.ts',
     skillRelativePath: 'documentation/skills/protocol.md',
   },
   {

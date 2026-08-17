@@ -55,7 +55,7 @@ export async function discoverInstalledMcpToolList(
     console.error(
       JSON.stringify({
         level: 'error',
-        message: 'apollo_mcp_discovery_failed',
+        message: 'cadmus_mcp_discovery_failed',
         error: error instanceof Error ? error.message : String(error),
       }),
     );

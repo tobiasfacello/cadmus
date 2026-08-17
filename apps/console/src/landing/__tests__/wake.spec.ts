@@ -47,7 +47,7 @@ describe('matchesWakePhrase', () => {
   });
 
   it('detects the double-l spelling', () => {
-    expect(matchesWakePhrase(typePhrase('hey apollo'))).toBe(true);
+    expect(matchesWakePhrase(typePhrase('hey cadmus'))).toBe(true);
   });
 
   it('detects the phrase buried in earlier typing', () => {
@@ -55,7 +55,7 @@ describe('matchesWakePhrase', () => {
   });
 
   it('ignores unrelated typing', () => {
-    expect(matchesWakePhrase(typePhrase('hey there apollo fans, hello'))).toBe(false);
+    expect(matchesWakePhrase(typePhrase('hey there cadmus fans, hello'))).toBe(false);
   });
 
   it('keeps the rolling buffer bounded', () => {

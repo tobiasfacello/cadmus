@@ -28,11 +28,11 @@ describe('upsertDevelopmentVariable', () => {
   it('appends a missing entry above the comment block', () => {
     const updatedContent = upsertDevelopmentVariable(
       exampleFileContent,
-      'APOLLO_OWNER_EMAIL',
+      'CADMUS_OWNER_EMAIL',
       'owner@example.com',
     );
     const lineList = updatedContent.split('\n');
-    const insertedIndex = lineList.indexOf('APOLLO_OWNER_EMAIL=owner@example.com');
+    const insertedIndex = lineList.indexOf('CADMUS_OWNER_EMAIL=owner@example.com');
     const commentIndex = lineList.findIndex((line) => line.startsWith('#'));
     expect(insertedIndex).toBeGreaterThan(-1);
     expect(insertedIndex).toBeLessThan(commentIndex);

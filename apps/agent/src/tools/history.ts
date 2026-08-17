@@ -42,7 +42,7 @@ export const recallConversationTool: ToolDefinition = {
       ok: true,
       summary: `Encontré ${matchList.length} momentos: ${matchList
         .map(
-          (match) => `${match.role === 'user' ? 'Usuario' : 'Apollo'}: ${match.content}`,
+          (match) => `${match.role === 'user' ? 'Usuario' : 'Cadmus'}: ${match.content}`,
         )
         .join(' | ')}`,
       data: { matchList },

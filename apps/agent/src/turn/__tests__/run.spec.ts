@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
-import { createFakeApolloEnvironment } from '@/configuration/testing';
+import { createFakeCadmusEnvironment } from '@/configuration/testing';
 import { createInactiveDeskFocusState } from '@/focus/logic';
 import { addMemoryRecord, type MemorySqlExecutor } from '@/memory/store';
 import { buildToolDefinitionMap } from '@/tools/router';
@@ -53,7 +53,7 @@ function encodeTextAsFakeAudio(text: string): ArrayBuffer {
   return fakeAudioBuffer;
 }
 
-const fakeEnvironment = createFakeApolloEnvironment();
+const fakeEnvironment = createFakeCadmusEnvironment();
 
 describe('runDeskTurn', () => {
   it('text turn recalls memory and speaks', async () => {
@@ -297,9 +297,9 @@ describe('runDeskTurn', () => {
       safety: 'unsafe',
       description: 'programa',
       parameters: { type: 'object', properties: {} },
-      buildConfirmSummary: () => 'Programar en apollo',
+      buildConfirmSummary: () => 'Programar en cadmus',
       async handler() {
-        return { ok: true, summary: 'Arranco a programar en apollo.' };
+        return { ok: true, summary: 'Arranco a programar en cadmus.' };
       },
     };
     let capturedMessageList: readonly OpenRouterChatMessage[] = [];
@@ -310,8 +310,8 @@ describe('runDeskTurn', () => {
       pendingConfirmation: {
         id: 'confirm-1',
         toolName: 'coding_task_test',
-        args: { repository: 'apollo' },
-        summary: 'Programar en apollo',
+        args: { repository: 'cadmus' },
+        summary: 'Programar en cadmus',
         expiresAt: 1_000,
       },
       speechMode: 'default',
@@ -324,7 +324,7 @@ describe('runDeskTurn', () => {
         stt: async () => '',
         llm: async ({ messageList }) => {
           capturedMessageList = messageList;
-          return { text: 'Listo, ya arranqué con apollo.', toolCallList: [] };
+          return { text: 'Listo, ya arranqué con cadmus.', toolCallList: [] };
         },
         tts: async (text) => encodeTextAsFakeAudio(text),
       },
@@ -344,9 +344,9 @@ describe('runDeskTurn', () => {
     );
     expect(toolResultMessage).toBeTruthy();
     if (toolResultMessage?.role === 'tool') {
-      expect(toolResultMessage.content).toContain('Arranco a programar en apollo.');
+      expect(toolResultMessage.content).toContain('Arranco a programar en cadmus.');
     }
-    expect(output.spokenText).toBe('Listo, ya arranqué con apollo.');
+    expect(output.spokenText).toBe('Listo, ya arranqué con cadmus.');
   });
 
   it('emits thinking captions before tools', async () => {

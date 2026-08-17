@@ -155,9 +155,9 @@ describe('crawl control files', () => {
     expect(sitemapDocument).not.toContain('hreflang');
   });
 
-  it('describes apollo for language models', async () => {
+  it('describes cadmus for language models', async () => {
     const llmsDocument = await readApplicationFile('public/llms.txt');
-    expect(llmsDocument).toContain('# Apollo');
+    expect(llmsDocument).toContain('# Cadmus');
     expect(llmsDocument).toContain(LANDING_REPOSITORY_URL);
     expect(llmsDocument).toContain(`${LANDING_PUBLIC_ORIGIN}/docs`);
     expect(llmsDocument).not.toContain('—');
@@ -165,7 +165,7 @@ describe('crawl control files', () => {
 
   it('ships a parseable manifest and a branded not-found page', async () => {
     const manifestSchema = z.object({
-      name: z.literal('Apollo'),
+      name: z.literal('Cadmus'),
       theme_color: z.literal('#0d0d0d'),
       icons: z.array(z.object({ src: z.string(), type: z.string() })).min(2),
     });

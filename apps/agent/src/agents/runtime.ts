@@ -1,8 +1,8 @@
 import type { Connection } from 'agents';
 import type { Session } from 'agents/experimental/memory/session';
 
-import type { ApolloState } from '@/agents/apollo';
-import { APOLLO_TTS_VOICE } from '@/configuration/identity';
+import type { CadmusState } from '@/agents/cadmus';
+import { CADMUS_TTS_VOICE } from '@/configuration/identity';
 import { createInactiveDeskFocusState, tickDeskFocus } from '@/focus/logic';
 import { isNamespacedMcpToolName } from '@/mcp/naming';
 import {
@@ -34,7 +34,7 @@ import {
   streamAudioChunksAtPlaybackPace,
   type PlaybackAckSnapshot,
 } from '@/voice/stream';
-import { synthesizeApolloSpeech } from '@/voice/synthesize';
+import { synthesizeCadmusSpeech } from '@/voice/synthesize';
 import { wrapPcmAsWavBuffer } from '@/voice/wav';
 
 type DeskUiStateDeviceMessage = Extract<ServerToDeviceMessage, { type: 'ui_state' }>;
@@ -46,13 +46,13 @@ type PlaybackPacingOptions = {
   getPlaybackAck?: () => PlaybackAckSnapshot | null;
 };
 
-export type ApolloTurnRuntimeDependencies = {
+export type CadmusTurnRuntimeDependencies = {
   readonly environment: Env;
   readonly sqlExecutor: MemorySqlExecutor;
   readonly uiMachine: DeskUiMachine;
-  readonly currentState: ApolloState;
-  readonly getCurrentState: () => ApolloState;
-  readonly setAgentState: (nextState: ApolloState) => void;
+  readonly currentState: CadmusState;
+  readonly getCurrentState: () => CadmusState;
+  readonly setAgentState: (nextState: CadmusState) => void;
   readonly scheduleConfirmExpiry: (confirmationId: string) => Promise<void>;
   readonly persistPendingConfirmation: (
     confirmation: PendingToolConfirmation,
@@ -67,9 +67,9 @@ export type ApolloTurnRuntimeDependencies = {
   readonly getPlaybackAckForSequence?: (sequence: number) => PlaybackAckSnapshot | null;
 };
 
-export async function executeApolloTurn(
+export async function executeCadmusTurn(
   connection: Connection,
-  dependencies: ApolloTurnRuntimeDependencies,
+  dependencies: CadmusTurnRuntimeDependencies,
   turnPart: {
     readonly text?: string;
     readonly audioBuffer?: ArrayBuffer;
@@ -151,7 +151,7 @@ export async function executeApolloTurn(
           );
         },
         tts: async (text, voiceId) =>
-          synthesizeApolloSpeech({
+          synthesizeCadmusSpeech({
             environment: dependencies.environment,
             text,
             voiceId,
@@ -274,12 +274,12 @@ export async function executeApolloTurn(
       segmentText: string,
     ): Promise<ArrayBuffer | undefined> => {
       try {
-        return await voiceAdapters.tts(segmentText, APOLLO_TTS_VOICE);
+        return await voiceAdapters.tts(segmentText, CADMUS_TTS_VOICE);
       } catch (synthesisError) {
         console.error(
           JSON.stringify({
             level: 'error',
-            message: 'apollo_tts_follow_up_segment_failed',
+            message: 'cadmus_tts_follow_up_segment_failed',
             error:
               synthesisError instanceof Error
                 ? synthesisError.message

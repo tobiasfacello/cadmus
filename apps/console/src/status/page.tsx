@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { STATUS_MESSAGES } from '@/status/copy';
 import { Insights } from '@/status/insights';
 import { TileGrid } from '@/status/tiles';
-import type { ApolloAgentHandle } from '@/agent/hook';
+import type { CadmusAgentHandle } from '@/agent/hook';
 import type { ConsoleRpc } from '@/agent/rpc';
 import type { ConsoleStatus } from '@/agent/schema';
 
@@ -15,7 +15,7 @@ export function StatusPage({
   agent,
   consoleRpc,
 }: {
-  readonly agent: ApolloAgentHandle;
+  readonly agent: CadmusAgentHandle;
   readonly consoleRpc: ConsoleRpc;
 }) {
   const statusMessages = STATUS_MESSAGES;

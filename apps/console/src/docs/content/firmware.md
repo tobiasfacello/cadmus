@@ -1,4 +1,4 @@
-The body is the half you can hold: firmware for a small always-on device that captures your voice, renders a face, and plays Apollo's replies. The reference implementation lives at [github.com/galfrevn/apollo-firmware](https://github.com/galfrevn/apollo-firmware) — but the doctrine comes first: **the firmware adapts to Apollo, never the reverse.** The brain's wire contract is fixed, and any hardware that speaks the Protocol chapter's subset is a legitimate body, screen or no screen.
+The body is the half you can hold: firmware for a small always-on device that captures your voice, renders a face, and plays Cadmus's replies. The reference implementation lives at [github.com/galfrevn/apollo-firmware](https://github.com/galfrevn/apollo-firmware) — but the doctrine comes first: **the firmware adapts to Cadmus, never the reverse.** The brain's wire contract is fixed, and any hardware that speaks the Protocol chapter's subset is a legitimate body, screen or no screen.
 
 ![Exploded view of the round device: glass, display, circuit board, speaker mesh, shell](/handbook/firmware.jpg)
 
@@ -35,8 +35,8 @@ python -m esptool --chip esp32s3 -b 460800 --before default-reset \
 
 A body needs three values: where the brain lives, the credential, and its name.
 
-- **Build time** — the friendly path. Set `CONFIG_APOLLO_URL` (your worker, `wss://apollo.<you>.workers.dev`), `CONFIG_APOLLO_TOKEN` (the `DEVICE_SHARED_SECRET` from your `.dev.vars`), and `CONFIG_APOLLO_DEVICE_ID` (the instance name, `desk`; empty falls back to the MAC address) in the firmware configuration before building.
-- **Per device** — the NVS namespace `apollo` with keys `url`, `token`, and `device_id` overrides the build-time values, so one binary can serve several desks and a device can be repointed without a rebuild.
+- **Build time** — the friendly path. Set `CONFIG_CADMUS_URL` (your worker, `wss://cadmus.<you>.workers.dev`), `CONFIG_CADMUS_TOKEN` (the `DEVICE_SHARED_SECRET` from your `.dev.vars`), and `CONFIG_CADMUS_DEVICE_ID` (the instance name, `desk`; empty falls back to the MAC address) in the firmware configuration before building.
+- **Per device** — the NVS namespace `cadmus` with keys `url`, `token`, and `device_id` overrides the build-time values, so one binary can serve several desks and a device can be repointed without a rebuild.
 
 WiFi needs no build-time secret: on first boot, or whenever its credentials stop working, the device opens its own access point and serves a configuration page where you pick the network. Once online it connects to the worker, and the same instant its `hello` reaches the brain, the console's status panel and a `bun run bootstrap verify` will both see it.
 
@@ -45,10 +45,10 @@ WiFi needs no build-time secret: on first boot, or whenever its credentials stop
 Updates flow through the brain. Publish a release by uploading the app image and then the manifest — binary first, so no device ever reads a manifest pointing at a missing file — to the worker's R2 bucket:
 
 ```sh
-bunx wrangler r2 object put apollo-media/firmware/apollo-2.5.0.bin \
+bunx wrangler r2 object put apollo-media/firmware/cadmus-2.5.0.bin \
   --file build/xiaozhi.bin --content-type application/octet-stream --remote
 bunx wrangler r2 object put apollo-media/firmware/latest.json \
   --file latest.json --content-type application/json --remote
 ```
 
-The manifest names the version and the object key, with an optional changelog. Upload `xiaozhi.bin`, never `merged-binary.bin` — OTA replaces the app partition only. Devices check once at boot, and the brain also pushes the upgrade over the MCP bridge when telemetry shows a device idle, powered, and behind. The `apollo-operate` skill automates the whole sequence.
+The manifest names the version and the object key, with an optional changelog. Upload `xiaozhi.bin`, never `merged-binary.bin` — OTA replaces the app partition only. Devices check once at boot, and the brain also pushes the upgrade over the MCP bridge when telemetry shows a device idle, powered, and behind. The `cadmus-operate` skill automates the whole sequence.

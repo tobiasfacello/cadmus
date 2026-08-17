@@ -21,7 +21,7 @@ export const DOCS_PART_LIST: readonly DocsPart[] = [
       {
         slug: 'purpose',
         title: 'Purpose',
-        description: 'What Apollo is and is not.',
+        description: 'What Cadmus is and is not.',
       },
       {
         slug: 'concepts',
@@ -51,7 +51,7 @@ export const DOCS_PART_LIST: readonly DocsPart[] = [
       {
         slug: 'capabilities',
         title: 'Capabilities',
-        description: 'Every tool Apollo can reach, and when it asks first.',
+        description: 'Every tool Cadmus can reach, and when it asks first.',
       },
     ],
   },
@@ -91,7 +91,7 @@ export const DOCS_PART_LIST: readonly DocsPart[] = [
       {
         slug: 'roadmap',
         title: 'Roadmap',
-        description: 'Where Apollo is going, and how far along it is.',
+        description: 'Where Cadmus is going, and how far along it is.',
       },
     ],
   },

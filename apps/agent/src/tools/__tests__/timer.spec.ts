@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 
 import {
-  createFakeApolloEnvironment,
+  createFakeCadmusEnvironment,
   createStubDeskToolEffects,
 } from '@/configuration/testing';
 import { formatDurationForSpeech, setTimerTool, startPomodoroTool } from '@/tools/timer';
@@ -37,7 +37,7 @@ describe('setTimerTool', () => {
 
     const result = await setTimerTool.handler(
       { durationSeconds: 600 },
-      { environment: createFakeApolloEnvironment(), nowMilliseconds: 1, effects },
+      { environment: createFakeCadmusEnvironment(), nowMilliseconds: 1, effects },
     );
 
     expect(result.ok).toBe(true);
@@ -50,7 +50,7 @@ describe('setTimerTool', () => {
 
     await setTimerTool.handler(
       { durationSeconds: 300, label: 'la pasta' },
-      { environment: createFakeApolloEnvironment(), nowMilliseconds: 1, effects },
+      { environment: createFakeCadmusEnvironment(), nowMilliseconds: 1, effects },
     );
 
     expect(calls).toEqual(['remind:300:Timer terminado: la pasta.']);
@@ -63,7 +63,7 @@ describe('startPomodoroTool', () => {
 
     const result = await startPomodoroTool.handler(
       {},
-      { environment: createFakeApolloEnvironment(), nowMilliseconds: 1, effects },
+      { environment: createFakeCadmusEnvironment(), nowMilliseconds: 1, effects },
     );
 
     expect(result.ok).toBe(true);

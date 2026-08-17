@@ -9,9 +9,9 @@ export function truncateSandboxOutputForToolResult(outputText: string): string {
   return `${outputText.slice(0, MAX_SANDBOX_TOOL_RESULT_OUTPUT_CHARACTERS)}\n… (truncado)`;
 }
 
-export function buildApolloSandboxId(deviceId: string): string {
+export function buildCadmusSandboxId(deviceId: string): string {
   const normalizedDeviceId = deviceId.trim().toLowerCase() || 'default';
-  return `apollo-${normalizedDeviceId}`;
+  return `cadmus-${normalizedDeviceId}`;
 }
 
 export function formatSandboxCodeSummary(input: {

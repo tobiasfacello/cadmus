@@ -29,7 +29,7 @@ describe('buildThreadHandoffNote', () => {
 
     expect(handoffNote).toContain('("Viaje a Salta")');
     expect(handoffNote).toContain('Usuario: quiero planear el viaje');
-    expect(handoffNote).toContain('Apollo: ¿Para qué fechas?');
+    expect(handoffNote).toContain('Cadmus: ¿Para qué fechas?');
   });
 
   it('omits the title fragment when the previous thread has no title', () => {

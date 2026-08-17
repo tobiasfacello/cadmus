@@ -28,12 +28,12 @@ describe('console connection storage', () => {
   it('round-trips a saved connection', () => {
     const storage = createInMemoryStorage();
     saveStoredConnection(storage, {
-      workerUrl: 'https://apollo.example.workers.dev',
+      workerUrl: 'https://cadmus.example.workers.dev',
       deviceName: 'desk',
       secret: 'dashboard-secret',
     });
     expect(loadStoredConnection(storage)).toEqual({
-      workerUrl: 'https://apollo.example.workers.dev',
+      workerUrl: 'https://cadmus.example.workers.dev',
       deviceName: 'desk',
       secret: 'dashboard-secret',
     });
@@ -42,14 +42,14 @@ describe('console connection storage', () => {
   it('returns null for missing or corrupt stored values', () => {
     const storage = createInMemoryStorage();
     expect(loadStoredConnection(storage)).toBeNull();
-    storage.setItem('apollo-console-connection', 'not-json');
+    storage.setItem('cadmus-console-connection', 'not-json');
     expect(loadStoredConnection(storage)).toBeNull();
   });
 
   it('clears a stored connection', () => {
     const storage = createInMemoryStorage();
     saveStoredConnection(storage, {
-      workerUrl: 'https://apollo.example.workers.dev',
+      workerUrl: 'https://cadmus.example.workers.dev',
       deviceName: 'desk',
       secret: 'dashboard-secret',
     });

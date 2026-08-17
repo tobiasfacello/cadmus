@@ -121,7 +121,7 @@ export async function validateTavilyApiKey(apiKey: string): Promise<KeyValidatio
         Authorization: `Bearer ${apiKey}`,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ query: 'apollo starter key check', max_results: 1 }),
+      body: JSON.stringify({ query: 'cadmus starter key check', max_results: 1 }),
     });
     return response.ok
       ? { isValid: true }

@@ -145,7 +145,7 @@ describe('createGithubInstallationTokenForRepository', () => {
     ]);
 
     const installationToken = await createGithubInstallationTokenForRepository({
-      repository: parseGithubRepositoryReference('example/apollo'),
+      repository: parseGithubRepositoryReference('example/cadmus'),
       appId: '123456',
       privateKeyPem,
       nowMilliseconds: 1_700_000_000_000,
@@ -153,7 +153,7 @@ describe('createGithubInstallationTokenForRepository', () => {
     });
 
     expect(installationToken.token).toBe('ghs_installationtoken');
-    expect(callList[0].url).toContain('/repos/example/apollo/installation');
+    expect(callList[0].url).toContain('/repos/example/cadmus/installation');
     expect(callList[1].url).toContain('/app/installations/42/access_tokens');
     expect(callList[1].init.method).toBe('POST');
   });
@@ -163,7 +163,7 @@ describe('createGithubInstallationTokenForRepository', () => {
 
     await expect(
       createGithubInstallationTokenForRepository({
-        repository: parseGithubRepositoryReference('example/apollo'),
+        repository: parseGithubRepositoryReference('example/cadmus'),
         appId: '',
         privateKeyPem: '',
         nowMilliseconds: 0,
@@ -193,7 +193,7 @@ describe('listGithubAppRepositoryFullNameList', () => {
         status: 200,
         body: {
           repositories: [
-            { full_name: 'example/apollo' },
+            { full_name: 'example/cadmus' },
             { full_name: 'example/dotfiles' },
           ],
         },
@@ -208,9 +208,9 @@ describe('listGithubAppRepositoryFullNameList', () => {
     });
 
     expect(fullNameList).toEqual([
-      'example/apollo',
+      'example/cadmus',
       'example/dotfiles',
-      'example/apollo',
+      'example/cadmus',
       'example/dotfiles',
     ]);
   });

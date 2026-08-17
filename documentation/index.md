@@ -1,6 +1,6 @@
-# Apollo Handbook
+# Cadmus Handbook
 
-Apollo is a personal agent with a body: it lives in a physical device rather than a chat window. The reference client is an ESP32, and a Cloudflare Workers backend handles voice turns, tools, memory, and background work.
+Cadmus is a personal agent with a body: it lives in a physical device rather than a chat window. The reference client is an ESP32, and a Cloudflare Workers backend handles voice turns, tools, memory, and background work.
 
 This handbook is meant to be read in order. Later chapters assume the concepts introduced earlier.
 
@@ -8,7 +8,7 @@ This handbook is meant to be read in order. Later chapters assume the concepts i
 
 ### Part I — Introduction
 
-1. [Purpose](introduction/purpose.md) — What Apollo is and is not
+1. [Purpose](introduction/purpose.md) — What Cadmus is and is not
 2. [Concepts](introduction/concepts.md) — Desk, turns, sessions, and tools
 
 ### Part II — Runtime

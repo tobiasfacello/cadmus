@@ -30,8 +30,8 @@ const stubbedBootstrapSource = [
 ].join('\n');
 writeFileSync(join(sandboxDirectory, 'scripts', 'bootstrap.ts'), stubbedBootstrapSource);
 writeFileSync(
-  join(sandboxDirectory, '.apollo.json'),
-  `${JSON.stringify({ workerUrl: 'https://apollo-sandbox.workers.dev' }, null, 2)}\n`,
+  join(sandboxDirectory, '.cadmus.json'),
+  `${JSON.stringify({ workerUrl: 'https://cadmus-sandbox.workers.dev' }, null, 2)}\n`,
 );
 
 console.log(

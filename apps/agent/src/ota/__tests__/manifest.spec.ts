@@ -8,12 +8,12 @@ describe('firmware manifest', () => {
     const mediaBucket = createFakeMediaBucket({
       [FIRMWARE_MANIFEST_OBJECT_KEY]: JSON.stringify({
         version: '2.5.0',
-        key: 'firmware/apollo-2.5.0.bin',
+        key: 'firmware/cadmus-2.5.0.bin',
       }),
     });
     await expect(readFirmwareManifest(mediaBucket)).resolves.toEqual({
       version: '2.5.0',
-      key: 'firmware/apollo-2.5.0.bin',
+      key: 'firmware/cadmus-2.5.0.bin',
     });
   });
 
@@ -33,7 +33,7 @@ describe('firmware manifest', () => {
       const mediaBucket = createFakeMediaBucket({
         [FIRMWARE_MANIFEST_OBJECT_KEY]: JSON.stringify({
           version: dangerousVersion,
-          key: 'firmware/apollo.bin',
+          key: 'firmware/cadmus.bin',
         }),
       });
       await expect(readFirmwareManifest(mediaBucket)).resolves.toBeUndefined();

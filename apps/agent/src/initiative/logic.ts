@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { APOLLO_TIME_ZONE } from '@/configuration/identity';
+import { CADMUS_TIME_ZONE } from '@/configuration/identity';
 import type { DeskSoundEffectName } from '@/protocol/schema';
 
 export const initiativeSourceSchema = z.enum([
@@ -97,7 +97,7 @@ type LocalTimeParts = {
 // keeps this correct if the country ever reinstates it.
 function resolveLocalTimeParts(nowMilliseconds: number): LocalTimeParts {
   const formattedPartList = new Intl.DateTimeFormat('en-CA', {
-    timeZone: APOLLO_TIME_ZONE,
+    timeZone: CADMUS_TIME_ZONE,
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',

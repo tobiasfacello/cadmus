@@ -7,8 +7,8 @@ import {
   type SessionMessage,
 } from 'agents/experimental/memory/session';
 
-import type { Apollo } from '@/agents/apollo';
-import { buildApolloSoulPrompt } from '@/persona/soul';
+import type { Cadmus } from '@/agents/cadmus';
+import { buildCadmusSoulPrompt } from '@/persona/soul';
 import { chatWithOpenRouter, type OpenRouterChatMessage } from '@/voice/llm';
 
 const RECENT_TURN_HISTORY_BYTE_BUDGET = 8_000;
@@ -33,8 +33,8 @@ type ThreadCompactionResult = {
   readonly summary: string;
 };
 
-export function createApolloSessionManager(
-  agent: Apollo,
+export function createCadmusSessionManager(
+  agent: Cadmus,
   environment: Env,
 ): SessionManager {
   return (
@@ -42,7 +42,7 @@ export function createApolloSessionManager(
       .withContext('soul', {
         provider: {
           get: async () => {
-            return buildApolloSoulPrompt(agent.state.speechMode);
+            return buildCadmusSoulPrompt(agent.state.speechMode);
           },
         },
       })
@@ -108,7 +108,7 @@ export async function compactThreadMessageList(
       if (spokenText.length === 0) {
         return undefined;
       }
-      return `${message.role === 'user' ? 'Usuario' : 'Apollo'}: ${spokenText}`;
+      return `${message.role === 'user' ? 'Usuario' : 'Cadmus'}: ${spokenText}`;
     })
     .filter((line): line is string => line !== undefined)
     .join('\n')

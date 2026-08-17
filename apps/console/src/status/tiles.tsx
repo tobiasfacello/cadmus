@@ -3,7 +3,7 @@ import { cn } from '@/components/utility';
 
 import { navigateToRoute } from '@/router/route';
 import { STATUS_MESSAGES } from '@/status/copy';
-import type { ApolloAgentState, ConsoleStatus } from '@/agent/schema';
+import type { CadmusAgentState, ConsoleStatus } from '@/agent/schema';
 import type { ConsoleRoute } from '@/router/route';
 
 const TELEMETRY_STALE_AFTER_MS = 5 * 60_000;
@@ -67,7 +67,7 @@ export function TileGrid({
   agentState,
   status,
 }: {
-  readonly agentState: ApolloAgentState | undefined;
+  readonly agentState: CadmusAgentState | undefined;
   readonly status: ConsoleStatus | null;
 }) {
   const statusMessages = STATUS_MESSAGES;

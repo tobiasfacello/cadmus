@@ -24,7 +24,7 @@ import type { ConsoleRpc } from '@/agent/rpc';
 import type { Reminder } from '@/agent/schema';
 
 // Mirrors the worker's own timer convention: the "Timer" message prefix plus a
-// numeric delay, both required (apps/agent/src/agents/apollo.ts).
+// numeric delay, both required (apps/agent/src/agents/cadmus.ts).
 function isTimerReminder(reminder: Reminder): boolean {
   return reminder.message.startsWith('Timer') && reminder.delayInSeconds !== undefined;
 }

@@ -14,8 +14,8 @@ export const starterManifest = {
     'https://github.com/galfrevn/apollo/blob/main/documentation/',
   identityPlaceholderSwap: {
     relativePath: 'src/configuration/identity.ts',
-    from: "export const APOLLO_TTS_VOICE = 'ByVRQtaK1WDOvTmP1PKO';",
-    to: "export const APOLLO_TTS_VOICE = '';",
+    from: "export const CADMUS_TTS_VOICE = 'ByVRQtaK1WDOvTmP1PKO';",
+    to: "export const CADMUS_TTS_VOICE = '';",
   },
   wranglerRemovedDurableObjectClassList: ['Sandbox'],
   forbiddenPatternList: [

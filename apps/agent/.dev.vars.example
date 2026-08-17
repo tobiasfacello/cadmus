@@ -6,7 +6,7 @@ TAVILY_API_KEY=
 RESEND_API_KEY=
 # Where send_email and research reports deliver. With Resend's sandbox sender
 # this must be the address you signed up to Resend with.
-APOLLO_OWNER_EMAIL=
+CADMUS_OWNER_EMAIL=
 GITHUB_APP_ID=
 GITHUB_APP_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----"
 MOCK_VOICE=1
@@ -24,7 +24,7 @@ MOCK_VOICE=1
 #
 # Coding tasks commit as a GitHub App, not as you. Create one (Contents: read &
 # write, Pull requests: read & write, Metadata: read), install it on the repos
-# Apollo may touch, and paste its id and PEM above. The set of repos it is
+# Cadmus may touch, and paste its id and PEM above. The set of repos it is
 # installed on is the allowlist: anything else fails before a container starts.
 #
 # GitHub hands out a PKCS#1 key ("BEGIN RSA PRIVATE KEY") and WebCrypto needs

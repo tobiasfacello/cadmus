@@ -1,9 +1,9 @@
 ---
-name: apollo-protocol
-description: The canonical Apollo device wire contract — WebSocket messages, PCM audio framing, auth, MCP device bridge, and OTA over HTTP. Load when writing or debugging firmware or any custom client that talks to the Apollo worker, when adding or changing protocol messages, or when diagnosing audio, barge-in, confirm, telemetry, or OTA behavior on the wire.
+name: cadmus-protocol
+description: The canonical Cadmus device wire contract — WebSocket messages, PCM audio framing, auth, MCP device bridge, and OTA over HTTP. Load when writing or debugging firmware or any custom client that talks to the Cadmus worker, when adding or changing protocol messages, or when diagnosing audio, barge-in, confirm, telemetry, or OTA behavior on the wire.
 ---
 
-# Apollo device protocol
+# Cadmus device protocol
 
 Device and server speak a Zod-validated JSON protocol; binary PCM audio rides alongside on the same WebSocket. The executable truth is `src/protocol/schema.ts` (discriminated unions, tests in `src/protocol/__tests__/schema.spec.ts`); the prose contract is `documentation/runtime/protocol.md`. This skill is the wire reference for building a client without reading the reference firmware.
 
@@ -15,13 +15,13 @@ Two hard rules for every client:
 ## Connection
 
 ```
-wss://<worker-host>/agents/apollo/<instance-name>?token=<DEVICE_SHARED_SECRET>
+wss://<worker-host>/agents/cadmus/<instance-name>?token=<DEVICE_SHARED_SECRET>
 ```
 
 - The instance name in the path **is** the device identity — each name is its own Durable Object with its own memory. `desk` is the convention; the hosted console at `https://heyapollo.dev/console` connects to any worker URL + instance name + dashboard secret.
 - Auth is the `?token=` query parameter, checked with a timing-safe byte compare (`src/auth/token.ts`) **before** the WebSocket upgrade; a bad or missing token gets a plain `401 Unauthorized`. An unset `DEVICE_SHARED_SECRET` secret rejects every connection rather than throwing.
 - The token decides the role (`src/auth/role.ts`): `DEVICE_SHARED_SECRET` → `device`, `DASHBOARD_SHARED_SECRET` → `dashboard`. Only device-role connections receive protocol frames or have their protocol frames honored; dashboard connections get state sync and RPC only.
-- `GET /health` (no auth, CORS `*`) returns `{ ok, name: "apollo", features: [...] }` — `features` includes `"coding"` only when the optional Sandbox binding exists.
+- `GET /health` (no auth, CORS `*`) returns `{ ok, name: "cadmus", features: [...] }` — `features` includes `"coding"` only when the optional Sandbox binding exists.
 
 On a device connect, the server sends unprompted, in order:
 
@@ -84,7 +84,7 @@ Notes:
 
 - **Raw s16le PCM, 16 000 Hz, mono, 16-bit** (`DEVICE_MIC_PCM_SAMPLE_RATE_HZ` in `src/voice/wav.ts`). No header, no container — binary WebSocket frames of any size.
 - The server buffers every binary frame it receives; `hold_start`/`wake` reset the buffer, `hold_end`/`audio_end` concatenate and run the turn, `listen_cancel` discards.
-- **Floor: 8 000 bytes** (`MINIMUM_TURN_AUDIO_BYTE_LENGTH`, `src/agents/apollo.ts`) — 250 ms at 16 kHz mono s16le. Below it, no turn runs; the server cancels back to idle with the caption "No llegué a escucharte, mantené apretado un momento más." The server wraps the PCM in a WAV header itself before STT — the device never sends one.
+- **Floor: 8 000 bytes** (`MINIMUM_TURN_AUDIO_BYTE_LENGTH`, `src/agents/cadmus.ts`) — 250 ms at 16 kHz mono s16le. Below it, no turn runs; the server cancels back to idle with the caption "No llegué a escucharte, mantené apretado un momento más." The server wraps the PCM in a WAV header itself before STT — the device never sends one.
 
 ## Audio downlink (TTS → speaker)
 
@@ -159,4 +159,4 @@ And always: tolerate unknown message types and unknown optional fields.
 
 ## Device-agnostic vs reference board
 
-Everything above is device-agnostic: any hardware that can hold a WebSocket, ship 16 kHz PCM up, and play 24 kHz PCM down is a full citizen. The reference implementation — https://github.com/galfrevn/apollo-firmware — targets one specific board, the Waveshare ESP32-S3 Touch LCD 1.85C V2 (round 360×360 touch LCD), and is where board-specific behavior lives: the ~6.8 s frame queue, gesture detection, the emote engine that renders `emotion`/`accentColor`, flash-baked earcons, and the OTA downloader whose quirks (integer JSON-RPC ids, the version regex, mandatory `Content-Length`) this contract encodes. The firmware adapts to Apollo, not the reverse: the server may grow the vocabulary; devices decide what it looks and sounds like.
+Everything above is device-agnostic: any hardware that can hold a WebSocket, ship 16 kHz PCM up, and play 24 kHz PCM down is a full citizen. The reference implementation — https://github.com/galfrevn/apollo-firmware — targets one specific board, the Waveshare ESP32-S3 Touch LCD 1.85C V2 (round 360×360 touch LCD), and is where board-specific behavior lives: the ~6.8 s frame queue, gesture detection, the emote engine that renders `emotion`/`accentColor`, flash-baked earcons, and the OTA downloader whose quirks (integer JSON-RPC ids, the version regex, mandatory `Content-Length`) this contract encodes. The firmware adapts to Cadmus, not the reverse: the server may grow the vocabulary; devices decide what it looks and sounds like.

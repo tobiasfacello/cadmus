@@ -7,12 +7,12 @@
 
 <br />
 <div align="center">
-  <img src="https://raw.githubusercontent.com/galfrevn/apollo/main/branding/banner.png" alt="Apollo banner" width="100%">
+  <img src="https://raw.githubusercontent.com/galfrevn/apollo/main/branding/banner.png" alt="Cadmus banner" width="100%">
 
   <h3 align="center">create-heyapollo</h3>
 
   <p align="center">
-    Scaffold your own Apollo, a personal agent with a body, on your Cloudflare account.
+    Scaffold your own Cadmus, a personal agent with a body, on your Cloudflare account.
     <br />
     <br />
     <a href="https://heyapollo.dev"><strong>heyapollo.dev »</strong></a>
@@ -32,7 +32,7 @@ bun create heyapollo
 npm create heyapollo
 ```
 
-One command copies the Apollo starter into `apollo/` (or a name you pass), initializes git, installs dependencies, and hands you to the setup wizard. The template is embedded in this package: no network fetch, no repository cloning.
+One command copies the Cadmus starter into `cadmus/` (or a name you pass), initializes git, installs dependencies, and hands you to the setup wizard. The template is embedded in this package: no network fetch, no repository cloning.
 
 The scaffolded project requires [Bun](https://bun.sh) and a Cloudflare account. The Workers free plan covers everything except the optional coding sandbox.
 
@@ -52,7 +52,7 @@ A recap shows everything before the launch, then the bootstrap provisions resour
 
 ## What you get
 
-The scaffold is intentionally minimal: the agent source, `wrangler.jsonc`, idempotent bootstrap scripts, and agent skills under `.claude/skills` that teach your coding agent Apollo's architecture and wire protocol. The full handbook stays in the [monorepo documentation](https://github.com/galfrevn/apollo/tree/main/documentation), which the skills link back to.
+The scaffold is intentionally minimal: the agent source, `wrangler.jsonc`, idempotent bootstrap scripts, and agent skills under `.claude/skills` that teach your coding agent Cadmus's architecture and wire protocol. The full handbook stays in the [monorepo documentation](https://github.com/galfrevn/apollo/tree/main/documentation), which the skills link back to.
 
 ## Just the brain
 
@@ -70,7 +70,7 @@ Inside a scaffolded project, `bun run setup` re-opens the wizard at any time. It
 
 ## License
 
-MIT. Source, issues, and documentation live in the [Apollo monorepo](https://github.com/galfrevn/apollo).
+MIT. Source, issues, and documentation live in the [Cadmus monorepo](https://github.com/galfrevn/apollo).
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 

@@ -1,6 +1,6 @@
 import {
-  APOLLO_TIME_ZONE,
-  APOLLO_TIME_ZONE_SPOKEN_LABEL,
+  CADMUS_TIME_ZONE,
+  CADMUS_TIME_ZONE_SPOKEN_LABEL,
 } from '@/configuration/identity';
 
 // The model has no clock: without this note it guesses dates from training
@@ -8,7 +8,7 @@ import {
 // queries. Every turn stamps the prompt with the current wall time.
 export function formatCurrentDateTimeForPrompt(nowMilliseconds: number): string {
   return new Intl.DateTimeFormat('es-AR', {
-    timeZone: APOLLO_TIME_ZONE,
+    timeZone: CADMUS_TIME_ZONE,
     weekday: 'long',
     year: 'numeric',
     month: 'long',
@@ -21,7 +21,7 @@ export function formatCurrentDateTimeForPrompt(nowMilliseconds: number): string 
 
 export function buildCurrentTimePromptNote(nowMilliseconds: number): string {
   return (
-    `\n\nFecha y hora actual: ${formatCurrentDateTimeForPrompt(nowMilliseconds)} (${APOLLO_TIME_ZONE_SPOKEN_LABEL}). ` +
+    `\n\nFecha y hora actual: ${formatCurrentDateTimeForPrompt(nowMilliseconds)} (${CADMUS_TIME_ZONE_SPOKEN_LABEL}). ` +
     'Usala para responder qué hora o día es, resolver fechas relativas, y armar búsquedas web actuales.'
   );
 }

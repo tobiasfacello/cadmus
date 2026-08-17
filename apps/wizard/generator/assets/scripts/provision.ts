@@ -4,7 +4,7 @@ export const R2_BUCKET_NAME = 'apollo-media';
 export const R2_PREVIEW_BUCKET_NAME = 'apollo-media-preview';
 export const VECTORIZE_INDEX_NAME = 'apollo-memory';
 // Pinned to OPENROUTER_EMBEDDING_MODEL (openai/text-embedding-3-small): a
-// wrong-dims index rejects every upsert silently and Apollo never remembers.
+// wrong-dims index rejects every upsert silently and Cadmus never remembers.
 export const VECTORIZE_DIMENSION_COUNT = 1536;
 export const VECTORIZE_METRIC = 'cosine';
 export const QUEUE_NAME = 'apollo-jobs';

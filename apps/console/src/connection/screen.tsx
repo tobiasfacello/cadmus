@@ -12,7 +12,7 @@ import { consoleConnectionSchema } from '@/connection/schema';
 
 import { useDocumentMetadata } from '@/router/metadata';
 
-type ConnectFailureKind = 'validation' | 'unreachable' | 'not-apollo';
+type ConnectFailureKind = 'validation' | 'unreachable' | 'not-cadmus';
 
 export function ConnectScreen() {
   useDocumentMetadata(null);
@@ -60,7 +60,7 @@ export function ConnectScreen() {
           <span className="inline-flex">
             <Icons.LogoMark size={26} />
           </span>
-          <h1 className="mt-4 font-serif text-[32px] leading-tight">Apollo Console</h1>
+          <h1 className="mt-4 font-serif text-[32px] leading-tight">Cadmus Console</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {connectionMessages.tagline}
           </p>
@@ -79,7 +79,7 @@ export function ConnectScreen() {
               <Input
                 id="worker-url"
                 type="url"
-                placeholder="https://apollo.example.workers.dev"
+                placeholder="https://cadmus.example.workers.dev"
                 value={workerUrl}
                 onChange={(event) => setWorkerUrl(event.target.value)}
                 autoComplete="url"

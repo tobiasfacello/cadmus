@@ -159,14 +159,14 @@ describe('installed mcp tool call', () => {
       callInstalledMcpTool(callSource, {
         serverId: 'github',
         toolName: 'list_issues',
-        argumentRecord: { repository: 'apollo' },
+        argumentRecord: { repository: 'cadmus' },
       }),
     ).resolves.toEqual({ ok: true, summary: 'two issues' });
     expect(callList).toEqual([
       {
         serverId: 'github',
         name: 'list_issues',
-        arguments: { repository: 'apollo' },
+        arguments: { repository: 'cadmus' },
       },
     ]);
   });

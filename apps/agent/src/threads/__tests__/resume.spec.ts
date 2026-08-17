@@ -54,7 +54,7 @@ describe('buildThreadHandoffNote', () => {
 
     expect(note).toContain('"Viaje a Salta"');
     expect(note).toContain('Usuario: hola');
-    expect(note).toContain('Apollo: buenas');
+    expect(note).toContain('Cadmus: buenas');
   });
 
   it('keeps only the tail when the transcript exceeds the budget', () => {

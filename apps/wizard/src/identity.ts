@@ -35,9 +35,9 @@ function replaceAnchoredPattern(
 export function rewriteTtsVoiceId(fileContent: string, voiceId: string): string {
   return replaceAnchoredPattern(
     fileContent,
-    new RegExp(`export const APOLLO_TTS_VOICE = ${QUOTED_LITERAL_PATTERN_TEXT};`),
-    `export const APOLLO_TTS_VOICE = '${escapeForSingleQuotedLiteral(voiceId)}';`,
-    'APOLLO_TTS_VOICE',
+    new RegExp(`export const CADMUS_TTS_VOICE = ${QUOTED_LITERAL_PATTERN_TEXT};`),
+    `export const CADMUS_TTS_VOICE = '${escapeForSingleQuotedLiteral(voiceId)}';`,
+    'CADMUS_TTS_VOICE',
   );
 }
 
@@ -48,17 +48,17 @@ export function rewriteTimeZone(
 ): string {
   const withTimezone = replaceAnchoredPattern(
     fileContent,
-    new RegExp(`export const APOLLO_TIME_ZONE = ${QUOTED_LITERAL_PATTERN_TEXT};`),
-    `export const APOLLO_TIME_ZONE = '${escapeForSingleQuotedLiteral(timezone)}';`,
-    'APOLLO_TIME_ZONE',
+    new RegExp(`export const CADMUS_TIME_ZONE = ${QUOTED_LITERAL_PATTERN_TEXT};`),
+    `export const CADMUS_TIME_ZONE = '${escapeForSingleQuotedLiteral(timezone)}';`,
+    'CADMUS_TIME_ZONE',
   );
   return replaceAnchoredPattern(
     withTimezone,
     new RegExp(
-      `export const APOLLO_TIME_ZONE_SPOKEN_LABEL = ${QUOTED_LITERAL_PATTERN_TEXT};`,
+      `export const CADMUS_TIME_ZONE_SPOKEN_LABEL = ${QUOTED_LITERAL_PATTERN_TEXT};`,
     ),
-    `export const APOLLO_TIME_ZONE_SPOKEN_LABEL = '${escapeForSingleQuotedLiteral(spokenLabel)}';`,
-    'APOLLO_TIME_ZONE_SPOKEN_LABEL',
+    `export const CADMUS_TIME_ZONE_SPOKEN_LABEL = '${escapeForSingleQuotedLiteral(spokenLabel)}';`,
+    'CADMUS_TIME_ZONE_SPOKEN_LABEL',
   );
 }
 
@@ -102,14 +102,14 @@ export function readCurrentHomeLocation(
   const labelLiteral = locationBlockText.match(
     new RegExp(`locationLabel: (${QUOTED_LITERAL_PATTERN_TEXT}),`),
   )?.[1];
-  // The shipped block references APOLLO_TIME_ZONE by identifier until the
+  // The shipped block references CADMUS_TIME_ZONE by identifier until the
   // first rewrite inlines a literal, so fall back to the constant itself.
   const timezoneLiteral =
     locationBlockText.match(
       new RegExp(`timezone: (${QUOTED_LITERAL_PATTERN_TEXT}),`),
     )?.[1] ??
     fileContent.match(
-      new RegExp(`export const APOLLO_TIME_ZONE = (${QUOTED_LITERAL_PATTERN_TEXT});`),
+      new RegExp(`export const CADMUS_TIME_ZONE = (${QUOTED_LITERAL_PATTERN_TEXT});`),
     )?.[1];
   if (labelLiteral === undefined || timezoneLiteral === undefined) {
     return undefined;
@@ -123,7 +123,7 @@ export function readCurrentHomeLocation(
 export function readCurrentTtsVoiceId(fileContent: string): string | undefined {
   return fileContent
     .match(
-      new RegExp(`export const APOLLO_TTS_VOICE = (${QUOTED_LITERAL_PATTERN_TEXT});`),
+      new RegExp(`export const CADMUS_TTS_VOICE = (${QUOTED_LITERAL_PATTERN_TEXT});`),
     )?.[1]
     ?.slice(1, -1);
 }

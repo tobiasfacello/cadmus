@@ -24,7 +24,7 @@ export function DocsPage() {
         <div className="flex items-center gap-2.5 text-sm">
           <a href="/" className="flex items-center gap-2.5">
             <Icons.LogoMark size={20} />
-            Apollo
+            Cadmus
           </a>
           <a
             href={DOCS_BASE_PATH}

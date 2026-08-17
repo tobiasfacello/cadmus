@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 
 import {
-  createFakeApolloEnvironment,
+  createFakeCadmusEnvironment,
   createStubDeskToolEffects,
 } from '@/configuration/testing';
 import { recallConversationTool, resumeConversationTool } from '@/tools/history';
@@ -9,9 +9,9 @@ import type { ToolExecutionContext } from '@/tools/types';
 
 function buildContext(effects: ToolExecutionContext['effects']): ToolExecutionContext {
   if (effects === undefined) {
-    return { environment: createFakeApolloEnvironment(), nowMilliseconds: 1 };
+    return { environment: createFakeCadmusEnvironment(), nowMilliseconds: 1 };
   }
-  return { environment: createFakeApolloEnvironment(), nowMilliseconds: 1, effects };
+  return { environment: createFakeCadmusEnvironment(), nowMilliseconds: 1, effects };
 }
 
 describe('recall_conversation', () => {
@@ -46,7 +46,7 @@ describe('recall_conversation', () => {
 
     expect(result.ok).toBe(true);
     expect(result.summary).toContain('Usuario: quiero ir a Salta');
-    expect(result.summary).toContain('Apollo: te armo la ruta');
+    expect(result.summary).toContain('Cadmus: te armo la ruta');
   });
 });
 

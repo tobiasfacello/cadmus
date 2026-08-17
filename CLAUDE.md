@@ -1,14 +1,14 @@
-# Apollo
+# Cadmus
 
 A personal agent with a body: it lives in a physical device instead of a chat window. A Cloudflare Worker (`apps/agent/`) handles voice turns, tools, memory, and background work; an ESP32 firmware submodule (`apps/firmware/`) is the reference body; a web app (`apps/console/`) serves the marketing landing at `/` and the management console at `/console`. Turborepo + Bun workspaces.
 
 ## Commands
 
-Root scripts proxy through turbo across every workspace; target a single app with `turbo run <task> --filter=@apollo/agent`.
+Root scripts proxy through turbo across every workspace; target a single app with `turbo run <task> --filter=@cadmus/agent`.
 
 ```bash
 bun run check        # the full quality gate, ~2s cold
-bun run dev          # turbo run dev --filter=@apollo/agent (wrangler dev, preview R2 bucket)
+bun run dev          # turbo run dev --filter=@cadmus/agent (wrangler dev, preview R2 bucket)
 bun run dev:wizard   # setup wizard in a throwaway apps/wizard/.sandbox (real wrangler auth, stubbed bootstrap)
 bun run test         # turbo run test
 bun run typecheck    # turbo run typecheck

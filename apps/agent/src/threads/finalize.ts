@@ -66,7 +66,7 @@ export function flattenThreadMessagesToTranscript(
     if (spokenText.length === 0) {
       continue;
     }
-    const speakerLabel = message.role === 'user' ? 'Usuario' : 'Apollo';
+    const speakerLabel = message.role === 'user' ? 'Usuario' : 'Cadmus';
     lineList.push(`${speakerLabel}: ${spokenText}`);
   }
   return lineList.join('\n');

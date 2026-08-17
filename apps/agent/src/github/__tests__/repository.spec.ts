@@ -8,61 +8,61 @@ import {
 } from '@/github/repository';
 
 describe('resolveSpokenRepositoryReference', () => {
-  const installedList = ['example/apollo', 'example/apollo-firmware', 'example/dotfiles'];
+  const installedList = ['example/cadmus', 'example/cadmus-firmware', 'example/dotfiles'];
 
   it('matches a bare spoken name regardless of case and separators', () => {
     expect(resolveSpokenRepositoryReference('dotfiles', installedList)).toEqual({
       kind: 'match',
       fullName: 'example/dotfiles',
     });
-    expect(resolveSpokenRepositoryReference('Apollo Firmware', installedList)).toEqual({
+    expect(resolveSpokenRepositoryReference('Cadmus Firmware', installedList)).toEqual({
       kind: 'match',
-      fullName: 'example/apollo-firmware',
+      fullName: 'example/cadmus-firmware',
     });
-    expect(resolveSpokenRepositoryReference('apollo_firmware', installedList)).toEqual({
+    expect(resolveSpokenRepositoryReference('cadmus_firmware', installedList)).toEqual({
       kind: 'match',
-      fullName: 'example/apollo-firmware',
+      fullName: 'example/cadmus-firmware',
     });
   });
 
   it('prefers an exact name over a partial containment', () => {
-    expect(resolveSpokenRepositoryReference('apollo', installedList)).toEqual({
+    expect(resolveSpokenRepositoryReference('cadmus', installedList)).toEqual({
       kind: 'match',
-      fullName: 'example/apollo',
+      fullName: 'example/cadmus',
     });
   });
 
   it('matches a spoken full name with the owner attached', () => {
     expect(
-      resolveSpokenRepositoryReference('example apollo firmware', installedList),
-    ).toEqual({ kind: 'match', fullName: 'example/apollo-firmware' });
+      resolveSpokenRepositoryReference('example cadmus firmware', installedList),
+    ).toEqual({ kind: 'match', fullName: 'example/cadmus-firmware' });
   });
 
   it('ignores surrounding words in any language without a stopword list', () => {
-    expect(resolveSpokenRepositoryReference('el repo apollo', installedList)).toEqual({
+    expect(resolveSpokenRepositoryReference('el repo cadmus', installedList)).toEqual({
       kind: 'match',
-      fullName: 'example/apollo',
+      fullName: 'example/cadmus',
     });
     expect(
-      resolveSpokenRepositoryReference('the apollo firmware repository', installedList),
-    ).toEqual({ kind: 'match', fullName: 'example/apollo-firmware' });
+      resolveSpokenRepositoryReference('the cadmus firmware repository', installedList),
+    ).toEqual({ kind: 'match', fullName: 'example/cadmus-firmware' });
     expect(
       resolveSpokenRepositoryReference('mis dotfiles de siempre', installedList),
     ).toEqual({ kind: 'match', fullName: 'example/dotfiles' });
   });
 
   it('prefers the widest window over its inner names', () => {
-    expect(resolveSpokenRepositoryReference('apollo firmware', installedList)).toEqual({
+    expect(resolveSpokenRepositoryReference('cadmus firmware', installedList)).toEqual({
       kind: 'match',
-      fullName: 'example/apollo-firmware',
+      fullName: 'example/cadmus-firmware',
     });
   });
 
   it('prefers the longer match when a generically named repository also matches', () => {
-    const listWithGenericName = ['example/repo', 'example/apollo'];
+    const listWithGenericName = ['example/repo', 'example/cadmus'];
     expect(
-      resolveSpokenRepositoryReference('el repo apollo', listWithGenericName),
-    ).toEqual({ kind: 'match', fullName: 'example/apollo' });
+      resolveSpokenRepositoryReference('el repo cadmus', listWithGenericName),
+    ).toEqual({ kind: 'match', fullName: 'example/cadmus' });
     expect(resolveSpokenRepositoryReference('el repo', listWithGenericName)).toEqual({
       kind: 'match',
       fullName: 'example/repo',
@@ -70,12 +70,12 @@ describe('resolveSpokenRepositoryReference', () => {
   });
 
   it('reports ambiguity instead of guessing', () => {
-    const resolution = resolveSpokenRepositoryReference('apol', installedList);
+    const resolution = resolveSpokenRepositoryReference('cadm', installedList);
     expect(resolution.kind).toBe('ambiguous');
     if (resolution.kind === 'ambiguous') {
       expect(resolution.candidateFullNameList).toEqual([
-        'example/apollo',
-        'example/apollo-firmware',
+        'example/cadmus',
+        'example/cadmus-firmware',
       ]);
     }
   });
@@ -92,15 +92,15 @@ describe('resolveSpokenRepositoryReference', () => {
 
 describe('parseGithubRepositoryReference', () => {
   it('accepts the shapes a user might say or paste', () => {
-    const expected = { owner: 'example', repository: 'apollo' };
+    const expected = { owner: 'example', repository: 'cadmus' };
     for (const rawReference of [
-      'example/apollo',
-      '  example/apollo  ',
-      'github.com/example/apollo',
-      'https://github.com/example/apollo',
-      'https://www.github.com/example/apollo.git',
-      'git@github.com:example/apollo.git',
-      'https://github.com/example/apollo/',
+      'example/cadmus',
+      '  example/cadmus  ',
+      'github.com/example/cadmus',
+      'https://github.com/example/cadmus',
+      'https://www.github.com/example/cadmus.git',
+      'git@github.com:example/cadmus.git',
+      'https://github.com/example/cadmus/',
     ]) {
       expect(parseGithubRepositoryReference(rawReference)).toEqual(expected);
     }
@@ -110,10 +110,10 @@ describe('parseGithubRepositoryReference', () => {
     for (const rawReference of [
       '',
       '   ',
-      'apollo',
-      'example/apollo/tree/main',
-      'example//apollo',
-      'gal frevn/apollo',
+      'cadmus',
+      'example/cadmus/tree/main',
+      'example//cadmus',
+      'gal frevn/cadmus',
       'example/apo llo',
       '../../etc/passwd',
     ]) {
@@ -123,8 +123,8 @@ describe('parseGithubRepositoryReference', () => {
 
   it('round-trips through the display format', () => {
     expect(
-      formatGithubRepositoryReference(parseGithubRepositoryReference('example/apollo')),
-    ).toBe('example/apollo');
+      formatGithubRepositoryReference(parseGithubRepositoryReference('example/cadmus')),
+    ).toBe('example/cadmus');
   });
 });
 

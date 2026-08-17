@@ -66,8 +66,8 @@ function normalizeRepositoryName(name: string): string {
 
 // The repository name has to appear as consecutive words somewhere in the
 // spoken phrase, so surrounding words in any language fall away without a
-// stopword list. The widest window wins so "apollo firmware" resolves to
-// apollo-firmware instead of tying with apollo, and on equal width the match
+// stopword list. The widest window wins so "cadmus firmware" resolves to
+// cadmus-firmware instead of tying with cadmus, and on equal width the match
 // with more characters wins: a short name like "repo" coinciding with a
 // spoken word is far more likely incidental than a long one.
 function selectRepositoriesMatchingTokenWindow(

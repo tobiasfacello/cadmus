@@ -14,15 +14,15 @@ documentation/skills/ ───────┤──▶ apps/wizard/generator/bu
 apps/wizard/generator/assets ┘        guard + smoke                (gitignored)
 ```
 
-The scaffold is the least necessary to deploy Apollo: agent source, wrangler config, bootstrap/probe scripts, and the agent skills. The handbook stays in the monorepo (skills link to it on GitHub), and the wizard is never copied — it ships bundled inside the `create-heyapollo` package and runs against the scaffold via `bun run setup` → `bunx create-heyapollo setup`.
+The scaffold is the least necessary to deploy Cadmus: agent source, wrangler config, bootstrap/probe scripts, and the agent skills. The handbook stays in the monorepo (skills link to it on GitHub), and the wizard is never copied — it ships bundled inside the `create-heyapollo` package and runs against the scaffold via `bun run setup` → `bunx create-heyapollo setup`.
 
 `bun apps/wizard/generator/build.ts` generates; `--smoke` additionally copies the output to a temp directory, runs `bun install`, the starter's own `bun run check` (types + typecheck + the full agent test suite against the container-less config), and `wrangler deploy --dry-run`. The declarative inputs live in `apps/wizard/generator/manifest.ts`, the pure config transforms in `apps/wizard/generator/transform.ts`; `build.ts` only copies, substitutes, and deletes — a transform that would need real code surgery is a signal to genericize `apps/agent` instead.
 
 ## Transforms
 
-- **wrangler.jsonc** — parsed (comment-tolerant, `apps/wizard/generator/jsonc.ts`), then: `routes` removed, `workers_dev` forced on, the `containers` block, `Sandbox` Durable Object binding, and its migration entry removed. Re-enabling coding is the `apollo-tooling` skill's runbook.
-- **Identity placeholder** — the owner's voice id line in `src/configuration/identity.ts` becomes `APOLLO_TTS_VOICE = ''`. The swap is anchored to the exact line; drift fails the build.
-- **Skills** — each `documentation/skills/<name>.md` (frontmatter `name: apollo-<name>`) becomes `.claude/skills/apollo-<name>/SKILL.md` with `documentation/` references rewritten to monorepo GitHub links, and `CLAUDE.md`/`AGENTS.md` route agents to them.
+- **wrangler.jsonc** — parsed (comment-tolerant, `apps/wizard/generator/jsonc.ts`), then: `routes` removed, `workers_dev` forced on, the `containers` block, `Sandbox` Durable Object binding, and its migration entry removed. Re-enabling coding is the `cadmus-tooling` skill's runbook.
+- **Identity placeholder** — the owner's voice id line in `src/configuration/identity.ts` becomes `CADMUS_TTS_VOICE = ''`. The swap is anchored to the exact line; drift fails the build.
+- **Skills** — each `documentation/skills/<name>.md` (frontmatter `name: cadmus-<name>`) becomes `.claude/skills/cadmus-<name>/SKILL.md` with `documentation/` references rewritten to monorepo GitHub links, and `CLAUDE.md`/`AGENTS.md` route agents to them.
 - **Package manifest** — dependencies come from `apps/agent/package.json`, tool versions are read from the root manifest, and `setup` delegates to `bunx create-heyapollo setup`. Nothing is hand-pinned in the generator.
 
 ## Guards against drift and leaks
@@ -38,11 +38,11 @@ The same `apps/wizard` package publishes the one-command path — `bun create he
 
 ## Releasing
 
-Push a tag `starter-v<version>` — `.github/workflows/release.yml` regenerates, smoke-builds, and force-pushes the snapshot (with a matching `v<version>` tag) to the public starter repository, stamping the originating monorepo commit in the snapshot's commit message. Users consume tagged snapshots via degit or `npm create cloudflare -- --template=...`; they are detached copies by design, and upgrades are the diff-and-merge flow documented in the `apollo-operate` skill. The push needs the `STARTER_DEPLOY_TOKEN` secret: a fine-grained PAT with Contents read/write on the starter repository.
+Push a tag `starter-v<version>` — `.github/workflows/release.yml` regenerates, smoke-builds, and force-pushes the snapshot (with a matching `v<version>` tag) to the public starter repository, stamping the originating monorepo commit in the snapshot's commit message. Users consume tagged snapshots via degit or `npm create cloudflare -- --template=...`; they are detached copies by design, and upgrades are the diff-and-merge flow documented in the `cadmus-operate` skill. The push needs the `STARTER_DEPLOY_TOKEN` secret: a fine-grained PAT with Contents read/write on the starter repository.
 
 ## Invariants when changing `apps/agent`
 
-1. New binding or secret → the starter inherits it automatically; decide whether it is optional for strangers (declare it in `src/configuration/environment.d.ts` and degrade gracefully) or provisioned by `bootstrap` (add it to `apps/wizard/generator/assets/scripts/bootstrap.ts` and the `apollo-setup` skill).
+1. New binding or secret → the starter inherits it automatically; decide whether it is optional for strangers (declare it in `src/configuration/environment.d.ts` and degrade gracefully) or provisioned by `bootstrap` (add it to `apps/wizard/generator/assets/scripts/bootstrap.ts` and the `cadmus-setup` skill).
 2. New personal value → it belongs in `src/configuration/identity.ts` or a secret, never a tracked literal; the guard enforces this after the fact.
 3. Changed wire constant → update the skill that quotes it; the anchor test names the pair.
 4. Reshaped `identity.ts` → update the manifest's placeholder swap and the wizard rewriters together.

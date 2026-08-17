@@ -1,15 +1,15 @@
 import { useAgent } from 'agents/react';
 
-import type { ApolloAgentState } from '@/agent/schema';
+import type { CadmusAgentState } from '@/agent/schema';
 import type { ConsoleConnection } from '@/connection/schema';
 
-export function useApolloAgent(connection: ConsoleConnection) {
-  return useAgent<ApolloAgentState>({
+export function useCadmusAgent(connection: ConsoleConnection) {
+  return useAgent<CadmusAgentState>({
     host: connection.workerUrl,
-    agent: 'apollo',
+    agent: 'cadmus',
     name: connection.deviceName,
     query: { token: connection.secret },
   });
 }
 
-export type ApolloAgentHandle = ReturnType<typeof useApolloAgent>;
+export type CadmusAgentHandle = ReturnType<typeof useCadmusAgent>;

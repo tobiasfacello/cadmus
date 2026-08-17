@@ -1,5 +1,5 @@
 {
-  "extends": "@apollo/typescript-config/script.json",
+  "extends": "@cadmus/typescript-config/script.json",
   "compilerOptions": {
     "paths": {
       "@/*": ["./src/*", "./cli/*", "./generator/*"]

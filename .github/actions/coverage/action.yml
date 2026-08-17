@@ -32,7 +32,7 @@ runs:
         script: |
           const fileSystem = require('node:fs');
 
-          const coverageCommentMarker = '<!-- apollo-patch-coverage -->';
+          const coverageCommentMarker = '<!-- cadmus-patch-coverage -->';
           const coverageThresholdPercentage = Number(process.env.COVERAGE_THRESHOLD);
           const lcovReportPath = process.env.COVERAGE_LCOV_PATH;
           const coveragePathPrefix = process.env.COVERAGE_PATH_PREFIX ?? '';

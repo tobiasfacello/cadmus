@@ -7,7 +7,7 @@ The device and the worker speak a small protocol over WebSocket. It is the contr
 A body connects to the agent with its shared secret in the query string:
 
 ```
-wss://<worker-host>/agents/apollo/<instance-name>?token=<DEVICE_SHARED_SECRET>
+wss://<worker-host>/agents/cadmus/<instance-name>?token=<DEVICE_SHARED_SECRET>
 ```
 
 The instance name is the desk's identity — `desk` by convention — and the token is checked with a timing-safe compare **before** the WebSocket upgrade; a bad or missing token gets a plain `401 Unauthorized`, never a half-open socket. A browser presenting the `DASHBOARD_SHARED_SECRET` instead is tagged as a dashboard connection: it may manage the agent over RPC but is never sent audio and its messages never reach the device path. The two secrets are deliberately separate — the device credential is compiled into firmware, so rotating it is a fleet operation, while the dashboard credential lives in a tab and rotates freely.
@@ -17,7 +17,7 @@ Once connected, the device sends `hello` with its `deviceId` and receives the cu
 - **Device to server is strict.** Every message is validated against a Zod schema; unknown types or malformed fields earn `{ "type": "error", "code": "invalid_message" }`. Every device message carries a `ts` timestamp.
 - **Server to device is tolerant.** The client must ignore message types it does not recognize and treat every optional field — caption, emotion, accent color, focus seconds — as genuinely optional. The server may grow the vocabulary at any time without breaking old bodies.
 
-There is also an unauthenticated `GET /health` that answers `{ "ok": true, "name": "apollo", "features": [...] }` — the features array proves which bindings resolved, which makes it the first stop when debugging a deployment.
+There is also an unauthenticated `GET /health` that answers `{ "ok": true, "name": "cadmus", "features": [...] }` — the features array proves which bindings resolved, which makes it the first stop when debugging a deployment.
 
 ## Message catalog
 

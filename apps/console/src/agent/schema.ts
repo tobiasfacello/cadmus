@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const apolloStateSchema = z.object({
+export const cadmusStateSchema = z.object({
   uiState: z.enum([
     'idle',
     'listening',
@@ -18,7 +18,7 @@ export const apolloStateSchema = z.object({
   pendingConfirmSummary: z.string().nullable(),
 });
 
-export type ApolloAgentState = z.infer<typeof apolloStateSchema>;
+export type CadmusAgentState = z.infer<typeof cadmusStateSchema>;
 
 export const telemetrySnapshotSchema = z.object({
   battery: z.number().optional(),

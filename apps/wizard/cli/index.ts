@@ -29,7 +29,7 @@ const argumentList = process.argv.slice(2);
 // bundled in this package, never copied into the scaffold.
 if (argumentList[0] === 'setup') {
   if (!isCommandAvailable('bun')) {
-    console.error('Apollo setup runs on Bun — install it first: https://bun.sh');
+    console.error('Cadmus setup runs on Bun — install it first: https://bun.sh');
     process.exit(1);
   }
   const didSetupSucceed = runInTarget(['bun', setupBundlePath], process.cwd());
@@ -55,7 +55,7 @@ if (!isCommandAvailable('bun')) {
   console.log(
     [
       '',
-      'Apollo runs on Bun, which is not installed yet.',
+      'Cadmus runs on Bun, which is not installed yet.',
       '  1. Install it: https://bun.sh',
       `  2. cd ${optionSet.targetDirectoryName}`,
       '  3. bun install',

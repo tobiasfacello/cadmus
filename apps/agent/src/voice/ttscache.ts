@@ -1,4 +1,4 @@
-// ElevenLabs bills ~1 credit per character and Apollo repeats itself a lot
+// ElevenLabs bills ~1 credit per character and Cadmus repeats itself a lot
 // (confirmations, reminder announcements, short acks), so identical utterances
 // come back from R2. Keyed by voice+model+text: a voice or model change can
 // never play stale audio.

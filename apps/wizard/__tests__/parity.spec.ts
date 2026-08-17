@@ -10,7 +10,7 @@ const trickyFixtureContent = [
   'DEVICE_SHARED_SECRET=dev-change-me',
   'OPENROUTER_API_KEY=',
   'MOCK_VOICE=1',
-  'APOLLO_OWNER_EMAIL=owner@example.com',
+  'CADMUS_OWNER_EMAIL=owner@example.com',
   'GITHUB_APP_PRIVATE_KEY="first line\\nsecond line\\nthird line"',
   'TRAILING_SPACES=  padded value  ',
   'WITH_EQUALS=a=b=c',

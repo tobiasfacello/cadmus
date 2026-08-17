@@ -9,9 +9,9 @@
 
 <br />
 <div align="center">
-  <img src="https://raw.githubusercontent.com/galfrevn/apollo/main/branding/banner.png" alt="Apollo banner" width="100%">
+  <img src="https://raw.githubusercontent.com/galfrevn/apollo/main/branding/banner.png" alt="Cadmus banner" width="100%">
 
-  <h3 align="center">Apollo Starter</h3>
+  <h3 align="center">Cadmus Starter</h3>
 
   <p align="center">
     Your own personal agent with a body, on your Cloudflare account.
@@ -36,7 +36,7 @@ Fastest way in from nothing:
 bun create heyapollo
 ```
 
-This project is the brain, generated from the Apollo monorepo with the author's personal values stripped out. It speaks Rioplatense Spanish by default; changing the language, voice, or region is a guided task in `.claude/skills/apollo-persona`.
+This project is the brain, generated from the Cadmus monorepo with the author's personal values stripped out. It speaks Rioplatense Spanish by default; changing the language, voice, or region is a guided task in `.claude/skills/cadmus-persona`.
 
 ## What you need
 
@@ -61,7 +61,7 @@ bun install
 bun run setup
 ```
 
-An interactive flow that confirms which Cloudflare account it is about to touch, validates every API key live before writing it, lets you pick Apollo's voice from your own ElevenLabs library, sets your city and timezone, then provisions, deploys, and verifies. It ends at a live URL and a working device handshake.
+An interactive flow that confirms which Cloudflare account it is about to touch, validates every API key live before writing it, lets you pick Cadmus's voice from your own ElevenLabs library, sets your city and timezone, then provisions, deploys, and verifies. It ends at a live URL and a working device handshake.
 
 ### 2. Your coding agent
 
@@ -69,7 +69,7 @@ Open this folder with [Claude Code](https://claude.com/claude-code) or any agent
 
 > set this up for me
 
-The `apollo-setup` skill walks the agent through the whole thing. You paste keys into `.dev.vars`, never into the chat. Building for custom hardware? The `apollo-firmware` and `apollo-protocol` skills let the agent write a client for whatever you have, from a different board to a screenless speaker to a desktop app.
+The `cadmus-setup` skill walks the agent through the whole thing. You paste keys into `.dev.vars`, never into the chat. Building for custom hardware? The `cadmus-firmware` and `cadmus-protocol` skills let the agent write a client for whatever you have, from a different board to a screenless speaker to a desktop app.
 
 ### 3. By hand
 
@@ -87,15 +87,15 @@ bun run bootstrap verify           # /health plus a real device handshake probe
 Then talk to it without any hardware:
 
 ```sh
-bun run probe -- --url wss://apollo.<you>.workers.dev/agents/apollo/desk \
+bun run probe -- --url wss://cadmus.<you>.workers.dev/agents/cadmus/desk \
   --token <DEVICE_SHARED_SECRET from .dev.vars> --text "hola"
 ```
 
 ## Point a device at it
 
-Any client that can hold a WebSocket, send 16 kHz PCM up, and play 24 kHz PCM down is a full citizen. The wire contract lives in `.claude/skills/apollo-protocol` and the [handbook](https://github.com/galfrevn/apollo/tree/main/documentation).
+Any client that can hold a WebSocket, send 16 kHz PCM up, and play 24 kHz PCM down is a full citizen. The wire contract lives in `.claude/skills/cadmus-protocol` and the [handbook](https://github.com/galfrevn/apollo/tree/main/documentation).
 
-The [reference firmware](https://github.com/galfrevn/apollo-firmware) targets the Waveshare ESP32-S3 Touch LCD 1.85C V2. Point it at `wss://<your-worker>/agents/apollo/desk?token=<DEVICE_SHARED_SECRET>`. For your own hardware, start from `.claude/skills/apollo-firmware`: a screenless speaker fully converses with about six message types.
+The [reference firmware](https://github.com/galfrevn/apollo-firmware) targets the Waveshare ESP32-S3 Touch LCD 1.85C V2. Point it at `wss://<your-worker>/agents/cadmus/desk?token=<DEVICE_SHARED_SECRET>`. For your own hardware, start from `.claude/skills/cadmus-firmware`: a screenless speaker fully converses with about six message types.
 
 ## Manage it from a browser
 
@@ -111,7 +111,7 @@ The hosted console at [heyapollo.dev/console](https://heyapollo.dev/console) con
 
 ## License
 
-MIT. Generated from the [Apollo monorepo](https://github.com/galfrevn/apollo); issues and contributions belong upstream.
+MIT. Generated from the [Cadmus monorepo](https://github.com/galfrevn/apollo); issues and contributions belong upstream.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 

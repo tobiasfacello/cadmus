@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const apolloQueueJobSchema = z.discriminatedUnion('type', [
+export const cadmusQueueJobSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('index_memory'),
     memoryId: z.string().min(1),
@@ -21,6 +21,6 @@ export const apolloQueueJobSchema = z.discriminatedUnion('type', [
   }),
 ]);
 
-export type ApolloQueueJob = z.infer<typeof apolloQueueJobSchema>;
+export type CadmusQueueJob = z.infer<typeof cadmusQueueJobSchema>;
 
-export const parseApolloQueueJob = apolloQueueJobSchema.parse.bind(apolloQueueJobSchema);
+export const parseCadmusQueueJob = cadmusQueueJobSchema.parse.bind(cadmusQueueJobSchema);

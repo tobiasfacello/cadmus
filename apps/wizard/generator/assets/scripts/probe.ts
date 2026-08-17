@@ -95,7 +95,7 @@ const probeUrl = readFlagValue(Bun.argv, '--url');
 const probeToken = readFlagValue(Bun.argv, '--token');
 if (probeUrl === undefined || probeToken === undefined) {
   console.log(
-    'usage: bun run probe -- --url wss://<host>/agents/apollo/desk --token <DEVICE_SHARED_SECRET> [--text "hola"] [--timeout 15000]',
+    'usage: bun run probe -- --url wss://<host>/agents/cadmus/desk --token <DEVICE_SHARED_SECRET> [--text "hola"] [--timeout 15000]',
   );
   process.exitCode = 1;
 } else {

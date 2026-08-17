@@ -1,4 +1,4 @@
-import type { ApolloAgentState } from '@/agent/schema';
+import type { CadmusAgentState } from '@/agent/schema';
 import type { ConsoleRoute } from '@/router/route';
 
 export type InsightSegment =
@@ -13,7 +13,7 @@ function highlight(label: string, route?: ConsoleRoute): InsightSegment {
   return { kind: 'highlight', label, route };
 }
 
-type AgentUiState = ApolloAgentState['uiState'];
+type AgentUiState = CadmusAgentState['uiState'];
 
 export interface StatusMessages {
   readonly resolveGreeting: (hourOfDay: number) => string;

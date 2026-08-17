@@ -48,6 +48,6 @@ export const HISTORY_MESSAGES: HistoryMessages = {
     'Threads close after 30 minutes of silence; conversations get a title and summary, quick commands land in the command log. Tool calls show as chips on the turn that ran them.',
   threadFallbackTitle: 'Thread',
   turnsEmptyMessage: 'No turns recorded in this thread',
-  assistantTurnLabel: 'Apollo',
+  assistantTurnLabel: 'Cadmus',
   ownerTurnLabel: 'Owner',
 };

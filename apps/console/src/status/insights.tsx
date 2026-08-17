@@ -3,7 +3,7 @@ import { useConnection } from '@/connection/context';
 
 import { navigateToRoute } from '@/router/route';
 import { STATUS_MESSAGES } from '@/status/copy';
-import type { ApolloAgentState, ConsoleStatus } from '@/agent/schema';
+import type { CadmusAgentState, ConsoleStatus } from '@/agent/schema';
 import type { InsightSegment, StatusMessages } from '@/status/copy';
 
 type Insight = {
@@ -12,7 +12,7 @@ type Insight = {
 };
 
 function buildInsightList(
-  agentState: ApolloAgentState | undefined,
+  agentState: CadmusAgentState | undefined,
   status: ConsoleStatus,
   statusMessages: StatusMessages,
 ): readonly Insight[] {
@@ -81,7 +81,7 @@ export function Insights({
   agentState,
   status,
 }: {
-  readonly agentState: ApolloAgentState | undefined;
+  readonly agentState: CadmusAgentState | undefined;
   readonly status: ConsoleStatus | null;
 }) {
   const { connection } = useConnection();

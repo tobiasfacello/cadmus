@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import {
-  apolloStateSchema,
+  cadmusStateSchema,
   broadcastResultSchema,
   broadcastUploadBeginSchema,
   broadcastUploadChunkSchema,
@@ -45,7 +45,7 @@ export function createConsoleRpc(call: AgentCall, secret: string) {
     // confirmAction predates the console-rpc pattern: it takes a bare boolean
     // and is gated at connect time only, so it bypasses invoke().
     confirmPendingAction: async (isApproved: boolean) =>
-      apolloStateSchema.parse(await call('confirmAction', [isApproved])),
+      cadmusStateSchema.parse(await call('confirmAction', [isApproved])),
     getStatus: () => invoke('getConsoleStatus', consoleStatusSchema),
     browseMemory: (query?: string) =>
       invoke('browseConsoleMemory', memoryBrowseResultSchema, { query }),
@@ -81,7 +81,7 @@ export function createConsoleRpc(call: AgentCall, secret: string) {
     setDeviceVolume: (volume: number) =>
       invoke('setConsoleDeviceVolume', deviceCommandResultSchema, { volume }),
     setSpeechMode: (speechModeId: string) =>
-      invoke('setConsoleSpeechMode', apolloStateSchema, { speechModeId }),
+      invoke('setConsoleSpeechMode', cadmusStateSchema, { speechModeId }),
     setDeviceBrightness: (brightness: number) =>
       invoke('setConsoleDeviceBrightness', deviceCommandResultSchema, { brightness }),
     addMemory: (content: string) =>

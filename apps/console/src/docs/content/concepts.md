@@ -4,7 +4,7 @@ A few words carry the whole handbook: the desk, a turn, a session, and a tool. L
 
 ## The desk
 
-A desk is one instance of the agent — a Durable Object named by the connection path. A device that connects to `/agents/apollo/desk` talks to the instance named `desk`, and that name **is** the identity: each instance holds its own memory, preferences, and pending work, so two names are two different Apollos. `desk` is the convention the tooling assumes; you only invent more names when you run more than one desk.
+A desk is one instance of the agent — a Durable Object named by the connection path. A device that connects to `/agents/cadmus/desk` talks to the instance named `desk`, and that name **is** the identity: each instance holds its own memory, preferences, and pending work, so two names are two different Cadmuss. `desk` is the convention the tooling assumes; you only invent more names when you run more than one desk.
 
 The desk is also a small state machine. At any moment it is in one mode — `idle`, `listening`, `thinking`, `confirm`, `speaking`, `focus`, or `dashboard` — and the server pushes every transition to the device as a `ui_state` message, along with the caption, the face emotion, and the focus time remaining. The body never guesses what to render; it is told.
 

@@ -1,15 +1,15 @@
 # Deploy
 
-Apollo deploys as a Cloudflare Worker named `apollo` with several bindings.
+Cadmus deploys as a Cloudflare Worker named `cadmus` with several bindings.
 
 ## Bindings
 
 | Binding | Purpose |
 |---------|---------|
-| `Apollo` Durable Object | Per-desk agent session (SQLite) |
+| `Cadmus` Durable Object | Per-desk agent session (SQLite) |
 | `MEDIA` R2 | Media objects, TTS cache, research reports |
 | `VECTORIZE` | Memory embeddings index (`apollo-memory`) |
-| `APOLLO_QUEUE` | Background job queue (`apollo-jobs`) |
+| `CADMUS_QUEUE` | Background job queue (`apollo-jobs`) |
 | `BACKGROUND` | Workflow binding for `apollo-background` (deep research) |
 | `CODING` | Workflow binding for `apollo-coding` (coding tasks) |
 | `Sandbox` | Container-backed durable object for sandbox tools (see [Sandbox](../capabilities/sandbox.md)) |
@@ -27,7 +27,7 @@ None of these live in `apps/agent/wrangler.jsonc`; set each with `bunx wrangler 
 | `ELEVENLABS_API_KEY` | TTS |
 | `TAVILY_API_KEY` | Quick `web_search` |
 | `RESEND_API_KEY` | `send_email` and research report delivery |
-| `APOLLO_OWNER_EMAIL` | The pinned recipient for [Email](../capabilities/email.md) |
+| `CADMUS_OWNER_EMAIL` | The pinned recipient for [Email](../capabilities/email.md) |
 | `GITHUB_APP_ID` | GitHub App used by coding tasks ([Coding](../capabilities/coding.md)) |
 | `GITHUB_APP_PRIVATE_KEY` | Same App — PKCS#8 PEM ([Coding](../capabilities/coding.md)) |
 
@@ -38,7 +38,7 @@ Plain vars in `apps/agent/wrangler.jsonc`: `OPENROUTER_MODEL`, `OPENROUTER_STT_M
 and `ELEVENLABS_TTS_MODEL`.
 
 Changing a var means editing `apps/agent/wrangler.jsonc` and redeploying. `wrangler types` turns each
-var into a *literal* type, so `createFakeApolloEnvironment`
+var into a *literal* type, so `createFakeCadmusEnvironment`
 (`apps/agent/src/configuration/testing.ts`) has to repeat the exact same string — a var change that
 skips it fails typecheck, not tests.
 
@@ -54,9 +54,9 @@ The `Sandbox` container image is built by the Docker CLI as part of every deploy
 
 The device self-updates from the `MEDIA` bucket (see [Protocol](../runtime/protocol.md#ota-endpoints)). Layout:
 
-- `firmware/latest.json` — `{ "version": "2.5.0", "key": "firmware/apollo-2.5.0.bin" }`, plus an
+- `firmware/latest.json` — `{ "version": "2.5.0", "key": "firmware/cadmus-2.5.0.bin" }`, plus an
   optional `"changelog"` field (≤500 chars)
-- `firmware/apollo-<version>.bin` — the app image
+- `firmware/cadmus-<version>.bin` — the app image
 
 Rules that keep devices alive:
 
@@ -69,7 +69,7 @@ Rules that keep devices alive:
   binary is not there yet.
 
 ```sh
-bunx wrangler r2 object put apollo-media/firmware/apollo-2.5.0.bin \
+bunx wrangler r2 object put apollo-media/firmware/cadmus-2.5.0.bin \
   --file apps/firmware/apollo-firmware/build/xiaozhi.bin \
   --content-type application/octet-stream --remote
 bunx wrangler r2 object put apollo-media/firmware/latest.json \
@@ -80,12 +80,12 @@ The device checks at boot, and the worker also **pushes** updates: when telemetr
 a version older than the manifest and the device is idle and powered (charging or ≥50%
 battery), the server calls `self.upgrade_firmware` over the MCP bridge (`apps/agent/src/ota/push.ts`,
 capped at 3 attempts per version, 6 h apart — a device that rolls back stops being
-retried until the next release). After the reboot, Apollo announces the update out loud.
+retried until the next release). After the reboot, Cadmus announces the update out loud.
 
 **Changelog authoring**: when bumping `PROJECT_VER`, also write `changelog/<version>.md`
-in the firmware repo — one short Spanish sentence, spoken verbatim by Apollo after the
+in the firmware repo — one short Spanish sentence, spoken verbatim by Cadmus after the
 update ("ahora la cuenta regresiva se ve en el aro"). `publish.yml` embeds it into
-`latest.json`; without the file, Apollo falls back to a generic announcement.
+`latest.json`; without the file, Cadmus falls back to a generic announcement.
 
 Smoke-test after publishing:
 `curl -s "https://<worker>/ota/check?token=$TOKEN"` should answer with the new version,

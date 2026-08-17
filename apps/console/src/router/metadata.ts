@@ -26,10 +26,10 @@ export const ROUTE_DESCRIPTION_MAP: Record<ConsoleRoute, string> = {
   jobs: 'Documents produced by research and coding runs.',
 };
 
-const BASE_DOCUMENT_TITLE = 'Apollo | Console';
+const BASE_DOCUMENT_TITLE = 'Cadmus | Console';
 
 const BASE_DOCUMENT_DESCRIPTION =
-  'The management console for Apollo, a personal agent with a body.';
+  'The management console for Cadmus, a personal agent with a body.';
 
 export function useDocumentMetadata(activeRoute: ConsoleRoute | null): void {
   useEffect(() => {

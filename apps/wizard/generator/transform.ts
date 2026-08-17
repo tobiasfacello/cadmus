@@ -64,9 +64,9 @@ export function buildStarterWranglerDocument(monorepoConfigurationText: string):
       ),
   };
   const headerCommentText = [
-    '// apollo-starter wrangler configuration — generated from the Apollo monorepo.',
+    '// apollo-starter wrangler configuration — generated from the Cadmus monorepo.',
     '// Containers and the Sandbox binding (the coding opt-in) are deliberately absent;',
-    '// the re-enable runbook lives in .claude/skills/apollo-tooling/SKILL.md.',
+    '// the re-enable runbook lives in .claude/skills/cadmus-tooling/SKILL.md.',
   ].join('\n');
   return `${headerCommentText}\n${JSON.stringify(starterConfiguration, null, 2)}\n`;
 }

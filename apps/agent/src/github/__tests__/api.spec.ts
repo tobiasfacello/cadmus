@@ -43,13 +43,13 @@ function createFetchMock(
   return { fetchImplementation, callList };
 }
 
-const apolloRepository = parseGithubRepositoryReference('example/apollo');
+const cadmusRepository = parseGithubRepositoryReference('example/cadmus');
 
 describe('resolveGithubDefaultBranch', () => {
   it('reads the default branch off the repository', async () => {
     const { fetchImplementation } = createFetchMock([
       {
-        fragment: '/repos/example/apollo',
+        fragment: '/repos/example/cadmus',
         status: 200,
         body: { default_branch: 'main' },
       },
@@ -57,7 +57,7 @@ describe('resolveGithubDefaultBranch', () => {
 
     await expect(
       resolveGithubDefaultBranch({
-        repository: apolloRepository,
+        repository: cadmusRepository,
         installationToken: 'ghs_token',
         fetchImplementation,
       }),
@@ -66,12 +66,12 @@ describe('resolveGithubDefaultBranch', () => {
 
   it('fails loudly when the repository cannot be read', async () => {
     const { fetchImplementation } = createFetchMock([
-      { fragment: '/repos/example/apollo', status: 403, body: {} },
+      { fragment: '/repos/example/cadmus', status: 403, body: {} },
     ]);
 
     await expect(
       resolveGithubDefaultBranch({
-        repository: apolloRepository,
+        repository: cadmusRepository,
         installationToken: 'ghs_token',
         fetchImplementation,
       }),
@@ -85,26 +85,26 @@ describe('createGithubPullRequest', () => {
       {
         fragment: '/pulls',
         status: 201,
-        body: { number: 7, html_url: 'https://github.com/example/apollo/pull/7' },
+        body: { number: 7, html_url: 'https://github.com/example/cadmus/pull/7' },
       },
     ]);
 
     const pullRequest = await createGithubPullRequest({
-      repository: apolloRepository,
+      repository: cadmusRepository,
       installationToken: 'ghs_token',
-      headBranch: 'apollo/arreglar-typo-a1b2',
+      headBranch: 'cadmus/arreglar-typo-a1b2',
       baseBranch: 'main',
       title: 'Arreglar typo',
-      body: 'Hecho por Apollo.',
+      body: 'Hecho por Cadmus.',
       fetchImplementation,
     });
 
     expect(pullRequest).toEqual({
       number: 7,
-      url: 'https://github.com/example/apollo/pull/7',
+      url: 'https://github.com/example/cadmus/pull/7',
     });
     const requestBody = JSON.parse(String(callList[0].init.body));
-    expect(requestBody.head).toBe('apollo/arreglar-typo-a1b2');
+    expect(requestBody.head).toBe('cadmus/arreglar-typo-a1b2');
     expect(requestBody.base).toBe('main');
   });
 
@@ -113,7 +113,7 @@ describe('createGithubPullRequest', () => {
 
     await expect(
       createGithubPullRequest({
-        repository: apolloRepository,
+        repository: cadmusRepository,
         installationToken: 'ghs_token',
         headBranch: 'main',
         baseBranch: 'main',
@@ -129,7 +129,7 @@ describe('createGithubPullRequest', () => {
 describe('resolveGithubAppCommitIdentity', () => {
   it('builds the noreply address from the bot user id, not the app id', async () => {
     const { fetchImplementation } = createFetchMock([
-      { fragment: '/app', status: 200, body: { slug: 'apollo-desk' } },
+      { fragment: '/app', status: 200, body: { slug: 'cadmus-desk' } },
       { fragment: '/users/', status: 200, body: { id: 987654 } },
     ]);
 
@@ -139,8 +139,8 @@ describe('resolveGithubAppCommitIdentity', () => {
         fetchImplementation,
       }),
     ).resolves.toEqual({
-      name: 'apollo-desk[bot]',
-      email: '987654+apollo-desk[bot]@users.noreply.github.com',
+      name: 'cadmus-desk[bot]',
+      email: '987654+cadmus-desk[bot]@users.noreply.github.com',
     });
   });
 });

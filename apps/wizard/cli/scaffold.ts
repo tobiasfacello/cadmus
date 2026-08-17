@@ -42,7 +42,7 @@ export function parseCreateCommandArgumentList(
     (argument) => !argument.startsWith('--'),
   );
   return {
-    targetDirectoryName: positionalArgumentList[0] ?? 'apollo',
+    targetDirectoryName: positionalArgumentList[0] ?? 'cadmus',
     shouldInstall: !argumentList.includes('--no-install'),
     shouldRunSetup: !argumentList.includes('--no-setup'),
     shouldInitializeGit: !argumentList.includes('--no-git'),

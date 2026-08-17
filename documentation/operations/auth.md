@@ -17,7 +17,7 @@ fleet.
 ## Flow
 
 1. The client opens the agent connection URL including `?token=...`
-2. `resolveApolloConnectionRole` tries the device secret, then the dashboard secret
+2. `resolveCadmusConnectionRole` tries the device secret, then the dashboard secret
    (`apps/agent/src/auth/role.ts`)
 3. Neither matching rejects the connection before the desk session starts
 4. `getConnectionTags` re-derives the same role inside the Durable Object and tags the
@@ -60,7 +60,7 @@ firmware answers with an error.
 
 The SDK gives a `@callable()` method no way to identify the connection that invoked it, so
 the MCP management methods take the dashboard secret in their payload and re-check it
-(`apps/agent/src/agents/apollo.ts`). Connect-time authorization alone would let anything holding a
+(`apps/agent/src/agents/cadmus.ts`). Connect-time authorization alone would let anything holding a
 socket install a server and grant itself tools.
 
 ## Operational notes
@@ -72,7 +72,7 @@ socket install a server and grant itself tools.
 - Protocol `hello.deviceId` identifies the device after auth; it is not a substitute for
   the shared secret
 - Cloudflare Access is the natural replacement for the dashboard secret. It would swap out
-  `resolveApolloConnectionRole` and nothing else
+  `resolveCadmusConnectionRole` and nothing else
 
 ## Navigation
 

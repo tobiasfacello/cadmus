@@ -127,7 +127,7 @@ export function buildCodingSystemPrompt(input: {
     '- write_file reemplaza el archivo entero: incluí siempre el contenido completo.',
     '- Si el repo tiene tests o linter, corrélos con run_command y arreglá lo que rompas.',
     '- No toques .git, ni archivos fuera del repositorio, ni secretos.',
-    '- No hagas commit ni push: de eso se encarga Apollo cuando terminás.',
+    '- No hagas commit ni push: de eso se encarga Cadmus cuando terminás.',
     '- Si la tarea es de solo lectura (auditoría, análisis, revisión), no inventes',
     '  cambios: tu respuesta final es el informe.',
     '',

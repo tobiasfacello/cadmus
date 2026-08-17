@@ -8,13 +8,13 @@ A desk interaction is a loop: connect, authorize, exchange control messages and 
 - Agent WebSocket/HTTP routes are handled via the Cloudflare Agents request router
 - Queue consumers process background jobs outside the interactive turn
 
-Primary wiring lives in `apps/agent/src/index.ts` and `apps/agent/src/agents/apollo.ts`.
+Primary wiring lives in `apps/agent/src/index.ts` and `apps/agent/src/agents/cadmus.ts`.
 
 ## Happy path
 
 1. ESP32 connects with a device token and sends `hello`
 2. User wakes or holds to talk; audio frames stream to the agent
-3. On `audio_end` (or `text_input`), Apollo runs a turn
+3. On `audio_end` (or `text_input`), Cadmus runs a turn
 4. The server updates `ui_state` through listening → thinking → speaking
 5. TTS audio is announced (`tts_start`) and streamed; captions may accompany speech
 6. Control returns to `idle`, `focus`, or `dashboard`
@@ -31,7 +31,7 @@ A device `abort` cuts the reply short: the pacing loop checks the flag between c
 
 ## Dashboard refresh
 
-Apollo pushes a dashboard payload (clock + weather) on connect, on the tap that opens the dashboard, and then every 30 minutes — but the periodic refresh only fires while the UI is actually in `dashboard` state and someone is connected (`shouldPushDashboardOnWeatherRefresh` in `apps/agent/src/agents/dashboard.ts`). Idle receives no periodic push.
+Cadmus pushes a dashboard payload (clock + weather) on connect, on the tap that opens the dashboard, and then every 30 minutes — but the periodic refresh only fires while the UI is actually in `dashboard` state and someone is connected (`shouldPushDashboardOnWeatherRefresh` in `apps/agent/src/agents/dashboard.ts`). Idle receives no periodic push.
 
 ## Guardrails
 

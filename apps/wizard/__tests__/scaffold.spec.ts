@@ -19,7 +19,7 @@ describe('scaffoldStarterProject', () => {
     const templateDirectory = createFixtureTemplateDirectory();
     const targetDirectory = join(
       mkdtempSync(join(tmpdir(), 'create-heyapollo-target-')),
-      'apollo',
+      'cadmus',
     );
     scaffoldStarterProject({ templateDirectory, targetDirectory });
     expect(await Bun.file(join(targetDirectory, 'package.json')).text()).toContain(
@@ -52,16 +52,16 @@ describe('scaffoldStarterProject', () => {
     expect(() =>
       scaffoldStarterProject({
         templateDirectory: '/nonexistent/template',
-        targetDirectory: join(mkdtempSync(join(tmpdir(), 'x-')), 'apollo'),
+        targetDirectory: join(mkdtempSync(join(tmpdir(), 'x-')), 'cadmus'),
       }),
     ).toThrow(/template missing/);
   });
 });
 
 describe('parseCreateCommandArgumentList', () => {
-  it('defaults to the apollo directory with everything enabled', () => {
+  it('defaults to the cadmus directory with everything enabled', () => {
     expect(parseCreateCommandArgumentList([])).toEqual({
-      targetDirectoryName: 'apollo',
+      targetDirectoryName: 'cadmus',
       shouldInstall: true,
       shouldRunSetup: true,
       shouldInitializeGit: true,

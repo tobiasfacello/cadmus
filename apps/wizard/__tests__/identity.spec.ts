@@ -16,8 +16,8 @@ async function readGeneratedShapeIdentityContent(): Promise<string> {
     join(import.meta.dir, '..', '..', 'agent', 'src', 'configuration', 'identity.ts'),
   ).text();
   return agentIdentityContent.replace(
-    /export const APOLLO_TTS_VOICE = '[^']*';/,
-    "export const APOLLO_TTS_VOICE = '';",
+    /export const CADMUS_TTS_VOICE = '[^']*';/,
+    "export const CADMUS_TTS_VOICE = '';",
   );
 }
 
@@ -37,10 +37,10 @@ describe('identity rewriters against the shipped file shape', () => {
       'hora de Madrid',
     );
     expect(rewrittenContent).toContain(
-      "export const APOLLO_TIME_ZONE = 'Europe/Madrid';",
+      "export const CADMUS_TIME_ZONE = 'Europe/Madrid';",
     );
     expect(rewrittenContent).toContain(
-      "export const APOLLO_TIME_ZONE_SPOKEN_LABEL = 'hora de Madrid';",
+      "export const CADMUS_TIME_ZONE_SPOKEN_LABEL = 'hora de Madrid';",
     );
   });
 
@@ -85,7 +85,7 @@ describe('identity rewriters against the shipped file shape', () => {
       "hora de L'Hospitalet",
     );
     const secondPass = rewriteTimeZone(firstPass, 'Europe/Lisbon', 'hora de Lisboa');
-    expect(secondPass).toContain("export const APOLLO_TIME_ZONE = 'Europe/Lisbon';");
+    expect(secondPass).toContain("export const CADMUS_TIME_ZONE = 'Europe/Lisbon';");
     expect(secondPass).toContain("= 'hora de Lisboa';");
   });
 

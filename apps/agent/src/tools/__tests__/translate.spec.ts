@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
-import { createFakeApolloEnvironment } from '@/configuration/testing';
+import { createFakeCadmusEnvironment } from '@/configuration/testing';
 import { translateTool } from '@/tools/translate';
 
 describe('translateTool', () => {
@@ -21,7 +21,7 @@ describe('translateTool', () => {
       const result = await translateTool.handler(
         { text: 'Hola mundo', targetLanguage: 'english' },
         {
-          environment: createFakeApolloEnvironment({
+          environment: createFakeCadmusEnvironment({
             OPENROUTER_API_KEY: 'test-key',
           }),
           nowMilliseconds: 1,
@@ -55,7 +55,7 @@ describe('translateTool', () => {
       const result = await translateTool.handler(
         { text: 'Hola mundo', targetLanguage: 'english' },
         {
-          environment: createFakeApolloEnvironment({
+          environment: createFakeCadmusEnvironment({
             OPENROUTER_API_KEY: 'test-key',
           }),
           nowMilliseconds: 1,

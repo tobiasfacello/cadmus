@@ -3,18 +3,18 @@
 Everything in [Tools](tools.md) ships in the binary: adding a capability means writing a
 definition, opening a pull request, and deploying. Installed MCP servers are the other
 door. The owner connects an external Model Context Protocol server at runtime and picks
-which of its tools Apollo may call — no deploy, no firmware flash.
+which of its tools Cadmus may call — no deploy, no firmware flash.
 
 Code lives under `apps/agent/src/mcp/`. Note that folder holds **two opposite directions**, and they
 share nothing but a protocol name:
 
-- `bridge.ts` — inbound. Apollo calls tools **on the firmware** over the device WebSocket
+- `bridge.ts` — inbound. Cadmus calls tools **on the firmware** over the device WebSocket
   (`set_volume`, `device_status`; see [Tools](tools.md)). Unchanged by any of this.
-- everything else — outbound. Apollo is a **client** of servers on the internet.
+- everything else — outbound. Cadmus is a **client** of servers on the internet.
 
 ## Installing
 
-The `agents` SDK owns the connection, the handshake, and the credentials; Apollo owns the
+The `agents` SDK owns the connection, the handshake, and the credentials; Cadmus owns the
 policy. Installation goes through `@callable()` RPC on the Durable Object:
 
 | Method | Does |
@@ -30,9 +30,9 @@ and plain `http` would carry the owner's token in clear.
 
 For a server behind OAuth, `installMcpServer` returns an `authUrl` instead of connecting.
 Opening it and completing the provider's login lands on
-`/agents/apollo/<instance>/callback`, which the Agent base class handles on its own;
+`/agents/cadmus/<instance>/callback`, which the Agent base class handles on its own;
 tokens are stored and refreshed by `DurableObjectOAuthClientProvider`. Nothing to paste,
-nothing for Apollo to store. Servers that authenticate with a bearer token instead keep
+nothing for Cadmus to store. Servers that authenticate with a bearer token instead keep
 that value in Durable Object storage next to the server row — never in Worker secrets,
 which are for the platform keys in [Deploy](../operations/deploy.md).
 
@@ -76,7 +76,7 @@ persona prompt promises.
 
 ## Safety
 
-MCP has no notion of danger, so Apollo supplies one: an installed tool is `unsafe` —
+MCP has no notion of danger, so Cadmus supplies one: an installed tool is `unsafe` —
 confirmation-gated, the same full-screen Sí/No as `sandbox_exec` — unless the server marks
 it `readOnlyHint`, and never if it marks it `destructiveHint`. This is third-party code,
 invoked by voice, that nobody reviewed. The owner can override per tool when a server
@@ -86,7 +86,7 @@ Two things installed tools do differently from built-ins, both on purpose:
 
 - **Arguments are not validated locally.** A built-in tool's `buildConfirmSummary` doubles
   as the argument gate because it parses with the tool's own Zod schema. An MCP server's
-  schema is its own; Apollo passes `inputSchema` through untouched and lets the server
+  schema is its own; Cadmus passes `inputSchema` through untouched and lets the server
   reject a bad call with `isError`.
 - **The handler catches everything.** `executeToolByName` does not wrap `safe` handlers
   (`apps/agent/src/tools/router.ts`), so a thrown fetch error would fail the whole turn rather than
@@ -103,13 +103,13 @@ engine, and a binary frame from any connection was appended to the microphone bu
 Connections are now tagged `device` or `dashboard` at connect time from the credential
 they presented (`apps/agent/src/auth/role.ts`), and every broadcast addresses `getConnections('device')`.
 The device is also excluded from the SDK's own protocol frames — state sync, MCP server
-lists — which are not part of the Apollo protocol and which the firmware answers with an
+lists — which are not part of the Cadmus protocol and which the firmware answers with an
 error. See [Auth](../operations/auth.md).
 
 ## Prompt exposure
 
 A server's tool descriptions are written by whoever runs that server and land in the system
-prompt verbatim. That is prompt injection with the owner's own tools behind it. Apollo
+prompt verbatim. That is prompt injection with the owner's own tools behind it. Cadmus
 length-caps the text and gates writes behind confirmation, which bounds the blast radius
 without pretending to solve it. Install servers you would give a shell to.
 

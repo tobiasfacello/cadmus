@@ -1,14 +1,14 @@
 # Threads
 
-Conversations with Apollo are grouped into **threads**: bounded sessions that start when the owner speaks after a silence and close after inactivity. Threads are what the console lists under History, what nightly memory consolidation walks, and what `recall_conversation` searches.
+Conversations with Cadmus are grouped into **threads**: bounded sessions that start when the owner speaks after a silence and close after inactivity. Threads are what the console lists under History, what nightly memory consolidation walks, and what `recall_conversation` searches.
 
 ## Why threads exist
 
-The desk used to run one endless session (`desk-main`), which made the history read as a single blob and gave the agent no notion of "that conversation from yesterday". Cloudflare's Agents SDK recommends `SessionManager` — one session per conversation — for agents that handle many conversations, and that is what Apollo uses now (`apps/agent/src/memory/session.ts`).
+The desk used to run one endless session (`desk-main`), which made the history read as a single blob and gave the agent no notion of "that conversation from yesterday". Cloudflare's Agents SDK recommends `SessionManager` — one session per conversation — for agents that handle many conversations, and that is what Cadmus uses now (`apps/agent/src/memory/session.ts`).
 
 ## Lifecycle
 
-1. **A turn arrives.** `#rotateThreadForTurn` (`apps/agent/src/agents/apollo.ts`) compares the time since the last turn against the cutoff (`THREAD_INACTIVITY_CUTOFF_MILLISECONDS`, 30 minutes, in `apps/agent/src/threads/lifecycle.ts`).
+1. **A turn arrives.** `#rotateThreadForTurn` (`apps/agent/src/agents/cadmus.ts`) compares the time since the last turn against the cutoff (`THREAD_INACTIVITY_CUTOFF_MILLISECONDS`, 30 minutes, in `apps/agent/src/threads/lifecycle.ts`).
 2. **Inside the window** the active thread session is reused; the turn appends to it as before.
 3. **Past the window** a new session is created through `SessionManager.create` and the previous thread is scheduled for finalization. If the desk simply goes quiet, a scheduled idle check (`maybeFinalizeIdleThread`) finalizes the active thread without waiting for the next turn.
 4. **Finalization** (`apps/agent/src/threads/finalize.ts`) classifies the thread:
@@ -41,7 +41,7 @@ Two voice tools work across threads (`apps/agent/src/tools/history.ts`):
 
 ## Storage
 
-The SDK owns `assistant_sessions` (registry: id, name, source, timestamps) and `assistant_messages`/`assistant_fts` (turns, indexed). Apollo adds one table, `thread_meta` (`apps/agent/src/threads/store.ts`): classification, summary, and last-turn timestamp per thread — deliberately outside the SDK's schema.
+The SDK owns `assistant_sessions` (registry: id, name, source, timestamps) and `assistant_messages`/`assistant_fts` (turns, indexed). Cadmus adds one table, `thread_meta` (`apps/agent/src/threads/store.ts`): classification, summary, and last-turn timestamp per thread — deliberately outside the SDK's schema.
 
 The active thread id and last-turn timestamp persist in `session_prefs`, so rotation survives Durable Object hibernation.
 

@@ -1,6 +1,6 @@
 # Purpose
 
-Apollo is a personal agent with a body: instead of a chat window, it lives in a physical device, an ESP32 in the reference build. The device captures gestures and audio; the Cloudflare Workers backend runs the agent loop, tools, memory, and speech pipeline.
+Cadmus is a personal agent with a body: instead of a chat window, it lives in a physical device, an ESP32 in the reference build. The device captures gestures and audio; the Cloudflare Workers backend runs the agent loop, tools, memory, and speech pipeline.
 
 ## What it is
 

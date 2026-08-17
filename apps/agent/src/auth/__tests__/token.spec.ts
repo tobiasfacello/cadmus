@@ -4,7 +4,7 @@ import { isDeviceSharedSecretValid, readDeviceTokenFromRequestUrl } from '@/auth
 
 describe('device token', () => {
   it('reads token query param', () => {
-    const requestUrl = new URL('https://example.com/agents/apollo?token=abc');
+    const requestUrl = new URL('https://example.com/agents/cadmus?token=abc');
     expect(readDeviceTokenFromRequestUrl(requestUrl)).toBe('abc');
   });
 

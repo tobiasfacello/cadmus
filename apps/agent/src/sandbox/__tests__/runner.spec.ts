@@ -1,20 +1,20 @@
 import { describe, expect, it } from 'bun:test';
 
-import { createFakeApolloEnvironment } from '@/configuration/testing';
+import { createFakeCadmusEnvironment } from '@/configuration/testing';
 import { SANDBOX_UNAVAILABLE_SPOKEN_SUMMARY } from '@/sandbox/capability';
 import {
-  buildApolloSandboxId,
+  buildCadmusSandboxId,
   formatSandboxCodeSummary,
   MAX_SANDBOX_TOOL_RESULT_OUTPUT_CHARACTERS,
   truncateSandboxOutputForToolResult,
 } from '@/sandbox/helpers';
-import { execCommandInApolloSandbox, runCodeInApolloSandbox } from '@/sandbox/runner';
+import { execCommandInCadmusSandbox, runCodeInCadmusSandbox } from '@/sandbox/runner';
 import { sandboxExecTool, sandboxRunCodeTool } from '@/tools/sandbox';
 
 describe('sandbox helpers', () => {
   it('builds a normalized sandbox id per device', () => {
-    expect(buildApolloSandboxId(' Desk-01 ')).toBe('apollo-desk-01');
-    expect(buildApolloSandboxId('')).toBe('apollo-default');
+    expect(buildCadmusSandboxId(' Desk-01 ')).toBe('cadmus-desk-01');
+    expect(buildCadmusSandboxId('')).toBe('cadmus-default');
   });
 
   it('summarizes stdout, stderr, and errors', () => {
@@ -85,12 +85,12 @@ describe('sandbox helpers', () => {
 });
 
 describe('sandbox runner without the Sandbox binding', () => {
-  const environmentWithoutSandbox = createFakeApolloEnvironment({
+  const environmentWithoutSandbox = createFakeCadmusEnvironment({
     Sandbox: undefined,
   });
 
   it('degrades run_code with the spoken unavailable summary', async () => {
-    const result = await runCodeInApolloSandbox({
+    const result = await runCodeInCadmusSandbox({
       environment: environmentWithoutSandbox,
       deviceId: 'desk-01',
       code: 'print(42)',
@@ -104,7 +104,7 @@ describe('sandbox runner without the Sandbox binding', () => {
   });
 
   it('degrades exec with the spoken unavailable summary', async () => {
-    const result = await execCommandInApolloSandbox({
+    const result = await execCommandInCadmusSandbox({
       environment: environmentWithoutSandbox,
       deviceId: 'desk-01',
       command: 'ls /workspace',

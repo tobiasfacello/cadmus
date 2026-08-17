@@ -73,7 +73,7 @@ function createStreamingFetchMock(serverSentEventBody: string) {
 describe('buildOpenRouterSystemPrompt', () => {
   it('lists memories when present', () => {
     const prompt = buildOpenRouterSystemPrompt({
-      soulSystemPrompt: 'Sos Apollo.',
+      soulSystemPrompt: 'Sos Cadmus.',
       memoryContentList: ['toma mate', 'vive en Buenos Aires'],
       isFocusActive: false,
     });
@@ -84,7 +84,7 @@ describe('buildOpenRouterSystemPrompt', () => {
 
   it('notes the absence of memories and an active focus', () => {
     const prompt = buildOpenRouterSystemPrompt({
-      soulSystemPrompt: 'Sos Apollo.',
+      soulSystemPrompt: 'Sos Cadmus.',
       memoryContentList: [],
       isFocusActive: true,
     });

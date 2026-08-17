@@ -1,15 +1,15 @@
 import { routeAgentRequest } from 'agents';
 import { Sandbox } from '@cloudflare/sandbox';
 
-import { authorizeApolloConnection, Apollo } from '@/agents/apollo';
-import { authorizeApolloHttpRequest } from '@/auth/http';
+import { authorizeCadmusConnection, Cadmus } from '@/agents/cadmus';
+import { authorizeCadmusHttpRequest } from '@/auth/http';
 import { CODING_PROXY_PATH_PREFIX, handleCodingLlmProxyRequest } from '@/coding/proxy';
 import { handleOtaRequest } from '@/ota/routes';
-import { consumeApolloQueueBatch } from '@/queues/consume';
-import { ApolloBackground } from '@/workflows/background';
-import { ApolloCoding } from '@/workflows/coding';
+import { consumeCadmusQueueBatch } from '@/queues/consume';
+import { CadmusBackground } from '@/workflows/background';
+import { CadmusCoding } from '@/workflows/coding';
 
-export { Apollo, ApolloBackground, ApolloCoding, Sandbox };
+export { Cadmus, CadmusBackground, CadmusCoding, Sandbox };
 
 // The hosted management console probes /health cross-origin before opening
 // the agent WebSocket; auth is the query token, never a cookie, so a wildcard
@@ -32,7 +32,7 @@ export default {
       return Response.json(
         {
           ok: true,
-          name: 'apollo',
+          name: 'cadmus',
           features: [
             'session',
             'vectorize',
@@ -57,9 +57,9 @@ export default {
     const agentResponse = await routeAgentRequest(request, environment, {
       cors: true,
       onBeforeConnect: async (connectRequest) =>
-        authorizeApolloConnection(connectRequest, environment),
+        authorizeCadmusConnection(connectRequest, environment),
       onBeforeRequest: async (httpRequest) =>
-        authorizeApolloHttpRequest(httpRequest, environment),
+        authorizeCadmusHttpRequest(httpRequest, environment),
     });
 
     if (agentResponse !== undefined && agentResponse !== null) {
@@ -70,6 +70,6 @@ export default {
   },
 
   async queue(batch: MessageBatch<unknown>, environment: Env): Promise<void> {
-    await consumeApolloQueueBatch(batch, environment);
+    await consumeCadmusQueueBatch(batch, environment);
   },
 } satisfies ExportedHandler<Env>;

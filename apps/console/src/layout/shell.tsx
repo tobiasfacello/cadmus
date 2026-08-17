@@ -1,6 +1,6 @@
 import { useMemo, useState, useSyncExternalStore } from 'react';
 
-import { useApolloAgent } from '@/agent/hook';
+import { useCadmusAgent } from '@/agent/hook';
 import { createConsoleRpc } from '@/agent/rpc';
 import { BroadcastPage } from '@/broadcast/page';
 import { Icons } from '@/components/icons';
@@ -20,10 +20,10 @@ import { useConsoleRoute } from '@/router/route';
 import { useDocumentMetadata } from '@/router/metadata';
 import { SchedulesPage } from '@/schedules/page';
 import { StatusPage } from '@/status/page';
-import type { ApolloAgentHandle } from '@/agent/hook';
+import type { CadmusAgentHandle } from '@/agent/hook';
 import type { ConsoleConnection } from '@/connection/schema';
 
-function useSocketReadyState(agent: ApolloAgentHandle): number {
+function useSocketReadyState(agent: CadmusAgentHandle): number {
   return useSyncExternalStore(
     (onChange) => {
       agent.addEventListener('open', onChange);
@@ -42,7 +42,7 @@ function useSocketReadyState(agent: ApolloAgentHandle): number {
 export function Shell({ connection }: { readonly connection: ConsoleConnection }) {
   const { disconnect } = useConnection();
   const layoutMessages = LAYOUT_MESSAGES;
-  const agent = useApolloAgent(connection);
+  const agent = useCadmusAgent(connection);
   const activeRoute = useConsoleRoute();
   useDocumentMetadata(activeRoute);
   const [isRailExpanded, setIsRailExpanded] = useState(false);

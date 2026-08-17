@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'bun:test';
 
 import {
   buildTestRsaPrivateKeyPem,
-  createFakeApolloEnvironment,
+  createFakeCadmusEnvironment,
   createStubDeskToolEffects,
 } from '@/configuration/testing';
 import { CODING_UNAVAILABLE_SPOKEN_SUMMARY } from '@/sandbox/capability';
@@ -10,7 +10,7 @@ import { createBuiltinToolDefinitionMap } from '@/tools/catalog';
 import { listCodingRepositoriesTool, startCodingTaskTool } from '@/tools/coding';
 import { executeToolByName } from '@/tools/router';
 
-const fakeEnvironment = createFakeApolloEnvironment();
+const fakeEnvironment = createFakeCadmusEnvironment();
 
 const originalFetch = globalThis.fetch;
 
@@ -48,7 +48,7 @@ function stubGithubFetch(installedFullNameList: readonly string[]): void {
 }
 
 async function buildConfiguredEnvironment(): Promise<Env> {
-  return createFakeApolloEnvironment({
+  return createFakeCadmusEnvironment({
     GITHUB_APP_ID: '123456',
     GITHUB_APP_PRIVATE_KEY: await buildTestRsaPrivateKeyPem(),
   });
@@ -56,7 +56,7 @@ async function buildConfiguredEnvironment(): Promise<Env> {
 
 describe('listCodingRepositoriesTool', () => {
   it('speaks the installation list', async () => {
-    stubGithubFetch(['example/apollo', 'example/dotfiles']);
+    stubGithubFetch(['example/cadmus', 'example/dotfiles']);
 
     const result = await listCodingRepositoriesTool.handler(
       {},
@@ -67,7 +67,7 @@ describe('listCodingRepositoriesTool', () => {
     );
 
     expect(result.ok).toBe(true);
-    expect(result.summary).toContain('example/apollo');
+    expect(result.summary).toContain('example/cadmus');
     expect(result.summary).toContain('example/dotfiles');
   });
 
@@ -85,7 +85,7 @@ describe('listCodingRepositoriesTool', () => {
     const result = await listCodingRepositoriesTool.handler(
       {},
       {
-        environment: createFakeApolloEnvironment({ Sandbox: undefined }),
+        environment: createFakeCadmusEnvironment({ Sandbox: undefined }),
         nowMilliseconds: 0,
       },
     );
@@ -98,9 +98,9 @@ describe('listCodingRepositoriesTool', () => {
 describe('startCodingTaskTool', () => {
   it('refuses when the deployment has no Sandbox binding', async () => {
     const result = await startCodingTaskTool.handler(
-      { repository: 'example/apollo', task: 'arreglar el typo del readme' },
+      { repository: 'example/cadmus', task: 'arreglar el typo del readme' },
       {
-        environment: createFakeApolloEnvironment({ Sandbox: undefined }),
+        environment: createFakeCadmusEnvironment({ Sandbox: undefined }),
         nowMilliseconds: 0,
       },
     );
@@ -114,7 +114,7 @@ describe('startCodingTaskTool', () => {
     const outcome = await executeToolByName(
       createBuiltinToolDefinitionMap(),
       'start_coding_task',
-      { repository: 'example/apollo', task: 'arreglar el typo del readme' },
+      { repository: 'example/cadmus', task: 'arreglar el typo del readme' },
       {
         environment: fakeEnvironment,
         nowMilliseconds: 0,
@@ -131,7 +131,7 @@ describe('startCodingTaskTool', () => {
     expect(outcome.status).toBe('needs_confirm');
     expect(enqueuedList).toHaveLength(0);
     if (outcome.status === 'needs_confirm') {
-      expect(outcome.pending.summary).toContain('example/apollo');
+      expect(outcome.pending.summary).toContain('example/cadmus');
       expect(outcome.pending.summary).toContain('arreglar el typo');
     }
   });
@@ -141,7 +141,7 @@ describe('startCodingTaskTool', () => {
 
     const result = await startCodingTaskTool.handler(
       {
-        repository: 'https://github.com/example/apollo.git',
+        repository: 'https://github.com/example/cadmus.git',
         task: 'agregar un test',
       },
       {
@@ -158,7 +158,7 @@ describe('startCodingTaskTool', () => {
 
     expect(result.ok).toBe(true);
     expect(enqueuedList).toEqual([
-      { repository: 'example/apollo', task: 'agregar un test' },
+      { repository: 'example/cadmus', task: 'agregar un test' },
     ]);
   });
 
@@ -184,11 +184,11 @@ describe('startCodingTaskTool', () => {
   });
 
   it('resolves a spoken name against the installed repositories', async () => {
-    stubGithubFetch(['example/apollo', 'example/apollo-firmware']);
+    stubGithubFetch(['example/cadmus', 'example/cadmus-firmware']);
     const enqueuedList: { repository: string; task: string }[] = [];
 
     const result = await startCodingTaskTool.handler(
-      { repository: 'el repo apollo firmware', task: 'agregar un test' },
+      { repository: 'el repo cadmus firmware', task: 'agregar un test' },
       {
         environment: await buildConfiguredEnvironment(),
         nowMilliseconds: 1_700_000_000_000,
@@ -203,12 +203,12 @@ describe('startCodingTaskTool', () => {
 
     expect(result.ok).toBe(true);
     expect(enqueuedList).toEqual([
-      { repository: 'example/apollo-firmware', task: 'agregar un test' },
+      { repository: 'example/cadmus-firmware', task: 'agregar un test' },
     ]);
   });
 
   it('asks which candidate instead of guessing an ambiguous name', async () => {
-    stubGithubFetch(['example/apollo', 'example/apollo-firmware']);
+    stubGithubFetch(['example/cadmus', 'example/cadmus-firmware']);
     const enqueuedList: { repository: string; task: string }[] = [];
 
     const result = await startCodingTaskTool.handler(
@@ -226,13 +226,13 @@ describe('startCodingTaskTool', () => {
     );
 
     expect(result.ok).toBe(false);
-    expect(result.summary).toContain('example/apollo');
-    expect(result.summary).toContain('example/apollo-firmware');
+    expect(result.summary).toContain('example/cadmus');
+    expect(result.summary).toContain('example/cadmus-firmware');
     expect(enqueuedList).toHaveLength(0);
   });
 
   it('answers with the available repositories for an unknown name', async () => {
-    stubGithubFetch(['example/apollo']);
+    stubGithubFetch(['example/cadmus']);
     const enqueuedList: { repository: string; task: string }[] = [];
 
     const result = await startCodingTaskTool.handler(
@@ -250,7 +250,7 @@ describe('startCodingTaskTool', () => {
     );
 
     expect(result.ok).toBe(false);
-    expect(result.summary).toContain('example/apollo');
+    expect(result.summary).toContain('example/cadmus');
     expect(enqueuedList).toHaveLength(0);
   });
 });

@@ -46,7 +46,7 @@ describe('landing preload path collection', () => {
 
 describe('modulepreload injection', () => {
   it('inserts links for unreferenced paths before the head close tag', () => {
-    const documentHtml = '<html><head><title>Apollo</title></head><body></body></html>';
+    const documentHtml = '<html><head><title>Cadmus</title></head><body></body></html>';
     const injectedDocument = injectModulePreloadLinkList(documentHtml, [
       '/assets/page-abc123.js',
     ]);

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 
 import {
-  createFakeApolloEnvironment,
+  createFakeCadmusEnvironment,
   createFakeMediaBucket,
 } from '@/configuration/testing';
 import { FIRMWARE_MANIFEST_OBJECT_KEY } from '@/ota/manifest';
@@ -10,13 +10,13 @@ import { handleOtaRequest } from '@/ota/routes';
 const FIRMWARE_BINARY_CONTENT = 'pretend-firmware-bytes';
 
 function createEnvironmentWithFirmware(): Env {
-  return createFakeApolloEnvironment({
+  return createFakeCadmusEnvironment({
     MEDIA: createFakeMediaBucket({
       [FIRMWARE_MANIFEST_OBJECT_KEY]: JSON.stringify({
         version: '2.5.0',
-        key: 'firmware/apollo-2.5.0.bin',
+        key: 'firmware/cadmus-2.5.0.bin',
       }),
-      'firmware/apollo-2.5.0.bin': FIRMWARE_BINARY_CONTENT,
+      'firmware/cadmus-2.5.0.bin': FIRMWARE_BINARY_CONTENT,
     }),
   });
 }
@@ -26,7 +26,7 @@ async function performOtaRequest(
   path: string,
   method = 'GET',
 ): Promise<Response> {
-  const requestUrl = new URL(`https://apollo.example${path}`);
+  const requestUrl = new URL(`https://cadmus.example${path}`);
   return handleOtaRequest(new Request(requestUrl, { method }), requestUrl, environment);
 }
 
@@ -52,14 +52,14 @@ describe('ota routes', () => {
     await expect(checkResponse.json()).resolves.toEqual({
       firmware: {
         version: '2.5.0',
-        url: 'https://apollo.example/ota/firmware.bin?token=secret',
+        url: 'https://cadmus.example/ota/firmware.bin?token=secret',
         force: 0,
       },
     });
   });
 
   it('answers the check with an empty object when no manifest is published', async () => {
-    const environment = createFakeApolloEnvironment({ MEDIA: createFakeMediaBucket() });
+    const environment = createFakeCadmusEnvironment({ MEDIA: createFakeMediaBucket() });
     const checkResponse = await performOtaRequest(environment, '/ota/check?token=secret');
     expect(checkResponse.status).toBe(200);
     await expect(checkResponse.json()).resolves.toEqual({});
@@ -79,7 +79,7 @@ describe('ota routes', () => {
   });
 
   it('returns 404 when the manifest points at a missing binary', async () => {
-    const environment = createFakeApolloEnvironment({
+    const environment = createFakeCadmusEnvironment({
       MEDIA: createFakeMediaBucket({
         [FIRMWARE_MANIFEST_OBJECT_KEY]: JSON.stringify({
           version: '2.5.0',

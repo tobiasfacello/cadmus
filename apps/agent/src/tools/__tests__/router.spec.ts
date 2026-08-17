@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 import { z } from 'zod';
 
-import { createFakeApolloEnvironment } from '@/configuration/testing';
+import { createFakeCadmusEnvironment } from '@/configuration/testing';
 import {
   buildToolDefinitionMap,
   executeToolByName,
@@ -9,7 +9,7 @@ import {
 } from '@/tools/router';
 import type { ToolDefinition } from '@/tools/types';
 
-const fakeEnvironment = createFakeApolloEnvironment();
+const fakeEnvironment = createFakeCadmusEnvironment();
 
 describe('tool router', () => {
   const safeTool: ToolDefinition = {

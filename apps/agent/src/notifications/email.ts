@@ -1,4 +1,4 @@
-import { APOLLO_EMAIL_SENDER } from '@/configuration/identity';
+import { CADMUS_EMAIL_SENDER } from '@/configuration/identity';
 
 export async function sendEmailWithResend(input: {
   readonly resendApiKey: string;
@@ -15,7 +15,7 @@ export async function sendEmailWithResend(input: {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      from: APOLLO_EMAIL_SENDER,
+      from: CADMUS_EMAIL_SENDER,
       to: [input.toAddress],
       subject: input.subject,
       text: input.textBody,

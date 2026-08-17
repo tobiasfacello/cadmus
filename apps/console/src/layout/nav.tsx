@@ -53,7 +53,7 @@ function Rail({
         <span className="flex w-[70px] shrink-0 items-center justify-center">
           <Icons.LogoMark size={22} />
         </span>
-        <span className={cn('text-sm font-medium', revealClass)}>Apollo Console</span>
+        <span className={cn('text-sm font-medium', revealClass)}>Cadmus Console</span>
       </div>
 
       <nav

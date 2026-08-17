@@ -1,13 +1,13 @@
 import { embedTextWithOpenRouter, upsertMemoryVector } from '@/memory/vector';
-import { parseApolloQueueJob } from '@/queues/jobs';
+import { parseCadmusQueueJob } from '@/queues/jobs';
 
-export async function consumeApolloQueueBatch(
+export async function consumeCadmusQueueBatch(
   batch: MessageBatch<unknown>,
   environment: Env,
 ): Promise<void> {
   for (const message of batch.messages) {
     try {
-      const job = parseApolloQueueJob(message.body);
+      const job = parseCadmusQueueJob(message.body);
 
       if (job.type === 'index_memory') {
         const values = await embedTextWithOpenRouter({
@@ -56,7 +56,7 @@ export async function consumeApolloQueueBatch(
       console.error(
         JSON.stringify({
           level: 'error',
-          message: 'apollo_queue_job_failed',
+          message: 'cadmus_queue_job_failed',
           error: error instanceof Error ? error.message : String(error),
         }),
       );
@@ -73,7 +73,7 @@ export async function enqueueMemoryIndexJob(
     readonly deviceId: string;
   },
 ): Promise<void> {
-  await environment.APOLLO_QUEUE.send({
+  await environment.CADMUS_QUEUE.send({
     type: 'index_memory',
     memoryId: input.memoryId,
     content: input.content,
@@ -89,7 +89,7 @@ export async function enqueueCodingJob(
     readonly deviceId: string;
   },
 ): Promise<void> {
-  await environment.APOLLO_QUEUE.send({
+  await environment.CADMUS_QUEUE.send({
     type: 'run_coding',
     repository: input.repository,
     task: input.task,
@@ -104,7 +104,7 @@ export async function enqueueBackgroundJob(
     readonly deviceId: string;
   },
 ): Promise<void> {
-  await environment.APOLLO_QUEUE.send({
+  await environment.CADMUS_QUEUE.send({
     type: 'run_background',
     workflowName: 'apollo-background',
     prompt: input.prompt,

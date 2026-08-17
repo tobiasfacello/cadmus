@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
-import { createFakeApolloEnvironment } from '@/configuration/testing';
+import { createFakeCadmusEnvironment } from '@/configuration/testing';
 import { webSearchTool } from '@/tools/web';
 
 function withMockedFetch(handler: (requestUrl: string) => Response) {
@@ -29,7 +29,7 @@ describe('webSearchTool', () => {
       const result = await webSearchTool.handler(
         { query: 'algo inexistente' },
         {
-          environment: createFakeApolloEnvironment({
+          environment: createFakeCadmusEnvironment({
             OPENROUTER_API_KEY: 'key',
             TAVILY_API_KEY: 'tvly-key',
           }),
@@ -72,7 +72,7 @@ describe('webSearchTool', () => {
       const result = await webSearchTool.handler(
         { query: 'capital de Francia' },
         {
-          environment: createFakeApolloEnvironment({
+          environment: createFakeCadmusEnvironment({
             OPENROUTER_API_KEY: 'key',
             TAVILY_API_KEY: 'tvly-key',
           }),
@@ -95,7 +95,7 @@ describe('webSearchTool', () => {
       const result = await webSearchTool.handler(
         { query: 'algo' },
         {
-          environment: createFakeApolloEnvironment({
+          environment: createFakeCadmusEnvironment({
             OPENROUTER_API_KEY: 'key',
             TAVILY_API_KEY: 'tvly-invalida',
           }),

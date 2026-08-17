@@ -3,7 +3,7 @@ import { synthesizeSpeechThroughCache } from '@/voice/ttscache';
 
 // The one production speech path: every caller gets the R2 cache, so a repeated
 // utterance never costs ElevenLabs credits twice.
-export async function synthesizeApolloSpeech(input: {
+export async function synthesizeCadmusSpeech(input: {
   readonly environment: Env;
   readonly text: string;
   readonly voiceId: string;
