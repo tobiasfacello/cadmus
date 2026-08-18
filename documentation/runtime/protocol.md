@@ -57,7 +57,7 @@ no-op (it used to mute the microphone and did so invisibly — see `#handleGestu
 and the firmware maps
 names to flash assets, so the server can re-purpose sounds without a flash. Unknown
 names are logged and ignored. The point is latency: the earcon plays instantly while the
-TTS announcement is still being synthesized, and it costs no ElevenLabs credits.
+TTS announcement is still being synthesized, and it costs no extra synthesis call.
 
 `tts_start` carries `format` (always `pcm` in production), `bytes` for the clip that
 follows, and optional `sampleRate` / `channels` — 24 000 Hz mono, so the ESP32 needs no

@@ -7,7 +7,7 @@ import { enqueuePendingDeviceMessage } from '@/memory/pending';
 import type { listPendingDeviceMessages } from '@/memory/pending';
 import type { MemorySqlExecutor } from '@/memory/store';
 import { encodeServerToDeviceMessage } from '@/protocol/schema';
-import { TTS_PCM_CHANNEL_COUNT, TTS_PCM_SAMPLE_RATE_HZ } from '@/voice/elevenlabs';
+import { TTS_PCM_CHANNEL_COUNT, TTS_PCM_SAMPLE_RATE_HZ } from '@/voice/speech';
 import { sanitizeTextForSpeech } from '@/voice/sanitize';
 import { streamAudioChunksAtPlaybackPace } from '@/voice/stream';
 import { synthesizeCadmusSpeech } from '@/voice/synthesize';

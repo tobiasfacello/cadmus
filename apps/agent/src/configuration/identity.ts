@@ -1,12 +1,16 @@
 // The owner seam: every non-secret value that makes a deployment personal
 // lives in this one file, so pointing Cadmus at a new owner is a single edit
-// here plus `wrangler secret put` for the credentials.
+// here plus `wrangler secret put` for the credentials. Deliberately no
+// imports and no functions: the wizard's identity rewriters
+// (apps/wizard/src/identity.ts) treat this file as a flat list of literal
+// `export const` declarations and even run a stripped-down copy of it
+// through `new Function(...)` as a parse smoke test.
 
-// ElevenLabs voice id. eleven_multilingual_v2 takes no language_code, so the
-// Rioplatense accent has to live in the voice itself: pick one from the Voice
-// Library (Spanish / Argentina, e.g. Malena or Tomás), add it to My Voices,
-// and paste its id here.
-export const CADMUS_TTS_VOICE = 'ByVRQtaK1WDOvTmP1PKO';
+// Default Aura-2 ES speaker — one of the ten Spanish speakers the model
+// documents. Resolved (with an optional per-deployment override) by
+// resolveCadmusTtsSpeaker in src/voice/speech.ts; read this constant
+// directly only where no Env is in scope.
+export const CADMUS_TTS_VOICE = 'carina';
 
 export const CADMUS_TIME_ZONE = 'America/Argentina/Buenos_Aires';
 

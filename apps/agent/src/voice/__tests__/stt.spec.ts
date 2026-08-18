@@ -1,118 +1,92 @@
 import { describe, expect, it } from 'bun:test';
-import { z } from 'zod';
 
-import { transcribeAudioWithOpenRouter } from '@/voice/stt';
+import { transcribeAudioWithWorkersAi } from '@/voice/stt';
 
-type CapturedFetchCall = {
-  readonly url: string;
-  readonly init: RequestInit;
+type CapturedRunCall = {
+  readonly modelId: string;
+  readonly inputs: Record<string, unknown>;
 };
 
-type TranscriptionResponseFixture = {
-  readonly text?: string | number;
-};
-
-const capturedTranscriptionRequestBodySchema = z.object({
-  language: z.string(),
-  input_audio: z.object({ data: z.string(), format: z.string() }),
-});
-
-function parseCapturedTranscriptionRequestBody(capturedCall: CapturedFetchCall) {
-  return capturedTranscriptionRequestBodySchema.parse(
-    JSON.parse(String(capturedCall.init.body)),
-  );
+function createCapturingAiBinding(responseBody: Record<string, unknown>) {
+  const callList: CapturedRunCall[] = [];
+  const aiBinding = {
+    async run(modelId: string, inputs: Record<string, unknown>) {
+      callList.push({ modelId, inputs });
+      return responseBody;
+    },
+  };
+  return { aiBinding, callList };
 }
 
-function createCapturingFetchMock(
-  responseBody: TranscriptionResponseFixture,
-  status = 200,
-) {
-  const callList: CapturedFetchCall[] = [];
-  const fetchHandler = async (
-    input: string | URL | Request,
-    init?: RequestInit,
-  ): Promise<Response> => {
-    callList.push({ url: String(input), init: init ?? {} });
-    return new Response(JSON.stringify(responseBody), { status });
-  };
+function createFailingAiBinding(failureDetail: string) {
   return {
-    fetchImplementation: Object.assign(fetchHandler, {
-      preconnect: () => {},
-    }),
-    callList,
+    async run(): Promise<Record<string, unknown>> {
+      throw new Error(failureDetail);
+    },
   };
 }
 
-describe('transcribeAudioWithOpenRouter', () => {
-  it('base64-encodes the audio and defaults language/format', async () => {
-    const { fetchImplementation, callList } = createCapturingFetchMock({
+describe('transcribeAudioWithWorkersAi', () => {
+  it('base64-encodes the audio and defaults the language', async () => {
+    const { aiBinding, callList } = createCapturingAiBinding({
       text: '  hola apolo  ',
     });
 
-    const transcript = await transcribeAudioWithOpenRouter({
+    const transcript = await transcribeAudioWithWorkersAi({
       audioBuffer: new Uint8Array([1, 2, 3]).buffer,
-      openRouterApiKey: 'key-123',
-      modelId: 'openai/whisper-large-v3',
-      fetchImplementation,
+      aiBinding,
+      modelId: '@cf/openai/whisper-large-v3-turbo',
     });
 
     expect(transcript).toBe('hola apolo');
-    expect(callList[0].url).toBe('https://openrouter.ai/api/v1/audio/transcriptions');
-    const requestBody = parseCapturedTranscriptionRequestBody(callList[0]);
-    expect(requestBody.language).toBe('es');
-    expect(requestBody.input_audio.format).toBe('wav');
-    expect(requestBody.input_audio.data).toBe(btoa('\x01\x02\x03'));
+    expect(callList).toHaveLength(1);
+    expect(callList[0].modelId).toBe('@cf/openai/whisper-large-v3-turbo');
+    expect(callList[0].inputs.language).toBe('es');
+    expect(callList[0].inputs.audio).toBe(btoa('\x01\x02\x03'));
   });
 
-  it('honors an explicit language and audio format', async () => {
-    const { fetchImplementation, callList } = createCapturingFetchMock({ text: 'hi' });
+  it('honors an explicit language', async () => {
+    const { aiBinding, callList } = createCapturingAiBinding({ text: 'hi' });
 
-    await transcribeAudioWithOpenRouter({
+    await transcribeAudioWithWorkersAi({
       audioBuffer: new Uint8Array([9]).buffer,
-      openRouterApiKey: 'key-123',
-      modelId: 'openai/whisper-large-v3',
+      aiBinding,
+      modelId: '@cf/openai/whisper-large-v3-turbo',
       languageCode: 'en',
-      audioFormat: 'mp3',
-      fetchImplementation,
     });
 
-    const requestBody = parseCapturedTranscriptionRequestBody(callList[0]);
-    expect(requestBody.language).toBe('en');
-    expect(requestBody.input_audio.format).toBe('mp3');
+    expect(callList[0].inputs.language).toBe('en');
   });
 
-  it('throws on a non-ok response', async () => {
-    const { fetchImplementation } = createCapturingFetchMock({}, 500);
+  it('throws when the binding call fails', async () => {
+    const aiBinding = createFailingAiBinding('boom');
     await expect(
-      transcribeAudioWithOpenRouter({
+      transcribeAudioWithWorkersAi({
         audioBuffer: new ArrayBuffer(0),
-        openRouterApiKey: 'key-123',
-        modelId: 'openai/whisper-large-v3',
-        fetchImplementation,
+        aiBinding,
+        modelId: '@cf/openai/whisper-large-v3-turbo',
       }),
-    ).rejects.toThrow('STT falló con status 500');
+    ).rejects.toThrow('STT falló');
   });
 
   it('throws when the transcript is empty', async () => {
-    const { fetchImplementation } = createCapturingFetchMock({ text: '   ' });
+    const { aiBinding } = createCapturingAiBinding({ text: '   ' });
     await expect(
-      transcribeAudioWithOpenRouter({
+      transcribeAudioWithWorkersAi({
         audioBuffer: new ArrayBuffer(0),
-        openRouterApiKey: 'key-123',
-        modelId: 'openai/whisper-large-v3',
-        fetchImplementation,
+        aiBinding,
+        modelId: '@cf/openai/whisper-large-v3-turbo',
       }),
     ).rejects.toThrow('STT devolvió texto vacío');
   });
 
   it('throws when the response does not match the expected schema', async () => {
-    const { fetchImplementation } = createCapturingFetchMock({ text: 42 });
+    const { aiBinding } = createCapturingAiBinding({ text: 42 });
     await expect(
-      transcribeAudioWithOpenRouter({
+      transcribeAudioWithWorkersAi({
         audioBuffer: new ArrayBuffer(0),
-        openRouterApiKey: 'key-123',
-        modelId: 'openai/whisper-large-v3',
-        fetchImplementation,
+        aiBinding,
+        modelId: '@cf/openai/whisper-large-v3-turbo',
       }),
     ).rejects.toThrow();
   });

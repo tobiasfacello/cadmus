@@ -88,7 +88,7 @@ Notes:
 
 ## Audio downlink (TTS → speaker)
 
-- **Raw s16le PCM, 24 000 Hz, mono** (`TTS_PCM_SAMPLE_RATE_HZ`, `src/voice/elevenlabs.ts`), chosen so the ESP32 needs no decoder. `tts_start.format` is always `pcm` in production; `sampleRate`/`channels` are sent explicitly.
+- **Raw s16le PCM, 24 000 Hz, mono** (`TTS_PCM_SAMPLE_RATE_HZ`, `src/voice/speech.ts`), chosen so the ESP32 needs no decoder. `tts_start.format` is always `pcm` in production; `sampleRate`/`channels` are sent explicitly.
 - Replies are spoken as a **sequence of clips**: the text is split into sentence-sized segments of at most **280 characters** (`SPEECH_SEGMENT_MAX_CHARACTER_COUNT`, `src/voice/segment.ts`), and each segment is one `tts_start` → binary frames → `tts_end` run. `tts_start` therefore does **not** mean "the reply begins" — only `turn_end` closes a reply. Follow-up segments synthesize while the previous one plays.
 - Binary frames are **8 192 bytes** (`TTS_STREAM_CHUNK_BYTE_LENGTH`), roughly 170 ms of audio each.
 - Clip end is detectable two ways: count received bytes against `tts_start.bytes`, or wait for `tts_end`. `bytes` is optional in the schema but always sent when known — firmware before 2.7.0 treats a missing total as an empty run.

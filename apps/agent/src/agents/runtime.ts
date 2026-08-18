@@ -2,7 +2,6 @@ import type { Connection } from 'agents';
 import type { Session } from 'agents/experimental/memory/session';
 
 import type { CadmusState } from '@/agents/cadmus';
-import { CADMUS_TTS_VOICE } from '@/configuration/identity';
 import { createInactiveDeskFocusState, tickDeskFocus } from '@/focus/logic';
 import { isNamespacedMcpToolName } from '@/mcp/naming';
 import {
@@ -27,9 +26,13 @@ import type {
   ToolDefinition,
 } from '@/tools/types';
 import { runDeskTurn, type TurnInput, type VoiceAdapters } from '@/turn/run';
-import { TTS_PCM_CHANNEL_COUNT, TTS_PCM_SAMPLE_RATE_HZ } from '@/voice/elevenlabs';
-import { chatWithOpenRouter } from '@/voice/llm';
-import { transcribeAudioWithOpenRouter } from '@/voice/stt';
+import { chatWithWorkersAi } from '@/voice/llm';
+import {
+  resolveCadmusTtsSpeaker,
+  TTS_PCM_CHANNEL_COUNT,
+  TTS_PCM_SAMPLE_RATE_HZ,
+} from '@/voice/speech';
+import { transcribeAudioWithWorkersAi } from '@/voice/stt';
 import {
   streamAudioChunksAtPlaybackPace,
   type PlaybackAckSnapshot,
@@ -98,8 +101,8 @@ export async function executeCadmusTurn(
   ): Promise<readonly string[]> =>
     recallSemanticMemoryContent({
       vectorizeIndex: dependencies.environment.VECTORIZE,
-      openRouterApiKey: dependencies.environment.OPENROUTER_API_KEY,
-      embeddingModelId: dependencies.environment.OPENROUTER_EMBEDDING_MODEL,
+      aiBinding: dependencies.environment.AI,
+      embeddingModelId: dependencies.environment.WORKERS_AI_EMBEDDING_MODEL,
       queryText,
       deviceId: dependencies.deviceId,
     });
@@ -132,19 +135,19 @@ export async function executeCadmusTurn(
       }
     : {
         stt: async (audioBuffer) =>
-          transcribeAudioWithOpenRouter({
+          transcribeAudioWithWorkersAi({
             audioBuffer: wrapPcmAsWavBuffer({ pcmBuffer: audioBuffer }),
-            openRouterApiKey: dependencies.environment.OPENROUTER_API_KEY,
-            modelId: dependencies.environment.OPENROUTER_STT_MODEL,
+            aiBinding: dependencies.environment.AI,
+            modelId: dependencies.environment.WORKERS_AI_STT_MODEL,
           }),
         llm: async ({ messageList, toolDefinitionList, onTextDelta }) => {
           const baseChatRequest = {
-            openRouterApiKey: dependencies.environment.OPENROUTER_API_KEY,
-            modelId: dependencies.environment.OPENROUTER_MODEL,
+            aiBinding: dependencies.environment.AI,
+            modelId: dependencies.environment.WORKERS_AI_MODEL,
             messageList,
             toolDefinitionList,
           };
-          return chatWithOpenRouter(
+          return chatWithWorkersAi(
             onTextDelta === undefined
               ? baseChatRequest
               : { ...baseChatRequest, onTextDelta },
@@ -274,7 +277,10 @@ export async function executeCadmusTurn(
       segmentText: string,
     ): Promise<ArrayBuffer | undefined> => {
       try {
-        return await voiceAdapters.tts(segmentText, CADMUS_TTS_VOICE);
+        return await voiceAdapters.tts(
+          segmentText,
+          resolveCadmusTtsSpeaker(dependencies.environment),
+        );
       } catch (synthesisError) {
         console.error(
           JSON.stringify({

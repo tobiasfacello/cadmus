@@ -55,11 +55,11 @@ export const recallMemoryTool: ToolDefinition = {
     const deviceId = context.deviceId ?? 'default';
 
     try {
-      const { embedTextWithOpenRouter, queryMemoryVectors } =
+      const { embedTextWithWorkersAi, queryMemoryVectors } =
         await import('@/memory/vector');
-      const values = await embedTextWithOpenRouter({
-        openRouterApiKey: context.environment.OPENROUTER_API_KEY,
-        modelId: context.environment.OPENROUTER_EMBEDDING_MODEL,
+      const values = await embedTextWithWorkersAi({
+        aiBinding: context.environment.AI,
+        modelId: context.environment.WORKERS_AI_EMBEDDING_MODEL,
         text: parsedArgs.query,
       });
       const matchList = await queryMemoryVectors({

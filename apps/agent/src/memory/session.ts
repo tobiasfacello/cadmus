@@ -9,7 +9,7 @@ import {
 
 import type { Cadmus } from '@/agents/cadmus';
 import { buildCadmusSoulPrompt } from '@/persona/soul';
-import { chatWithOpenRouter, type OpenRouterChatMessage } from '@/voice/llm';
+import { chatWithWorkersAi, type WorkersAiChatMessage } from '@/voice/llm';
 
 const RECENT_TURN_HISTORY_BYTE_BUDGET = 8_000;
 const RECENT_TURN_HISTORY_MIN_MESSAGE_COUNT = 10;
@@ -79,7 +79,6 @@ export function createCadmusSessionManager(
 export async function compactThreadMessageList(
   environment: Env,
   messageList: SessionMessage[],
-  fetchImplementation?: typeof fetch,
 ): Promise<ThreadCompactionResult | null> {
   // Mock mode has no LLM to call; a dev session must not burn tokens.
   if (environment.MOCK_VOICE === '1') {
@@ -116,10 +115,9 @@ export async function compactThreadMessageList(
   if (transcriptText.length === 0) {
     return null;
   }
-  const chatResult = await chatWithOpenRouter({
-    openRouterApiKey: environment.OPENROUTER_API_KEY,
-    modelId: environment.OPENROUTER_MODEL,
-    fetchImplementation,
+  const chatResult = await chatWithWorkersAi({
+    aiBinding: environment.AI,
+    modelId: environment.WORKERS_AI_MODEL,
     messageList: [
       {
         role: 'system',
@@ -154,7 +152,7 @@ export async function buildSessionSystemPrompt(session: Session): Promise<string
 
 function mapSessionMessageToChatMessage(
   message: SessionMessage,
-): OpenRouterChatMessage | undefined {
+): WorkersAiChatMessage | undefined {
   if (message.role !== 'user' && message.role !== 'assistant') {
     return undefined;
   }
@@ -174,15 +172,15 @@ function mapSessionMessageToChatMessage(
 
 export function mapRecentHistoryToChatMessageList(
   messageList: readonly SessionMessage[],
-): readonly OpenRouterChatMessage[] {
+): readonly WorkersAiChatMessage[] {
   return messageList
     .map(mapSessionMessageToChatMessage)
-    .filter((message): message is OpenRouterChatMessage => message !== undefined);
+    .filter((message): message is WorkersAiChatMessage => message !== undefined);
 }
 
 export async function buildRecentTurnHistoryMessageList(
   session: Session,
-): Promise<readonly OpenRouterChatMessage[]> {
+): Promise<readonly WorkersAiChatMessage[]> {
   const recentHistory = await session.getRecentHistory(
     RECENT_TURN_HISTORY_BYTE_BUDGET,
     RECENT_TURN_HISTORY_MIN_MESSAGE_COUNT,

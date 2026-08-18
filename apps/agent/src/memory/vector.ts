@@ -1,13 +1,16 @@
 import { z } from 'zod';
 
-const openRouterEmbeddingResponseSchema = z.object({
-  data: z
-    .array(
-      z.object({
-        embedding: z.array(z.number()),
-      }),
-    )
-    .min(1),
+// See src/voice/stt.ts for why this narrow, non-overloaded restatement of
+// `Ai.run`'s fallback signature exists instead of using `Ai` directly.
+type WorkersAiRunner = {
+  readonly run: (
+    modelId: string,
+    inputs: Record<string, unknown>,
+  ) => Promise<Record<string, unknown>>;
+};
+
+const workersAiEmbeddingResponseSchema = z.object({
+  data: z.array(z.array(z.number())).min(1),
 });
 
 const memoryVectorMetadataSchema = z.object({
@@ -20,29 +23,21 @@ export type MemoryVectorMatch = {
   readonly score: number;
 };
 
-export async function embedTextWithOpenRouter(input: {
-  readonly openRouterApiKey: string;
+export async function embedTextWithWorkersAi(input: {
+  readonly aiBinding: WorkersAiRunner;
   readonly modelId: string;
   readonly text: string;
 }): Promise<number[]> {
-  const response = await fetch('https://openrouter.ai/api/v1/embeddings', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${input.openRouterApiKey}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      model: input.modelId,
-      input: input.text,
-    }),
-  });
-
-  if (!response.ok) {
-    throw new Error(`Embedding falló con status ${response.status}`);
+  let rawResult: unknown;
+  try {
+    rawResult = await input.aiBinding.run(input.modelId, { text: input.text });
+  } catch (error) {
+    const failureDetail = error instanceof Error ? error.message : String(error);
+    throw new Error(`Embedding falló: ${failureDetail}`, { cause: error });
   }
 
-  const payload = openRouterEmbeddingResponseSchema.parse(await response.json());
-  return payload.data[0].embedding;
+  const payload = workersAiEmbeddingResponseSchema.parse(rawResult);
+  return payload.data[0];
 }
 
 export async function upsertMemoryVector(input: {
@@ -88,7 +83,7 @@ export async function queryMemoryVectors(input: {
 
 export async function recallSemanticMemoryContent(input: {
   readonly vectorizeIndex: VectorizeIndex | undefined;
-  readonly openRouterApiKey: string;
+  readonly aiBinding: WorkersAiRunner;
   readonly embeddingModelId: string;
   readonly queryText: string;
   readonly deviceId: string;
@@ -99,8 +94,8 @@ export async function recallSemanticMemoryContent(input: {
   }
 
   try {
-    const values = await embedTextWithOpenRouter({
-      openRouterApiKey: input.openRouterApiKey,
+    const values = await embedTextWithWorkersAi({
+      aiBinding: input.aiBinding,
       modelId: input.embeddingModelId,
       text: input.queryText,
     });

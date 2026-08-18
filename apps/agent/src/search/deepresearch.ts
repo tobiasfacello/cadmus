@@ -1,35 +1,34 @@
 import { formatCurrentDateTimeForPrompt } from '@/persona/clock';
-import { chatWithOpenRouter } from '@/voice/llm';
+import { chatWithWorkersAi } from '@/voice/llm';
 
-// Deep research runs on Perplexity Sonar via OpenRouter: the model plans and
-// executes its own multi-source web searches and returns a cited report in one
-// call, replacing the old plan-queries → fetch-pages → synthesize pipeline
-// (which sat on the now-disabled Cloudflare Web Search binding).
-type DeepResearchChatRequest = Parameters<typeof chatWithOpenRouter>[0];
+// Perplexity Sonar (the previous provider here) plans and runs its own
+// multi-source web searches and returns a cited report in one call. Workers
+// AI has no equivalent live-grounded research model, so this now runs the
+// same general-purpose model as every other chat call: it can still write a
+// structured report from what it already knows, but it no longer actually
+// browses the web, so treat citations/dates in the output as unverified.
+// See documentation/capabilities/research.md.
+type DeepResearchChatRequest = Parameters<typeof chatWithWorkersAi>[0];
 
-export async function runDeepResearchWithPerplexity(input: {
-  readonly openRouterApiKey: string;
+export async function runDeepResearchWithWorkersAi(input: {
+  readonly aiBinding: Ai;
   readonly modelId: string;
   readonly prompt: string;
   readonly nowMilliseconds: number;
-  readonly fetchImplementation?: typeof fetch;
 }): Promise<string> {
-  let chatRequest: DeepResearchChatRequest = {
-    openRouterApiKey: input.openRouterApiKey,
+  const chatRequest: DeepResearchChatRequest = {
+    aiBinding: input.aiBinding,
     modelId: input.modelId,
     messageList: [
       {
         role: 'system',
         content:
           `Sos Cadmus en modo deep research. Hoy es ${formatCurrentDateTimeForPrompt(input.nowMilliseconds)}. ` +
-          'Investigá a fondo en la web priorizando información vigente y escribí un informe en markdown en español: resumen ejecutivo, hallazgos, matices/contradicciones, y sección Fuentes con links. Citá las fuentes y aclará la fecha de los datos cuando importe.',
+          'No tenés acceso a la web en este modo: respondé solo con lo que ya sabés y decilo explícitamente. Escribí un informe en markdown en español: resumen ejecutivo, hallazgos, matices/contradicciones, y una sección de advertencia aclarando que no se verificaron fuentes en vivo.',
       },
       { role: 'user', content: input.prompt },
     ],
   };
-  if (input.fetchImplementation !== undefined) {
-    chatRequest = { ...chatRequest, fetchImplementation: input.fetchImplementation };
-  }
-  const chatResult = await chatWithOpenRouter(chatRequest);
+  const chatResult = await chatWithWorkersAi(chatRequest);
   return chatResult.text.trim();
 }

@@ -6,7 +6,7 @@ Broadcast lets the owner speak through the desk from the console: type a phrase 
 
 Both modes are owner-triggered, so they bypass every proactive-speech policy on purpose: no quiet hours, no daily budget, no focus deferral, no initiative engine. The device plays a `chime` earcon, then the standard speech run (`tts_start` → PCM frames → `tts_end` → `turn_end { expectsReply: false }`). A text broadcast also sends a `reminder` card so the screen shows the message; an audio broadcast is sound only. Nothing here required a firmware change — the wire vocabulary is entirely reused.
 
-Text goes through the normal TTS pipeline (sanitize, ElevenLabs, R2 cache). Recorded audio never touches ElevenLabs: the browser produces the exact wire format — raw s16le mono PCM at 24 kHz — by capturing through an `AudioWorklet` and resampling with an `OfflineAudioContext`, because the Worker has no audio decoder and the ESP32 cannot decode anything else.
+Text goes through the normal TTS pipeline (sanitize, Aura-2, R2 cache). Recorded audio never touches Workers AI TTS: the browser produces the exact wire format — raw s16le mono PCM at 24 kHz — by capturing through an `AudioWorklet` and resampling with an `OfflineAudioContext`, because the Worker has no audio decoder and the ESP32 cannot decode anything else.
 
 ## Upload
 

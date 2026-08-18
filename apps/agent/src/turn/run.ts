@@ -1,4 +1,3 @@
-import { CADMUS_TTS_VOICE } from '@/configuration/identity';
 import type { DeskFocusState } from '@/focus/logic';
 import { recallMemoryRecords, type MemorySqlExecutor } from '@/memory/store';
 import { buildCurrentTimePromptNote } from '@/persona/clock';
@@ -13,18 +12,25 @@ import type {
 } from '@/tools/types';
 import { mapToolNameToThinkingCaption } from '@/turn/caption';
 import {
-  buildOpenRouterSystemPrompt,
   buildSemanticMemoryPromptNote,
-  type OpenRouterChatMessage,
-  type OpenRouterToolCall,
+  buildWorkersAiSystemPrompt,
+  type WorkersAiChatMessage,
+  type WorkersAiToolCall,
 } from '@/voice/llm';
 import { sanitizeTextForSpeech } from '@/voice/sanitize';
 import {
   SPEECH_SEGMENT_MAX_CHARACTER_COUNT,
   splitTextIntoSpeechSegmentList,
 } from '@/voice/segment';
+import { resolveCadmusTtsSpeaker } from '@/voice/speech';
 
 const DEFAULT_MAX_TOOL_ROUND_COUNT = 3;
+
+// Aura rejects an empty string with a 400 ("Input text contains no
+// characters"), which fails the whole turn rather than just the audio. Every
+// path that can leave the reply empty -- a model that returns no text and
+// calls no tool, or sanitizing that strips everything -- lands here instead.
+const EMPTY_REPLY_FALLBACK_TEXT = 'No pude responder eso.';
 
 export type LanguageModelToolDescriptor = {
   readonly name: string;
@@ -35,14 +41,14 @@ export type LanguageModelToolDescriptor = {
 export type VoiceAdapters = {
   readonly stt: (audioBuffer: ArrayBuffer) => Promise<string>;
   readonly llm: (input: {
-    readonly messageList: readonly OpenRouterChatMessage[];
+    readonly messageList: readonly WorkersAiChatMessage[];
     readonly toolDefinitionList: readonly LanguageModelToolDescriptor[];
     // Optional streaming hook: adapters that support it push content deltas
     // as they arrive so the turn can start synthesizing speech early.
     readonly onTextDelta?: (deltaText: string) => void;
   }) => Promise<{
     readonly text: string;
-    readonly toolCallList: readonly OpenRouterToolCall[];
+    readonly toolCallList: readonly WorkersAiToolCall[];
   }>;
   readonly tts: (text: string, voiceId: string) => Promise<ArrayBuffer>;
 };
@@ -61,7 +67,7 @@ export type TurnInput = {
   readonly nowMilliseconds: number;
   readonly deviceId?: string;
   readonly systemPromptOverride?: string;
-  readonly recentHistoryMessageList?: readonly OpenRouterChatMessage[];
+  readonly recentHistoryMessageList?: readonly WorkersAiChatMessage[];
   readonly recallSemanticMemoryContentList?: (
     queryText: string,
   ) => Promise<readonly string[]>;
@@ -104,8 +110,8 @@ function buildToolDefinitionListFromMap(
 
 function buildAssistantToolCallMessage(
   llmText: string,
-  toolCallList: readonly OpenRouterToolCall[],
-): OpenRouterChatMessage {
+  toolCallList: readonly WorkersAiToolCall[],
+): WorkersAiChatMessage {
   return {
     role: 'assistant',
     content: llmText.trim().length > 0 ? llmText : null,
@@ -123,7 +129,7 @@ function buildAssistantToolCallMessage(
 function buildToolResultMessage(
   toolCallId: string,
   toolResult: ToolExecutionResult,
-): OpenRouterChatMessage {
+): WorkersAiChatMessage {
   return {
     role: 'tool',
     tool_call_id: toolCallId,
@@ -209,7 +215,7 @@ export async function runDeskTurn(input: TurnInput): Promise<TurnOutput> {
   ];
   const systemPromptBase =
     input.systemPromptOverride === undefined
-      ? buildOpenRouterSystemPrompt({
+      ? buildWorkersAiSystemPrompt({
           soulSystemPrompt: buildCadmusSoulPrompt(input.speechMode),
           memoryContentList,
           isFocusActive: input.focusState.active,
@@ -228,7 +234,7 @@ export async function runDeskTurn(input: TurnInput): Promise<TurnOutput> {
   };
   const maxToolRoundCount = input.maxToolRoundCount ?? DEFAULT_MAX_TOOL_ROUND_COUNT;
 
-  const messageList: OpenRouterChatMessage[] = [
+  const messageList: WorkersAiChatMessage[] = [
     { role: 'system', content: systemPrompt },
     ...(input.recentHistoryMessageList ?? []),
     { role: 'user', content: userText },
@@ -283,7 +289,7 @@ export async function runDeskTurn(input: TurnInput): Promise<TurnOutput> {
         speculativeSegment = {
           text: firstClosedSegmentText,
           audioPromise: input.adapters
-            .tts(firstClosedSegmentText, CADMUS_TTS_VOICE)
+            .tts(firstClosedSegmentText, resolveCadmusTtsSpeaker(input.environment))
             .catch(() => undefined),
         };
       },
@@ -345,6 +351,9 @@ export async function runDeskTurn(input: TurnInput): Promise<TurnOutput> {
   spokenText = spokenText.replace(/\s*\[\[escucho\]\]\s*/gi, ' ').trim();
   const expectsReply = hasListenMark || /\?\s*$/.test(spokenText);
   spokenText = sanitizeTextForSpeech(spokenText);
+  if (spokenText.length === 0) {
+    spokenText = EMPTY_REPLY_FALLBACK_TEXT;
+  }
 
   const [firstSegmentText, ...ttsFollowUpSegmentTextList] =
     splitTextIntoSpeechSegmentList(spokenText);
@@ -357,7 +366,10 @@ export async function runDeskTurn(input: TurnInput): Promise<TurnOutput> {
       : undefined;
   const ttsAudio =
     speculativeAudio ??
-    (await input.adapters.tts(targetFirstSegmentText, CADMUS_TTS_VOICE));
+    (await input.adapters.tts(
+      targetFirstSegmentText,
+      resolveCadmusTtsSpeaker(input.environment),
+    ));
   uiEventList.push('SPEAK_DONE');
 
   return {

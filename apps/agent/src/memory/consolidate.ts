@@ -1,7 +1,7 @@
 import type { SessionMessage } from 'agents/experimental/memory/session';
 import { z } from 'zod';
 
-import type { OpenRouterChatMessage } from '@/voice/llm';
+import type { WorkersAiChatMessage } from '@/voice/llm';
 
 export const OWNER_MEMORY_TRANSCRIPT_BYTE_BUDGET = 48_000;
 export const OWNER_MEMORY_MAX_FACT_COUNT = 50;
@@ -106,7 +106,7 @@ export function buildMemoryExtractionMessageList(input: {
   readonly transcriptText: string;
   readonly existingFactList: readonly OwnerFact[];
   readonly nowIso: string;
-}): readonly OpenRouterChatMessage[] {
+}): readonly WorkersAiChatMessage[] {
   const existingFactsText =
     input.existingFactList.length === 0
       ? '(ninguno todavía)'
@@ -125,9 +125,9 @@ export function buildMemoryExtractionMessageList(input: {
 }
 
 export function buildExtractionRetryMessageList(
-  previousMessageList: readonly OpenRouterChatMessage[],
+  previousMessageList: readonly WorkersAiChatMessage[],
   invalidResponseText: string,
-): readonly OpenRouterChatMessage[] {
+): readonly WorkersAiChatMessage[] {
   return [
     ...previousMessageList,
     { role: 'assistant', content: invalidResponseText },

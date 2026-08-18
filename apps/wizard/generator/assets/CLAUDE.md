@@ -59,5 +59,5 @@ Two groups, blank line between, never mixed: **third-party** (Node builtins and 
 # Deployment gotchas
 
 - `wrangler types` turns each `vars` entry in `wrangler.jsonc` into a **literal** string type; `createFakeCadmusEnvironment` in `src/configuration/testing.ts` must repeat the exact value or typecheck fails.
-- The Vectorize index must be 1536 dimensions / cosine (pinned to the embedding model); a wrong-dims index fails silently at the first memory write.
+- The Vectorize index must be 1024 dimensions / cosine (pinned to the embedding model); a wrong-dims index fails silently at the first memory write.
 - The device instance name (`desk` by convention) is the last segment of the WebSocket URL — device and console must use the same one.

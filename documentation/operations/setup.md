@@ -5,8 +5,8 @@ Local development uses Bun for scripts/tests and Wrangler for the Workers runtim
 ## Prerequisites
 
 - Bun
-- Cloudflare account + Wrangler auth for remote bindings you exercise locally
-- Secrets required by voice/search providers (for example OpenRouter)
+- Cloudflare account + Wrangler auth for remote bindings you exercise locally, including the `AI` binding (LLM, STT, TTS, embeddings — no separate key)
+- Secrets required by the remaining, unrelated tools (Tavily for web search, Resend for email)
 
 ## Install
 
@@ -15,9 +15,9 @@ bun install
 cp .dev.vars.example .dev.vars
 ```
 
-Fill `.dev.vars` with at least `DEVICE_SHARED_SECRET` and `OPENROUTER_API_KEY`, and leave `MOCK_VOICE=1` — it skips real STT/TTS *and* vector recall locally, so a dev session costs nothing in ElevenLabs credits or embedding calls.
+Fill `.dev.vars` with at least `DEVICE_SHARED_SECRET`, and leave `MOCK_VOICE=1` — it skips real STT/TTS *and* vector recall locally, so a dev session makes no Workers AI calls at all.
 
-`ELEVENLABS_API_KEY` is the one key with no graceful fallback: with `MOCK_VOICE` off and no key, ElevenLabs answers 401, `synthesizeSpeechWithElevenLabs` throws, and the turn fails with "no pude procesar ese pedido". The other two degrade to something the agent can say — `TAVILY_API_KEY` (`web_search`) returns a tool error, `RESEND_API_KEY` (`send_email`) returns "el email no está configurado todavía". Full list with prod instructions in [Deploy](deploy.md).
+With `MOCK_VOICE` off, Workers AI needs no key — just `wrangler login` and the `ai` binding in `wrangler.jsonc`. The other two secrets degrade to something the agent can say instead of hard-failing — `TAVILY_API_KEY` (`web_search`) returns a tool error, `RESEND_API_KEY` (`send_email`) returns "el email no está configurado todavía". Full list with prod instructions in [Deploy](deploy.md).
 
 ## Run locally
 

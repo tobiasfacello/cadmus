@@ -1,6 +1,6 @@
 ---
 name: cadmus-operate
-description: Day-2 operations for a deployed Cadmus starter — debugging a live worker with bootstrap verify and wrangler tail, publishing firmware over OTA to the R2 bucket, reading device telemetry and reconnect behavior, understanding Cloudflare free-tier ceilings and ElevenLabs/OpenRouter costs, maintaining memory data, and upgrading from an upstream tagged snapshot.
+description: Day-2 operations for a deployed Cadmus starter — debugging a live worker with bootstrap verify and wrangler tail, publishing firmware over OTA to the R2 bucket, reading device telemetry and reconnect behavior, understanding Cloudflare free-tier ceilings and Workers AI costs, maintaining memory data, and upgrading from an upstream tagged snapshot.
 ---
 
 # Cadmus — operating a live deployment
@@ -18,10 +18,10 @@ Verify is the doctor: it hits `GET /health` and runs a WebSocket hello→ui_stat
 | Failure | Meaning | Fix |
 |---|---|---|
 | R2 bucket missing | `MEDIA` binding has no bucket | `bunx wrangler r2 bucket create apollo-media` (and `apollo-media-preview` for `wrangler dev`); R2 needs a card on file even on the free tier |
-| Vectorize dimensions wrong | Index exists but does not match the embedding model (`openai/text-embedding-3-small` → 1536 dims) | Dimensions are immutable — delete and recreate: `bunx wrangler vectorize delete apollo-memory && bunx wrangler vectorize create apollo-memory --dimensions=1536 --metric=cosine`. This erases stored embeddings (see Memory maintenance below) |
+| Vectorize dimensions wrong | Index exists but does not match the embedding model (`@cf/baai/bge-m3` → 1024 dims) | Dimensions are immutable — delete and recreate: `bunx wrangler vectorize delete apollo-memory && bunx wrangler vectorize create apollo-memory --dimensions=1024 --metric=cosine`. This erases stored embeddings (see Memory maintenance below) |
 | Queue missing | `apollo-jobs` not created | `bunx wrangler queues create apollo-jobs` |
 | Secret unset | A required secret was never put | `bunx wrangler secret put <NAME>` or re-run `bun run bootstrap secrets` |
-| Voice id placeholder empty | `CADMUS_TTS_VOICE` in `src/configuration/identity.ts` still blank | Paste your ElevenLabs voice id, redeploy — or run with `MOCK_VOICE=1` while you don't have one |
+| Invalid speaker override | `CADMUS_TTS_VOICE_OVERRIDE` set to something other than an Aura-2 ES speaker name | Fix it to one of `sirio`, `nestor`, `carina`, `celeste`, `alvaro`, `diana`, `aquila`, `selena`, `estrella`, `javier`, or unset it to fall back to the `CADMUS_TTS_VOICE` default (`carina`), redeploy |
 | 401 on the probe | Token mismatch | The probe token must equal the deployed `DEVICE_SHARED_SECRET` byte-for-byte; re-run `bun run bootstrap secrets` and probe again |
 
 Manual probe, any time:
@@ -108,9 +108,7 @@ Daily free limits **hard-fail until the 00:00 UTC reset** — an Cadmus that err
 
 WebSocket billing on the Durable Object: incoming messages count as requests at a 20:1 ratio (20 messages = 1 request), outgoing messages are free, and the Hibernation API stops duration billing while an accepted socket idles — a connected-but-quiet desk costs approximately nothing.
 
-External spend:
-- **ElevenLabs**: `eleven_multilingual_v2` burns roughly one credit per character, so a typical two-sentence spoken reply is on the order of 100–300 credits — a 10k-credit free tier is only a few dozen replies. Earcons (`play_effect`) are burned into device flash and cost zero credits. `MOCK_VOICE=1` is the zero-cost mode: it skips real STT/TTS, vector recall, and the nightly consolidation LLM call.
-- **OpenRouter**: pure pay-per-use per token (conversation, STT, embeddings, research). No ceiling; watch the balance.
+External spend: none. The LLM, STT, TTS, and embeddings all run on Workers AI, billed as part of the same Cloudflare account (Neurons — Workers AI's own usage unit) rather than a separate paid API. Check current Workers AI pricing and any free-tier allowance on Cloudflare's own pricing page before assuming it's unlimited. `MOCK_VOICE=1` is still the zero-cost mode for local dev: it skips real STT/TTS, vector recall, and the nightly consolidation LLM call.
 
 ## Upgrading from upstream
 

@@ -7,17 +7,32 @@
   // No custom domain yet: the device reaches the worker over workers.dev.
   // Add a `routes` entry once a Cadmus domain is registered.
   "workers_dev": true,
+  // Local development: the device reaches the worker over the LAN, so dev binds
+  // to every interface rather than loopback. Containers stay off because the
+  // Sandbox (coding tasks) needs Docker, which a voice turn does not.
+  "dev": {
+    "ip": "0.0.0.0",
+    "port": 8787,
+    "enable_containers": false,
+  },
   "observability": {
     "enabled": true,
     "head_sampling_rate": 1,
   },
   "vars": {
-    "OPENROUTER_MODEL": "deepseek/deepseek-v4-flash-0731",
-    "OPENROUTER_STT_MODEL": "openai/whisper-large-v3",
-    "OPENROUTER_RESEARCH_MODEL": "perplexity/sonar-deep-research",
-    "OPENROUTER_CODING_MODEL": "moonshotai/kimi-k3",
-    "ELEVENLABS_TTS_MODEL": "eleven_multilingual_v2",
-    "OPENROUTER_EMBEDDING_MODEL": "openai/text-embedding-3-small",
+    "WORKERS_AI_MODEL": "@cf/meta/llama-4-scout-17b-16e-instruct",
+    "WORKERS_AI_STT_MODEL": "@cf/openai/whisper-large-v3-turbo",
+    // Workers AI has no live-web-search model equivalent to Perplexity Sonar
+    // or a dedicated coding model like Kimi K3, so both fall back to the one
+    // verified function-calling model. Deep research loses Sonar's built-in
+    // browsing this way — see documentation/capabilities/research.md.
+    "WORKERS_AI_RESEARCH_MODEL": "@cf/meta/llama-4-scout-17b-16e-instruct",
+    "WORKERS_AI_CODING_MODEL": "@cf/meta/llama-4-scout-17b-16e-instruct",
+    "WORKERS_AI_TTS_MODEL": "@cf/deepgram/aura-2-es",
+    "WORKERS_AI_EMBEDDING_MODEL": "@cf/baai/bge-m3",
+  },
+  "ai": {
+    "binding": "AI",
   },
   "containers": [
     {

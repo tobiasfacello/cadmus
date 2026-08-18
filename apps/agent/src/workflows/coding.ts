@@ -36,7 +36,7 @@ import {
   parseGithubRepositoryReference,
   redactSecretsFromText,
 } from '@/github/repository';
-import { chatWithOpenRouter } from '@/voice/llm';
+import { chatWithWorkersAi } from '@/voice/llm';
 import type { notifyBackgroundResultInputSchema } from '@/agents/rpc';
 
 export type CadmusCodingParams = {
@@ -123,19 +123,19 @@ export class CadmusCoding extends WorkflowEntrypoint<Env, CadmusCodingParams> {
               proxyOrigin,
               proxyToken: await mintCodingProxyToken({
                 instanceId: event.instanceId,
-                openRouterApiKey: this.env.OPENROUTER_API_KEY,
+                workerSigningSecret: this.env.DEVICE_SHARED_SECRET,
                 nowMilliseconds: Date.now(),
               }),
-              modelId: this.env.OPENROUTER_CODING_MODEL,
+              modelId: this.env.WORKERS_AI_CODING_MODEL,
               taskText: event.payload.task,
             });
           }
           return runCodingAgent({
             sandbox: buildAgentSandboxPort(sandbox),
             callLlm: async ({ messageList, toolDefinitionList }) =>
-              chatWithOpenRouter({
-                openRouterApiKey: this.env.OPENROUTER_API_KEY,
-                modelId: this.env.OPENROUTER_CODING_MODEL,
+              chatWithWorkersAi({
+                aiBinding: this.env.AI,
+                modelId: this.env.WORKERS_AI_CODING_MODEL,
                 messageList,
                 toolDefinitionList,
               }),

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import type { ToolDefinition } from '@/tools/types';
-import { chatWithOpenRouter } from '@/voice/llm';
+import { chatWithWorkersAi } from '@/voice/llm';
 
 const translateArgsSchema = z.object({
   text: z.string().min(1).max(8000),
@@ -31,9 +31,9 @@ export const translateTool: ToolDefinition = {
         : `Idioma de origen: ${parsedArgs.sourceLanguage}.`;
 
     try {
-      const chatResult = await chatWithOpenRouter({
-        openRouterApiKey: context.environment.OPENROUTER_API_KEY,
-        modelId: context.environment.OPENROUTER_MODEL,
+      const chatResult = await chatWithWorkersAi({
+        aiBinding: context.environment.AI,
+        modelId: context.environment.WORKERS_AI_MODEL,
         messageList: [
           {
             role: 'system',

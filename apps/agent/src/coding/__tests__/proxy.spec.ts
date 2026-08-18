@@ -5,77 +5,74 @@ import {
   mintCodingProxyToken,
   verifyCodingProxyToken,
 } from '@/coding/proxy';
-import { createFakeCadmusEnvironment } from '@/configuration/testing';
+import {
+  createFakeCadmusEnvironment,
+  createFakeWorkersAiBinding,
+} from '@/configuration/testing';
 
-const OPENROUTER_API_KEY = 'sk-or-test-key';
+const DEVICE_SHARED_SECRET = 'dev-signing-secret';
+const CODING_MODEL_ID = '@cf/meta/llama-4-scout-17b-16e-instruct';
 
 describe('coding proxy tokens', () => {
   it('accepts a freshly minted token and rejects it after expiry', async () => {
     const token = await mintCodingProxyToken({
       instanceId: 'wf-1',
-      openRouterApiKey: OPENROUTER_API_KEY,
+      workerSigningSecret: DEVICE_SHARED_SECRET,
       nowMilliseconds: 1_000,
     });
 
     expect(
       await verifyCodingProxyToken({
         token,
-        openRouterApiKey: OPENROUTER_API_KEY,
+        workerSigningSecret: DEVICE_SHARED_SECRET,
         nowMilliseconds: 2_000,
       }),
     ).toBe(true);
     expect(
       await verifyCodingProxyToken({
         token,
-        openRouterApiKey: OPENROUTER_API_KEY,
+        workerSigningSecret: DEVICE_SHARED_SECRET,
         nowMilliseconds: 1_000 + 7 * 60 * 60 * 1000,
       }),
     ).toBe(false);
   });
 
-  it('rejects a tampered token and a token signed with another key', async () => {
+  it('rejects a tampered token and a token signed with another secret', async () => {
     const token = await mintCodingProxyToken({
       instanceId: 'wf-1',
-      openRouterApiKey: OPENROUTER_API_KEY,
+      workerSigningSecret: DEVICE_SHARED_SECRET,
       nowMilliseconds: 1_000,
     });
 
     expect(
       await verifyCodingProxyToken({
         token: token.replace('wf-1', 'wf-2'),
-        openRouterApiKey: OPENROUTER_API_KEY,
+        workerSigningSecret: DEVICE_SHARED_SECRET,
         nowMilliseconds: 2_000,
       }),
     ).toBe(false);
     expect(
       await verifyCodingProxyToken({
         token,
-        openRouterApiKey: 'sk-or-other-key',
+        workerSigningSecret: 'another-secret',
         nowMilliseconds: 2_000,
       }),
     ).toBe(false);
     expect(
       await verifyCodingProxyToken({
         token: 'garbage',
-        openRouterApiKey: OPENROUTER_API_KEY,
+        workerSigningSecret: DEVICE_SHARED_SECRET,
         nowMilliseconds: 2_000,
       }),
     ).toBe(false);
   });
 });
 
-type ProxiedChatCompletionRequestBody = {
-  readonly model?: string;
-  readonly messages: readonly { readonly role: string; readonly content: string }[];
-};
-
 describe('handleCodingLlmProxyRequest', () => {
-  async function buildAuthorizedRequest(
-    requestBody: ProxiedChatCompletionRequestBody,
-  ): Promise<Request> {
+  async function buildAuthorizedRequest(requestBody: unknown): Promise<Request> {
     const token = await mintCodingProxyToken({
       instanceId: 'wf-1',
-      openRouterApiKey: OPENROUTER_API_KEY,
+      workerSigningSecret: DEVICE_SHARED_SECRET,
       nowMilliseconds: Date.now(),
     });
     return new Request('https://cadmus.example/coding-llm/v1/chat/completions', {
@@ -85,42 +82,86 @@ describe('handleCodingLlmProxyRequest', () => {
     });
   }
 
-  const environment = createFakeCadmusEnvironment({
-    OPENROUTER_API_KEY,
-  });
+  function buildEnvironment(aiResponse: Record<string, unknown>) {
+    return createFakeCadmusEnvironment({
+      DEVICE_SHARED_SECRET,
+      WORKERS_AI_CODING_MODEL: CODING_MODEL_ID,
+      AI: createFakeWorkersAiBinding(async () => aiResponse),
+    });
+  }
 
-  it('forwards an authorized request to OpenRouter with the real key', async () => {
-    let forwardedUrl = '';
-    let forwardedAuthorization = '';
-    let forwardedBody = '';
-    const fakeFetch: typeof fetch = Object.assign(
-      async (url: RequestInfo | URL, init?: RequestInit) => {
-        forwardedUrl = String(url);
-        forwardedAuthorization = new Headers(init?.headers).get('authorization') ?? '';
-        forwardedBody = String(init?.body);
-        return new Response('{"ok":true}');
-      },
-      { preconnect: () => {} },
-    );
-
+  it('answers an authorized request by calling Workers AI', async () => {
+    const environment = buildEnvironment({ response: 'listo' });
     const request = await buildAuthorizedRequest({
-      model: 'moonshotai/kimi-k3',
-      messages: [],
+      model: CODING_MODEL_ID,
+      messages: [{ role: 'user', content: 'hola' }],
     });
     const response = await handleCodingLlmProxyRequest(
       request,
       new URL(request.url),
       environment,
-      fakeFetch,
     );
 
     expect(response.status).toBe(200);
-    expect(forwardedUrl).toBe('https://openrouter.ai/api/v1/chat/completions');
-    expect(forwardedAuthorization).toBe(`Bearer ${OPENROUTER_API_KEY}`);
-    expect(forwardedBody).toContain('moonshotai/kimi-k3');
+    const responseBody = (await response.json()) as {
+      readonly choices: readonly {
+        readonly message: { readonly content: string | null };
+        readonly finish_reason: string;
+      }[];
+    };
+    expect(responseBody.choices[0].message.content).toBe('listo');
+    expect(responseBody.choices[0].finish_reason).toBe('stop');
+  });
+
+  it('translates a tool_calls reply into the OpenAI-shaped response', async () => {
+    const environment = buildEnvironment({
+      tool_calls: [
+        {
+          id: 'call-1',
+          type: 'function',
+          function: { name: 'read_file', arguments: '{"path":"README.md"}' },
+        },
+      ],
+    });
+    const request = await buildAuthorizedRequest({
+      model: CODING_MODEL_ID,
+      messages: [{ role: 'user', content: 'leé el readme' }],
+      tools: [
+        {
+          type: 'function',
+          function: {
+            name: 'read_file',
+            description: 'lee un archivo',
+            parameters: { type: 'object', properties: {}, required: [] },
+          },
+        },
+      ],
+    });
+    const response = await handleCodingLlmProxyRequest(
+      request,
+      new URL(request.url),
+      environment,
+    );
+
+    expect(response.status).toBe(200);
+    const responseBody = (await response.json()) as {
+      readonly choices: readonly {
+        readonly message: {
+          readonly tool_calls?: readonly {
+            readonly function: { readonly name: string; readonly arguments: string };
+          }[];
+        };
+        readonly finish_reason: string;
+      }[];
+    };
+    expect(responseBody.choices[0].finish_reason).toBe('tool_calls');
+    expect(responseBody.choices[0].message.tool_calls?.[0]?.function.name).toBe(
+      'read_file',
+    );
   });
 
   it('rejects a missing token, a foreign model, and a stray path', async () => {
+    const environment = buildEnvironment({ response: '' });
     const unauthorizedRequest = new Request(
       'https://cadmus.example/coding-llm/v1/chat/completions',
       { method: 'POST', body: '{}' },

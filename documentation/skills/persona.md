@@ -1,6 +1,6 @@
 ---
 name: cadmus-persona
-description: Adapt Cadmus's identity, voice, language, and region — change the ElevenLabs voice, make Cadmus speak a language other than Rioplatense Spanish, move the timezone/city/weather default, rename the assistant, or strip Argentina-specific behavior like the dollar_rate tool. Load for any "make it sound like X", "speak English/Mexican Spanish/…", "change the city", or "rename it" request.
+description: Adapt Cadmus's identity, voice, language, and region — change the Aura-2 speaker, make Cadmus speak a language other than Rioplatense Spanish, move the timezone/city/weather default, rename the assistant, or strip Argentina-specific behavior like the dollar_rate tool. Load for any "make it sound like X", "speak English/Mexican Spanish/…", "change the city", or "rename it" request.
 ---
 
 # Cadmus Persona: identity, voice, language, region
@@ -13,13 +13,13 @@ The "owner seam" — every non-secret personal value. Edit here first; most regi
 
 | Constant | Ships as | Runtime effect |
 |---|---|---|
-| `CADMUS_TTS_VOICE` | placeholder — user must fill in their own ElevenLabs voice id | Passed as `voiceId` to every TTS call (`src/agents/runtime.ts`, `src/turn/run.ts`, and the `ttsVoiceId` fields in `src/agents/cadmus.ts`) |
+| `CADMUS_TTS_VOICE` | `'carina'` — one of Aura-2 ES's ten Spanish speakers | Resolved via `resolveCadmusTtsSpeaker` (`src/configuration/identity.ts`) and passed as `voiceId` to every TTS call (`src/agents/runtime.ts`, `src/turn/run.ts`, and the `ttsVoiceId` fields in `src/agents/cadmus.ts`) |
 | `CADMUS_TIME_ZONE` | `'America/Argentina/Buenos_Aires'` | Timezone for the per-turn clock note (`src/persona/clock.ts`) — the model has no clock; this stamps every prompt with wall time |
 | `CADMUS_TIME_ZONE_SPOKEN_LABEL` | `'hora de Buenos Aires'` | Spoken label inside that clock note: `Fecha y hora actual: … (hora de Buenos Aires).` |
 | `DEFAULT_DESK_WEATHER_LOCATION` | `{ latitude: -34.6037, longitude: -58.3816, locationLabel: 'Buenos Aires', timezone: CADMUS_TIME_ZONE }` | Weather fallback until the user saves their own city via `set_weather_location` |
 | `CADMUS_EMAIL_SENDER` | `'Cadmus <onboarding@resend.dev>'` | Resend sender. The sandbox sender `onboarding@resend.dev` only delivers to the Resend account owner's own address — fine for Cadmus's owner-only reports. Swap for a verified-domain sender to lift that limit |
 
-**Picking a voice**: ElevenLabs Voice Library → filter by language/accent → "Add to My Voices" → paste the id into `CADMUS_TTS_VOICE`. The TTS request (`src/voice/elevenlabs.ts`, `synthesizeSpeechWithElevenLabs`) sends **no `language_code`** — `eleven_multilingual_v2` rejects it — so the accent lives entirely in the voice you pick. A US-English Cadmus means picking an English voice; no other TTS change needed.
+**Picking a voice**: `@cf/deepgram/aura-2-es` ships ten fixed Spanish speakers — `sirio`, `nestor`, `carina`, `celeste`, `alvaro`, `diana`, `aquila`, `selena`, `estrella`, `javier`. Either edit the `CADMUS_TTS_VOICE` constant directly, or set the optional `CADMUS_TTS_VOICE_OVERRIDE` env var to another name from that list — no redeploy of the constant required, and an invalid value throws immediately instead of failing mid-conversation. A US-English Cadmus needs a different TTS model entirely (`@cf/deepgram/aura-2-en`, English speakers): change `WORKERS_AI_TTS_MODEL` in `wrangler.jsonc` and the speaker list in `src/voice/speech.ts` together.
 
 **Cache note**: production TTS is cached in R2 under `tts-cache/` keyed by SHA-256 of voice+model+text (`src/voice/ttscache.ts`). Changing the voice creates new keys automatically; old entries become garbage you can bulk-delete by prefix. Never a correctness problem.
 
@@ -29,7 +29,7 @@ There is **no locale abstraction**. Spanish is hard-coded across prompts, tool s
 
 1. **`src/persona/soul.ts`** — translate `cadmusIdentityPrompt` ("Sos Cadmus, asistente de escritorio en español rioplatense…"), `cadmusOperatingBasePrompt` (names every builtin tool in Spanish prose), and the string in `buildInstalledToolPromptNote` ("Tenés herramientas conectadas por el dueño: …").
 2. **`src/persona/catalog.ts`** — the four speech modes (`default`, `nerd`, `playful`, `warm`) carry Spanish `promptOverride` strings; `playful` is explicitly Argentine ("muy argentino, joda liviana, jerga natural (boludo, etc.)"). Rewrite all four for the target language/culture — `playful` needs a cultural replacement, not a translation. Keep the ids: `migrateLegacySpeechModeId` and the device's mode-cycling gesture depend on them. `accentColor` per mode drives the on-device face; leave untouched.
-3. **STT language** — `src/voice/stt.ts`, `transcribeAudioWithOpenRouter`, the request body line `language: input.languageCode ?? 'es'`. Change the `'es'` default (Whisper language code, e.g. `'en'`, `'pt'`).
+3. **STT language** — `src/voice/stt.ts`, `transcribeAudioWithWorkersAi`, the request body line `language: input.languageCode ?? 'es'`. Change the `'es'` default (Whisper language code, e.g. `'en'`, `'pt'`).
 4. **Clock locale** — `src/persona/clock.ts`, `formatCurrentDateTimeForPrompt` uses `new Intl.DateTimeFormat('es-AR', …)`. Change `'es-AR'` and translate the instruction sentence in `buildCurrentTimePromptNote` ("Usala para responder qué hora o día es…"). Also update `CADMUS_TIME_ZONE_SPOKEN_LABEL` in identity.ts.
 5. **Geocoding language** — `src/weather/geocode.ts` requests Open-Meteo geocoding with `language: 'es'`.
 6. **Every tool string in `src/tools/`** — descriptions the model reads, spoken `summary` strings the device says out loud, and error messages. Measured across the 20 tool files (tests excluded): **31 `description:` strings and 81 `summary:` sites**, nearly all Spanish. These summaries are also what the confirm flow speaks for unsafe tools (stored via `src/tools/pending.ts`), so translating them covers confirmation prompts too. Find them all:
@@ -68,7 +68,7 @@ Separate identity from infrastructure:
 
 ## 5. The regeneration trap: wrangler vars are literal types
 
-`bun run types` regenerates `worker-configuration.d.ts` from `wrangler.jsonc`, and each `vars` entry becomes a **literal string type** — e.g. `ELEVENLABS_TTS_MODEL: 'eleven_multilingual_v2'`, not `string`. The fake environment in `src/configuration/testing.ts` (`createFakeCadmusEnvironment`) must repeat each var's **exact** value. If you change any var in `wrangler.jsonc` (say, swapping `ELEVENLABS_TTS_MODEL` to `eleven_flash_v2_5`, or `OPENROUTER_STT_MODEL`), you must:
+`bun run types` regenerates `worker-configuration.d.ts` from `wrangler.jsonc`, and each `vars` entry becomes a **literal string type** — e.g. `WORKERS_AI_TTS_MODEL: '@cf/deepgram/aura-2-es'`, not `string`. The fake environment in `src/configuration/testing.ts` (`createFakeCadmusEnvironment`) must repeat each var's **exact** value. If you change any var in `wrangler.jsonc` (say, swapping `WORKERS_AI_TTS_MODEL` to a different Workers AI TTS model, or `WORKERS_AI_STT_MODEL`), you must:
 
 1. `bun run types` to regenerate the literal types
 2. Update the same string in `createFakeCadmusEnvironment` to match exactly

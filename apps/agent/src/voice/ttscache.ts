@@ -1,7 +1,7 @@
-// ElevenLabs bills ~1 credit per character and Cadmus repeats itself a lot
-// (confirmations, reminder announcements, short acks), so identical utterances
-// come back from R2. Keyed by voice+model+text: a voice or model change can
-// never play stale audio.
+// Cadmus repeats itself a lot (confirmations, reminder announcements, short
+// acks), so identical utterances come back from R2 instead of paying for a
+// fresh synthesis every time. Keyed by voice+model+text: a voice or model
+// change can never play stale audio.
 export async function synthesizeSpeechThroughCache(input: {
   readonly mediaBucket: R2Bucket;
   readonly text: string;

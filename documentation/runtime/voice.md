@@ -4,25 +4,24 @@ Cadmus is voice-first. Replies are written to be spoken: short, natural sentence
 
 ## Pipeline
 
-1. **STT** — device audio is transcribed (OpenRouter Whisper Large V3 by default)
+1. **STT** — device audio is transcribed by Workers AI Whisper Large V3 Turbo (`@cf/openai/whisper-large-v3-turbo` by default)
 2. **Reasoning** — the model sees soul + mode prompts, session context, and tool results
-3. **TTS** — the reply is synthesized by ElevenLabs and streamed to the device as raw 24 kHz s16le mono PCM (`output_format=pcm_24000`, no decoder on the ESP32)
+3. **TTS** — the reply is synthesized by Workers AI's Aura-2 ES and streamed to the device as raw 24 kHz s16le mono PCM (`encoding: linear16`, `container: none`, no decoder on the ESP32)
 
 Long replies are spoken in sentence-sized segments (`apps/agent/src/voice/segment.ts`, ≤280 chars each): the turn only waits for the first segment, and each following segment is synthesized while the previous one plays. The paced stream (`apps/agent/src/voice/stream.ts`) additionally caps the device backlog at 4 s — the firmware queues ~6.8 s of frames and silently drops overflow, which used to clip the tail of replies longer than ~30 s.
 
-Two more latency/cost layers sit on that path:
+One more cost layer sits on that path:
 
-- **LLM streaming + speculative TTS** — the reasoning call streams over SSE (`onTextDelta` in `apps/agent/src/voice/llm.ts`); as soon as the first sentence segment closes, `apps/agent/src/turn/run.ts` starts synthesizing it while the model is still writing. If the round turns out to be a tool call, the speculation is discarded; it is only reused when its text is byte-identical to the final first segment.
-- **TTS cache** — every production synthesis goes through `apps/agent/src/voice/synthesize.ts`, which wraps ElevenLabs in the cache from `apps/agent/src/voice/ttscache.ts`: R2 objects under `tts-cache/` keyed by SHA-256 of voice+model+text. Repeated utterances (acks, daily reminders) cost zero ElevenLabs credits. Cache failures degrade to direct synthesis; entries never expire (change voice/model → new keys, old ones become garbage that can be bulk-deleted by prefix).
+- **TTS cache** — every production synthesis goes through `apps/agent/src/voice/synthesize.ts`, which wraps Aura-2 in the cache from `apps/agent/src/voice/ttscache.ts`: R2 objects under `tts-cache/` keyed by SHA-256 of voice+model+text. Repeated utterances (acks, daily reminders) cost zero Workers AI calls. Cache failures degrade to direct synthesis; entries never expire (change voice/model → new keys, old ones become garbage that can be bulk-deleted by prefix).
+
+`onTextDelta` (`apps/agent/src/voice/llm.ts`) still exists as the hook `apps/agent/src/turn/run.ts` uses to close the first speech segment and start synthesizing it early, but it no longer fires mid-generation: Workers AI's streaming wire format for `chatWithWorkersAi`'s llama call isn't verified, so the LLM call runs non-streaming and the callback fires once with the complete text. The "speak the first sentence while the model is still writing the rest" latency win from the OpenRouter/ElevenLabs pipeline is gone for now — first audio waits for the full reply.
 
 Configuration knobs:
 
-- `ELEVENLABS_API_KEY` — secret (`.dev.vars` locally, `bunx wrangler secret put ELEVENLABS_API_KEY` in prod)
-- `ELEVENLABS_TTS_MODEL` — `apps/agent/wrangler.jsonc` var, default `eleven_multilingual_v2` (best accent fidelity; `eleven_flash_v2_5` is half the credits if quota bites)
-- `CADMUS_TTS_VOICE` — voice id constant in `apps/agent/src/configuration/identity.ts` (the owner seam). The model takes no `language_code`, so the Rioplatense accent lives in the voice: pick one from the ElevenLabs Voice Library (Spanish / Argentina), add it to My Voices, paste the id
-- STT/LLM stay on OpenRouter: `OPENROUTER_STT_MODEL`, `OPENROUTER_MODEL`
-
-Quota math (Starter ≈ 30k credits/mo): `eleven_multilingual_v2` burns ~1 credit per character, `eleven_flash_v2_5` ~0.5. A typical spoken reply (~200 chars) is ~200 credits.
+- `AI` — the Workers AI binding (`apps/agent/wrangler.jsonc`), no separate key
+- `WORKERS_AI_TTS_MODEL` — `apps/agent/wrangler.jsonc` var, default `@cf/deepgram/aura-2-es`
+- `CADMUS_TTS_VOICE` — default speaker constant in `apps/agent/src/configuration/identity.ts` (the owner seam), one of Aura-2 ES's ten Spanish speakers (`sirio`, `nestor`, `carina`, `celeste`, `alvaro`, `diana`, `aquila`, `selena`, `estrella`, `javier`); override per deployment with the optional `CADMUS_TTS_VOICE_OVERRIDE` env var
+- STT/LLM also run on Workers AI: `WORKERS_AI_STT_MODEL`, `WORKERS_AI_MODEL`
 
 Implementation details sit under `apps/agent/src/voice/`.
 

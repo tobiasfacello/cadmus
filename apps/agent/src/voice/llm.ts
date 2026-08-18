@@ -6,13 +6,22 @@ import {
   type ToolDefinition,
 } from '@/tools/types';
 
-export type OpenRouterToolCall = {
+// See src/voice/stt.ts for why this narrow, non-overloaded restatement of
+// `Ai.run`'s fallback signature exists instead of using `Ai` directly.
+type WorkersAiRunner = {
+  readonly run: (
+    modelId: string,
+    inputs: Record<string, unknown>,
+  ) => Promise<Record<string, unknown>>;
+};
+
+export type WorkersAiToolCall = {
   readonly id: string;
   readonly name: string;
   readonly args: JsonSerializableValue;
 };
 
-export type OpenRouterChatMessage =
+export type WorkersAiChatMessage =
   | { readonly role: 'system'; readonly content: string }
   | { readonly role: 'user'; readonly content: string }
   | {
@@ -33,35 +42,62 @@ export type OpenRouterChatMessage =
       readonly content: string;
     };
 
-export type OpenRouterChatResult = {
+export type WorkersAiChatResult = {
   readonly text: string;
-  readonly toolCallList: readonly OpenRouterToolCall[];
+  readonly toolCallList: readonly WorkersAiToolCall[];
 };
 
-const openRouterChatResponseSchema = z.object({
-  choices: z
-    .array(
-      z.object({
-        message: z.object({
-          content: z.string().nullable().optional(),
-          tool_calls: z
-            .array(
-              z.object({
-                id: z.string(),
-                function: z.object({
-                  name: z.string(),
-                  arguments: z.string(),
-                }),
-              }),
-            )
-            .optional(),
-        }),
-      }),
-    )
-    .min(1),
+// Workers AI's own AiTextGenerationOutput type documents two shapes for a
+// returned tool call side by side ("new": id + type + nested function with a
+// JSON-string arguments; "legacy": a flat name + already-parsed arguments).
+// llama-4-scout-17b-16e-instruct isn't in the locally generated model catalog, so its
+// exact shape can't be pinned from types alone — both are accepted here and
+// normalized into one contract.
+const workersAiNewToolCallSchema = z.object({
+  id: z.string(),
+  type: z.literal('function'),
+  function: z.object({
+    name: z.string(),
+    arguments: z.string(),
+  }),
 });
 
-export function buildOpenRouterSystemPrompt(input: {
+const workersAiLegacyToolCallSchema = z.object({
+  id: z.string().optional(),
+  name: z.string(),
+  arguments: jsonSerializableValueSchema.optional(),
+});
+
+const workersAiChatResponseSchema = z.object({
+  response: z.string().nullable().optional(),
+  tool_calls: z
+    .array(z.union([workersAiNewToolCallSchema, workersAiLegacyToolCallSchema]))
+    .optional(),
+});
+
+type WorkersAiRawToolCall =
+  | z.infer<typeof workersAiNewToolCallSchema>
+  | z.infer<typeof workersAiLegacyToolCallSchema>;
+
+function normalizeWorkersAiToolCall(
+  rawToolCall: WorkersAiRawToolCall,
+  toolCallIndex: number,
+): WorkersAiToolCall {
+  if ('type' in rawToolCall) {
+    const argumentsText = rawToolCall.function.arguments;
+    const parsedArguments = jsonSerializableValueSchema.parse(
+      JSON.parse(argumentsText === '' ? '{}' : argumentsText),
+    );
+    return { id: rawToolCall.id, name: rawToolCall.function.name, args: parsedArguments };
+  }
+  return {
+    id: rawToolCall.id ?? `workers-ai-tool-call-${toolCallIndex}`,
+    name: rawToolCall.name,
+    args: rawToolCall.arguments ?? null,
+  };
+}
+
+export function buildWorkersAiSystemPrompt(input: {
   readonly soulSystemPrompt: string;
   readonly memoryContentList: readonly string[];
   readonly isFocusActive: boolean;
@@ -96,135 +132,22 @@ export function buildSemanticMemoryPromptNote(
   return `\n\nRecall semántico (Vectorize):\n${semanticMemoryBlock}`;
 }
 
-const openRouterStreamChunkSchema = z.object({
-  choices: z
-    .array(
-      z.object({
-        delta: z
-          .object({
-            content: z.string().nullable().optional(),
-            tool_calls: z
-              .array(
-                z.object({
-                  index: z.number(),
-                  id: z.string().nullable().optional(),
-                  function: z
-                    .object({
-                      name: z.string().nullable().optional(),
-                      arguments: z.string().nullable().optional(),
-                    })
-                    .optional(),
-                }),
-              )
-              .optional(),
-          })
-          .optional(),
-      }),
-    )
-    .optional(),
-});
-
-async function consumeOpenRouterStream(
-  response: Response,
-  onTextDelta: (deltaText: string) => void,
-): Promise<OpenRouterChatResult> {
-  const bodyReader = response.body?.getReader();
-  if (bodyReader === undefined) {
-    throw new Error('LLM en streaming sin body');
-  }
-
-  const partialToolCallMap = new Map<
-    number,
-    { id: string; name: string; argumentsText: string }
-  >();
-  let fullText = '';
-  let pendingLineBuffer = '';
-  const textDecoder = new TextDecoder();
-
-  const handleDataLine = (dataText: string): void => {
-    const chunk = openRouterStreamChunkSchema.parse(JSON.parse(dataText));
-    const delta = chunk.choices?.[0]?.delta;
-    if (delta === undefined) {
-      return;
-    }
-    if (delta.content !== undefined && delta.content !== null && delta.content !== '') {
-      fullText += delta.content;
-      onTextDelta(delta.content);
-    }
-    for (const toolCallDelta of delta.tool_calls ?? []) {
-      const partial = partialToolCallMap.get(toolCallDelta.index) ?? {
-        id: '',
-        name: '',
-        argumentsText: '',
-      };
-      partial.id = toolCallDelta.id ?? partial.id;
-      partial.name = toolCallDelta.function?.name ?? partial.name;
-      partial.argumentsText += toolCallDelta.function?.arguments ?? '';
-      partialToolCallMap.set(toolCallDelta.index, partial);
-    }
-  };
-
-  const handleLine = (line: string): void => {
-    const trimmedLine = line.trim();
-    if (!trimmedLine.startsWith('data: ') || trimmedLine === 'data: [DONE]') {
-      return;
-    }
-    handleDataLine(trimmedLine.slice('data: '.length));
-  };
-
-  for (;;) {
-    const { done, value } = await bodyReader.read();
-    if (done) {
-      break;
-    }
-    pendingLineBuffer += textDecoder.decode(value, { stream: true });
-    const lineList = pendingLineBuffer.split('\n');
-    pendingLineBuffer = lineList.pop() ?? '';
-    for (const line of lineList) {
-      handleLine(line);
-    }
-  }
-
-  // A stream that ends without a trailing newline leaves its last event in the
-  // buffer; dropping it would silently truncate the reply.
-  handleLine(pendingLineBuffer + textDecoder.decode());
-
-  const toolCallList = [...partialToolCallMap.entries()]
-    .toSorted(([leftIndex], [rightIndex]) => leftIndex - rightIndex)
-    .map(([, partial]) => {
-      const parsedArguments = jsonSerializableValueSchema.parse(
-        JSON.parse(partial.argumentsText === '' ? '{}' : partial.argumentsText),
-      );
-      return { id: partial.id, name: partial.name, args: parsedArguments };
-    });
-
-  return { text: fullText.trim(), toolCallList };
-}
-
-type OpenRouterChatRequestPayload = {
-  readonly model: string;
-  readonly messages: readonly OpenRouterChatMessage[];
-  tools?: readonly {
-    readonly type: 'function';
-    readonly function: Pick<ToolDefinition, 'name' | 'description' | 'parameters'>;
-  }[];
-  stream?: boolean;
-};
-
-export async function chatWithOpenRouter(input: {
-  readonly openRouterApiKey: string;
+export async function chatWithWorkersAi(input: {
+  readonly aiBinding: WorkersAiRunner;
   readonly modelId: string;
-  readonly messageList: readonly OpenRouterChatMessage[];
+  readonly messageList: readonly WorkersAiChatMessage[];
   readonly toolDefinitionList?: readonly Pick<
     ToolDefinition,
     'name' | 'description' | 'parameters'
   >[];
-  // When given, the request streams over SSE and every content delta lands here
-  // as it arrives, so the caller can start speaking the first sentence while
-  // the model is still writing the rest.
+  // Workers AI's streaming wire format for an unrecognized model id can't be
+  // verified against the live model catalog, so this never actually streams:
+  // the callback still fires, once, with the complete text, so callers that
+  // rely on eventually receiving the full reply keep working. This trades
+  // away the "start speaking the first sentence early" latency win — see the
+  // migration report.
   readonly onTextDelta?: (deltaText: string) => void;
-  readonly fetchImplementation?: typeof fetch;
-}): Promise<OpenRouterChatResult> {
+}): Promise<WorkersAiChatResult> {
   const toolDefinitionPayloadList =
     input.toolDefinitionList !== undefined && input.toolDefinitionList.length > 0
       ? input.toolDefinitionList.map((toolDefinition) => ({
@@ -237,50 +160,30 @@ export async function chatWithOpenRouter(input: {
         }))
       : undefined;
 
-  const requestPayload: OpenRouterChatRequestPayload = {
-    model: input.modelId,
+  const requestInputs: Record<string, unknown> = {
     messages: input.messageList,
+    ...(toolDefinitionPayloadList !== undefined
+      ? { tools: toolDefinitionPayloadList }
+      : {}),
   };
-  if (toolDefinitionPayloadList !== undefined) {
-    requestPayload.tools = toolDefinitionPayloadList;
-  }
-  if (input.onTextDelta !== undefined) {
-    requestPayload.stream = true;
+
+  let rawResult: unknown;
+  try {
+    rawResult = await input.aiBinding.run(input.modelId, requestInputs);
+  } catch (error) {
+    const failureDetail = error instanceof Error ? error.message : String(error);
+    throw new Error(`LLM falló: ${failureDetail}`, { cause: error });
   }
 
-  const fetchImplementation = input.fetchImplementation ?? globalThis.fetch;
-  const response = await fetchImplementation(
-    'https://openrouter.ai/api/v1/chat/completions',
-    {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${input.openRouterApiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(requestPayload),
-    },
+  const payload = workersAiChatResponseSchema.parse(rawResult);
+  const toolCallList = (payload.tool_calls ?? []).map((rawToolCall, toolCallIndex) =>
+    normalizeWorkersAiToolCall(rawToolCall, toolCallIndex),
   );
+  const text = (payload.response ?? '').trim();
 
-  if (!response.ok) {
-    throw new Error(`LLM falló con status ${response.status}`);
+  if (text.length > 0) {
+    input.onTextDelta?.(text);
   }
 
-  if (input.onTextDelta !== undefined) {
-    return consumeOpenRouterStream(response, input.onTextDelta);
-  }
-
-  const payload = openRouterChatResponseSchema.parse(await response.json());
-  const message = payload.choices[0].message;
-  const toolCallList =
-    message.tool_calls?.map((toolCall) => {
-      const parsedArguments = jsonSerializableValueSchema.parse(
-        JSON.parse(toolCall.function.arguments),
-      );
-      return { id: toolCall.id, name: toolCall.function.name, args: parsedArguments };
-    }) ?? [];
-
-  return {
-    text: message.content?.trim() ?? '',
-    toolCallList,
-  };
+  return { text, toolCallList };
 }

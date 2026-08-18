@@ -4,9 +4,9 @@ import { CODING_WORKSPACE_PATH } from '@/coding/git';
 import { resolveWorkspaceFilePath } from '@/coding/workspace';
 import { truncateSandboxOutputForToolResult } from '@/sandbox/helpers';
 import type {
-  OpenRouterChatMessage,
-  OpenRouterChatResult,
-  OpenRouterToolCall,
+  WorkersAiChatMessage,
+  WorkersAiChatResult,
+  WorkersAiToolCall,
 } from '@/voice/llm';
 
 export const DEFAULT_CODING_ROUND_LIMIT = 24;
@@ -51,9 +51,9 @@ export type CodingToolDefinition = {
 };
 
 export type CodingLlmCaller = (input: {
-  readonly messageList: readonly OpenRouterChatMessage[];
+  readonly messageList: readonly WorkersAiChatMessage[];
   readonly toolDefinitionList: readonly CodingToolDefinition[];
-}) => Promise<OpenRouterChatResult>;
+}) => Promise<WorkersAiChatResult>;
 
 export type CodingAgentOutcome = {
   readonly summary: string;
@@ -138,7 +138,7 @@ export function buildCodingSystemPrompt(input: {
 
 // The transcript is persisted to R2 and emailed, so a write_file call records
 // what changed rather than the whole file it wrote.
-export function summarizeToolCallForTranscript(toolCall: OpenRouterToolCall): string {
+export function summarizeToolCallForTranscript(toolCall: WorkersAiToolCall): string {
   if (toolCall.name === 'write_file') {
     const parsedArgs = writeFileArgsSchema.safeParse(toolCall.args);
     if (parsedArgs.success) {
@@ -229,7 +229,7 @@ const WRAP_UP_PROMPT =
 // spoken summary instead of throwing the whole run away.
 async function requestWrapUpSummary(
   callLlm: CodingLlmCaller,
-  messageList: readonly OpenRouterChatMessage[],
+  messageList: readonly WorkersAiChatMessage[],
 ): Promise<string> {
   try {
     const wrapUpResult = await callLlm({
@@ -254,7 +254,7 @@ export async function runCodingAgent(input: {
   const roundLimit = input.roundLimit ?? DEFAULT_CODING_ROUND_LIMIT;
   const transcript: string[] = [];
 
-  const messageList: OpenRouterChatMessage[] = [
+  const messageList: WorkersAiChatMessage[] = [
     {
       role: 'system',
       content: buildCodingSystemPrompt({

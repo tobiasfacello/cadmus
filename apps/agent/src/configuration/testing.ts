@@ -135,6 +135,20 @@ export function createFakeMediaBucket(
   return partialBucket as Env['MEDIA'];
 }
 
+export function createFakeWorkersAiBinding(
+  runImplementation: (
+    modelId: string,
+    inputs: Record<string, unknown>,
+  ) => Promise<Record<string, unknown>>,
+): Env['AI'] {
+  const partialBinding = { run: runImplementation };
+  // SAFETY: every voice/memory provider module narrows Env['AI'] down to just
+  // a `run` method before calling it (see the local WorkersAiRunner type
+  // beside each `.run()` call site) — the rest of the real Ai class is never
+  // reached through a fake built here.
+  return partialBinding as Env['AI'];
+}
+
 export async function buildTestRsaPrivateKeyPem(): Promise<string> {
   const generatedKey = await crypto.subtle.generateKey(
     {
@@ -167,16 +181,14 @@ export function createFakeCadmusEnvironment(overrides: Partial<Env> = {}): Env {
   // binding stubs; the empty binding objects exist to satisfy Env's shape and
   // are never invoked unless a test overrides them with a working fake.
   return {
-    OPENROUTER_MODEL: 'deepseek/deepseek-v4-flash-0731',
-    OPENROUTER_STT_MODEL: 'openai/whisper-large-v3',
-    OPENROUTER_RESEARCH_MODEL: 'perplexity/sonar-deep-research',
-    OPENROUTER_CODING_MODEL: 'moonshotai/kimi-k3',
-    ELEVENLABS_TTS_MODEL: 'eleven_multilingual_v2',
-    OPENROUTER_EMBEDDING_MODEL: 'openai/text-embedding-3-small',
+    WORKERS_AI_MODEL: '@cf/meta/llama-4-scout-17b-16e-instruct',
+    WORKERS_AI_STT_MODEL: '@cf/openai/whisper-large-v3-turbo',
+    WORKERS_AI_RESEARCH_MODEL: '@cf/meta/llama-4-scout-17b-16e-instruct',
+    WORKERS_AI_CODING_MODEL: '@cf/meta/llama-4-scout-17b-16e-instruct',
+    WORKERS_AI_TTS_MODEL: '@cf/deepgram/aura-2-es',
+    WORKERS_AI_EMBEDDING_MODEL: '@cf/baai/bge-m3',
     DEVICE_SHARED_SECRET: 'secret',
     DASHBOARD_SHARED_SECRET: 'dashboard-secret',
-    OPENROUTER_API_KEY: '',
-    ELEVENLABS_API_KEY: '',
     TAVILY_API_KEY: '',
     RESEND_API_KEY: '',
     GITHUB_APP_ID: '',
@@ -189,6 +201,7 @@ export function createFakeCadmusEnvironment(overrides: Partial<Env> = {}): Env {
     BACKGROUND: {} as Env['BACKGROUND'],
     CODING: {} as Env['CODING'],
     Sandbox: {} as Env['Sandbox'],
+    AI: {} as Env['AI'],
     ...overrides,
   };
 }

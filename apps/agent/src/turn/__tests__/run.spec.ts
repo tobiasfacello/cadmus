@@ -6,7 +6,7 @@ import { addMemoryRecord, type MemorySqlExecutor } from '@/memory/store';
 import { buildToolDefinitionMap } from '@/tools/router';
 import type { ToolDefinition } from '@/tools/types';
 import { runDeskTurn } from '@/turn/run';
-import type { OpenRouterChatMessage } from '@/voice/llm';
+import type { WorkersAiChatMessage } from '@/voice/llm';
 
 function createInMemorySqlExecutor(): MemorySqlExecutor {
   const memoryRowList: Array<{
@@ -127,7 +127,7 @@ describe('runDeskTurn', () => {
   });
 
   it('places recent turn history between the system prompt and the current utterance', async () => {
-    let capturedMessageList: readonly OpenRouterChatMessage[] = [];
+    let capturedMessageList: readonly WorkersAiChatMessage[] = [];
 
     await runDeskTurn({
       text: 'mandámelas por mail',
@@ -302,7 +302,7 @@ describe('runDeskTurn', () => {
         return { ok: true, summary: 'Arranco a programar en cadmus.' };
       },
     };
-    let capturedMessageList: readonly OpenRouterChatMessage[] = [];
+    let capturedMessageList: readonly WorkersAiChatMessage[] = [];
 
     const output = await runDeskTurn({
       text: 'confirmado',
@@ -557,5 +557,33 @@ describe('runDeskTurn', () => {
       .join(' ')
       .replaceAll(/\s+/g, ' ');
     expect(reassembledText).toBe(longReply.replaceAll(/\s+/g, ' '));
+  });
+  it('speaks a fallback line when the model returns no text', async () => {
+    const synthesizedTextList: string[] = [];
+
+    const output = await runDeskTurn({
+      text: 'hola',
+      speechMode: 'default',
+      focusState: createInactiveDeskFocusState(),
+      sqlExecutor: createInMemorySqlExecutor(),
+      environment: fakeEnvironment,
+      toolDefinitionMap: buildToolDefinitionMap([]),
+      nowMilliseconds: 10,
+      adapters: {
+        stt: async () => '',
+        llm: async () => ({ text: '', toolCallList: [] }),
+        tts: async (text) => {
+          synthesizedTextList.push(text);
+          return encodeTextAsFakeAudio(text);
+        },
+      },
+    });
+
+    // Aura rejects an empty string with a 400, which used to kill the whole
+    // turn; the device must always have something to say instead.
+    expect(output.spokenText.length).toBeGreaterThan(0);
+    expect(synthesizedTextList).toHaveLength(1);
+    expect(synthesizedTextList[0].length).toBeGreaterThan(0);
+    expect(output.ttsAudio).toBeDefined();
   });
 });

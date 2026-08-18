@@ -21,7 +21,7 @@ import {
   type MemorySqlExecutor,
 } from '@/memory/store';
 import { enqueueMemoryIndexJob } from '@/queues/consume';
-import { chatWithOpenRouter } from '@/voice/llm';
+import { chatWithWorkersAi } from '@/voice/llm';
 
 export const OWNER_MEMORY_STATE_PREFERENCE_KEY = 'ownerMemoryState';
 export const OWNER_MEMORY_INDEX_INTENT_PREFERENCE_KEY = 'ownerMemoryIndexIntents';
@@ -137,16 +137,16 @@ export async function runOwnerMemoryConsolidation(
     existingFactList: seededFactList,
     nowIso: new Date(nowMilliseconds).toISOString(),
   });
-  const firstChatResult = await chatWithOpenRouter({
-    openRouterApiKey: dependencies.environment.OPENROUTER_API_KEY,
-    modelId: dependencies.environment.OPENROUTER_MODEL,
+  const firstChatResult = await chatWithWorkersAi({
+    aiBinding: dependencies.environment.AI,
+    modelId: dependencies.environment.WORKERS_AI_MODEL,
     messageList: extractionMessageList,
   });
   let extraction = parseMemoryExtractionResult(firstChatResult.text);
   if (extraction === undefined) {
-    const retryChatResult = await chatWithOpenRouter({
-      openRouterApiKey: dependencies.environment.OPENROUTER_API_KEY,
-      modelId: dependencies.environment.OPENROUTER_MODEL,
+    const retryChatResult = await chatWithWorkersAi({
+      aiBinding: dependencies.environment.AI,
+      modelId: dependencies.environment.WORKERS_AI_MODEL,
       messageList: buildExtractionRetryMessageList(
         extractionMessageList,
         firstChatResult.text,

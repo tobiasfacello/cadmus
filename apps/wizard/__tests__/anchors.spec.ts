@@ -24,7 +24,7 @@ const constantAnchorList: readonly ConstantAnchor[] = [
   },
   {
     constantName: 'TTS_PCM_SAMPLE_RATE_HZ',
-    sourceRelativePath: 'apps/agent/src/voice/elevenlabs.ts',
+    sourceRelativePath: 'apps/agent/src/voice/speech.ts',
     skillRelativePath: 'documentation/skills/protocol.md',
   },
   {
@@ -85,7 +85,7 @@ describe('skill freshness anchors', () => {
       'apps/wizard/generator/assets/scripts/provision.ts',
     );
     const setupSkillContent = await readRepositoryFile('documentation/skills/setup.md');
-    expect(bootstrapContent).toContain('VECTORIZE_DIMENSION_COUNT = 1536');
-    expect(setupSkillContent).toContain('1536');
+    expect(bootstrapContent).toContain('VECTORIZE_DIMENSION_COUNT = 1024');
+    expect(setupSkillContent).toContain('1024');
   });
 });

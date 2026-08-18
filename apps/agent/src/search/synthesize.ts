@@ -1,7 +1,7 @@
-import { chatWithOpenRouter } from '@/voice/llm';
+import { chatWithWorkersAi } from '@/voice/llm';
 
 export async function synthesizeQuickWebAnswer(input: {
-  readonly openRouterApiKey: string;
+  readonly aiBinding: Ai;
   readonly modelId: string;
   readonly query: string;
   readonly currentDateText?: string;
@@ -21,8 +21,8 @@ export async function synthesizeQuickWebAnswer(input: {
     input.currentDateText === undefined
       ? ''
       : ` Hoy es ${input.currentDateText}: priorizá la información más reciente y si una fuente es vieja, aclaralo.`;
-  const chatResult = await chatWithOpenRouter({
-    openRouterApiKey: input.openRouterApiKey,
+  const chatResult = await chatWithWorkersAi({
+    aiBinding: input.aiBinding,
     modelId: input.modelId,
     messageList: [
       {
@@ -41,13 +41,13 @@ export async function synthesizeQuickWebAnswer(input: {
 }
 
 export async function synthesizeResearchSpokenSummary(input: {
-  readonly openRouterApiKey: string;
+  readonly aiBinding: Ai;
   readonly modelId: string;
   readonly prompt: string;
   readonly reportMarkdown: string;
 }): Promise<string> {
-  const chatResult = await chatWithOpenRouter({
-    openRouterApiKey: input.openRouterApiKey,
+  const chatResult = await chatWithWorkersAi({
+    aiBinding: input.aiBinding,
     modelId: input.modelId,
     messageList: [
       {

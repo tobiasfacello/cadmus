@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import type { SessionMessage } from 'agents/experimental/memory/session';
 
-import type { OpenRouterChatMessage } from '@/voice/llm';
+import type { WorkersAiChatMessage } from '@/voice/llm';
 
 export const COMMAND_THREAD_MAX_USER_TURNS = 2;
 export const THREAD_FINALIZATION_TRANSCRIPT_BYTE_BUDGET = 24_000;
@@ -74,7 +74,7 @@ export function flattenThreadMessagesToTranscript(
 
 export function buildThreadDigestMessageList(
   transcriptText: string,
-): readonly OpenRouterChatMessage[] {
+): readonly WorkersAiChatMessage[] {
   return [
     {
       role: 'system',

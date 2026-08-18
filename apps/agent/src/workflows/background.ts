@@ -6,7 +6,7 @@ import {
 import { getAgentByName } from 'agents';
 
 import { sendEmailWithResend } from '@/notifications/email';
-import { runDeepResearchWithPerplexity } from '@/search/deepresearch';
+import { runDeepResearchWithWorkersAi } from '@/search/deepresearch';
 import { buildResearchDocumentObjectKey } from '@/search/keys';
 import { synthesizeResearchSpokenSummary } from '@/search/synthesize';
 
@@ -27,9 +27,9 @@ export class CadmusBackground extends WorkflowEntrypoint<Env, CadmusBackgroundPa
       'deep-research',
       { retries: { limit: 2, delay: '30 seconds', backoff: 'exponential' } },
       async () =>
-        runDeepResearchWithPerplexity({
-          openRouterApiKey: this.env.OPENROUTER_API_KEY,
-          modelId: this.env.OPENROUTER_RESEARCH_MODEL,
+        runDeepResearchWithWorkersAi({
+          aiBinding: this.env.AI,
+          modelId: this.env.WORKERS_AI_RESEARCH_MODEL,
           prompt: event.payload.prompt,
           nowMilliseconds: Date.now(),
         }),
@@ -94,8 +94,8 @@ export class CadmusBackground extends WorkflowEntrypoint<Env, CadmusBackgroundPa
       { retries: { limit: 2, delay: '5 seconds', backoff: 'exponential' } },
       async () =>
         synthesizeResearchSpokenSummary({
-          openRouterApiKey: this.env.OPENROUTER_API_KEY,
-          modelId: this.env.OPENROUTER_MODEL,
+          aiBinding: this.env.AI,
+          modelId: this.env.WORKERS_AI_MODEL,
           prompt: event.payload.prompt,
           reportMarkdown,
         }),

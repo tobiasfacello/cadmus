@@ -5,7 +5,7 @@ import {
   type CodingSandboxPort,
   type CodingLlmCaller,
 } from '@/coding/agent';
-import type { OpenRouterChatResult } from '@/voice/llm';
+import type { WorkersAiChatResult } from '@/voice/llm';
 
 type RecordedSandboxCall = {
   readonly kind: 'list' | 'read' | 'write' | 'exec';
@@ -54,7 +54,7 @@ type ScriptedLlmHarness = {
 };
 
 function createScriptedLlm(
-  resultList: readonly OpenRouterChatResult[],
+  resultList: readonly WorkersAiChatResult[],
 ): ScriptedLlmHarness {
   let callIndex = 0;
   return {

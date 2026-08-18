@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'bun:test';
 import type { SessionMessage } from 'agents/experimental/memory/session';
 
-import { createFakeCadmusEnvironment } from '@/configuration/testing';
+import {
+  createFakeCadmusEnvironment,
+  createFakeWorkersAiBinding,
+} from '@/configuration/testing';
 import {
   compactThreadMessageList,
   mapRecentHistoryToChatMessageList,
@@ -25,13 +28,8 @@ function buildLongMessageList(messageCount: number): SessionMessage[] {
   );
 }
 
-function createFakeOpenRouterFetch(summaryText: string): typeof fetch {
-  const fetchLike = async () =>
-    new Response(JSON.stringify({ choices: [{ message: { content: summaryText } }] }), {
-      status: 200,
-      headers: { 'Content-Type': 'application/json' },
-    });
-  return Object.assign(fetchLike, { preconnect: () => {} });
+function createFakeSummarizingAiBinding(summaryText: string): Env['AI'] {
+  return createFakeWorkersAiBinding(async () => ({ response: summaryText }));
 }
 
 describe('compactThreadMessageList', () => {
@@ -68,13 +66,14 @@ describe('compactThreadMessageList', () => {
   });
 
   it('summarizes the old stretch and keeps the recent tail out of it', async () => {
-    const environment = createFakeCadmusEnvironment({ MOCK_VOICE: '0' });
+    const environment = createFakeCadmusEnvironment({
+      MOCK_VOICE: '0',
+      AI: createFakeSummarizingAiBinding(
+        'Hablaron del viaje a Salta y quedó pendiente el auto.',
+      ),
+    });
     const messageList = buildLongMessageList(30);
-    const compactionResult = await compactThreadMessageList(
-      environment,
-      messageList,
-      createFakeOpenRouterFetch('Hablaron del viaje a Salta y quedó pendiente el auto.'),
-    );
+    const compactionResult = await compactThreadMessageList(environment, messageList);
 
     expect(compactionResult).not.toBeNull();
     expect(compactionResult?.fromMessageId).toBe('m0');
@@ -83,11 +82,13 @@ describe('compactThreadMessageList', () => {
   });
 
   it('returns null when the model produces an empty summary', async () => {
-    const environment = createFakeCadmusEnvironment({ MOCK_VOICE: '0' });
+    const environment = createFakeCadmusEnvironment({
+      MOCK_VOICE: '0',
+      AI: createFakeSummarizingAiBinding('   '),
+    });
     const compactionResult = await compactThreadMessageList(
       environment,
       buildLongMessageList(30),
-      createFakeOpenRouterFetch('   '),
     );
     expect(compactionResult).toBeNull();
   });

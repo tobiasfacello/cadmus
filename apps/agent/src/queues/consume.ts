@@ -1,4 +1,4 @@
-import { embedTextWithOpenRouter, upsertMemoryVector } from '@/memory/vector';
+import { embedTextWithWorkersAi, upsertMemoryVector } from '@/memory/vector';
 import { parseCadmusQueueJob } from '@/queues/jobs';
 
 export async function consumeCadmusQueueBatch(
@@ -10,9 +10,9 @@ export async function consumeCadmusQueueBatch(
       const job = parseCadmusQueueJob(message.body);
 
       if (job.type === 'index_memory') {
-        const values = await embedTextWithOpenRouter({
-          openRouterApiKey: environment.OPENROUTER_API_KEY,
-          modelId: environment.OPENROUTER_EMBEDDING_MODEL,
+        const values = await embedTextWithWorkersAi({
+          aiBinding: environment.AI,
+          modelId: environment.WORKERS_AI_EMBEDDING_MODEL,
           text: job.content,
         });
         await upsertMemoryVector({

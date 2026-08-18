@@ -13,6 +13,7 @@ Cadmus deploys as a Cloudflare Worker named `cadmus` with several bindings.
 | `BACKGROUND` | Workflow binding for `apollo-background` (deep research) |
 | `CODING` | Workflow binding for `apollo-coding` (coding tasks) |
 | `Sandbox` | Container-backed durable object for sandbox tools (see [Sandbox](../capabilities/sandbox.md)) |
+| `AI` | Workers AI binding — LLM, STT, TTS, embeddings, no separate key |
 
 ## Secrets
 
@@ -23,8 +24,6 @@ None of these live in `apps/agent/wrangler.jsonc`; set each with `bunx wrangler 
 |--------|---------|
 | `DEVICE_SHARED_SECRET` | Device auth ([Auth](auth.md)) |
 | `DASHBOARD_SHARED_SECRET` | Browser auth and MCP management RPC ([Auth](auth.md)) |
-| `OPENROUTER_API_KEY` | STT, reasoning, embeddings, deep research |
-| `ELEVENLABS_API_KEY` | TTS |
 | `TAVILY_API_KEY` | Quick `web_search` |
 | `RESEND_API_KEY` | `send_email` and research report delivery |
 | `CADMUS_OWNER_EMAIL` | The pinned recipient for [Email](../capabilities/email.md) |
@@ -33,9 +32,11 @@ None of these live in `apps/agent/wrangler.jsonc`; set each with `bunx wrangler 
 
 ## Vars
 
-Plain vars in `apps/agent/wrangler.jsonc`: `OPENROUTER_MODEL`, `OPENROUTER_STT_MODEL`,
-`OPENROUTER_RESEARCH_MODEL`, `OPENROUTER_CODING_MODEL`, `OPENROUTER_EMBEDDING_MODEL`,
-and `ELEVENLABS_TTS_MODEL`.
+Plain vars in `apps/agent/wrangler.jsonc`: `WORKERS_AI_MODEL`, `WORKERS_AI_STT_MODEL`,
+`WORKERS_AI_RESEARCH_MODEL`, `WORKERS_AI_CODING_MODEL`, `WORKERS_AI_TTS_MODEL`,
+and `WORKERS_AI_EMBEDDING_MODEL` — every one a Workers AI model id (e.g.
+`@cf/meta/llama-4-scout-17b-16e-instruct`), resolved through the `AI` binding above rather
+than an API key.
 
 Changing a var means editing `apps/agent/wrangler.jsonc` and redeploying. `wrangler types` turns each
 var into a *literal* type, so `createFakeCadmusEnvironment`

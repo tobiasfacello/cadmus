@@ -5,14 +5,16 @@ interface Env {
   Sandbox?: DurableObjectNamespace<import('@cloudflare/sandbox').Sandbox>;
   DEVICE_SHARED_SECRET: string;
   DASHBOARD_SHARED_SECRET: string;
-  OPENROUTER_API_KEY: string;
-  OPENROUTER_MODEL: string;
-  OPENROUTER_STT_MODEL: string;
-  OPENROUTER_RESEARCH_MODEL: string;
-  OPENROUTER_CODING_MODEL: string;
-  OPENROUTER_EMBEDDING_MODEL: string;
-  ELEVENLABS_API_KEY: string;
-  ELEVENLABS_TTS_MODEL: string;
+  WORKERS_AI_MODEL: string;
+  WORKERS_AI_STT_MODEL: string;
+  WORKERS_AI_RESEARCH_MODEL: string;
+  WORKERS_AI_CODING_MODEL: string;
+  WORKERS_AI_EMBEDDING_MODEL: string;
+  WORKERS_AI_TTS_MODEL: string;
+  // Optional override for the Aura-2 ES speaker: left out of wrangler.jsonc's
+  // `vars` on purpose, so `wrangler types` never turns it into a literal type
+  // and switching speakers never trips a typecheck lockstep with testing.ts.
+  CADMUS_TTS_VOICE_OVERRIDE?: string;
   TAVILY_API_KEY: string;
   RESEND_API_KEY: string;
   CADMUS_OWNER_EMAIL?: string;
@@ -29,14 +31,13 @@ declare namespace Cloudflare {
     Sandbox?: DurableObjectNamespace<import('@cloudflare/sandbox').Sandbox>;
     DEVICE_SHARED_SECRET: string;
     DASHBOARD_SHARED_SECRET: string;
-    OPENROUTER_API_KEY: string;
-    OPENROUTER_MODEL: string;
-    OPENROUTER_STT_MODEL: string;
-    OPENROUTER_RESEARCH_MODEL: string;
-    OPENROUTER_CODING_MODEL: string;
-    OPENROUTER_EMBEDDING_MODEL: string;
-    ELEVENLABS_API_KEY: string;
-    ELEVENLABS_TTS_MODEL: string;
+    WORKERS_AI_MODEL: string;
+    WORKERS_AI_STT_MODEL: string;
+    WORKERS_AI_RESEARCH_MODEL: string;
+    WORKERS_AI_CODING_MODEL: string;
+    WORKERS_AI_EMBEDDING_MODEL: string;
+    WORKERS_AI_TTS_MODEL: string;
+    CADMUS_TTS_VOICE_OVERRIDE?: string;
     TAVILY_API_KEY: string;
     RESEND_API_KEY: string;
     CADMUS_OWNER_EMAIL?: string;

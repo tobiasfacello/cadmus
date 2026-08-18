@@ -53,7 +53,7 @@ Installation tokens last an hour, so one is minted immediately before the push r
 |---------|---------|
 | `GITHUB_APP_ID` | Secret — the App's numeric id |
 | `GITHUB_APP_PRIVATE_KEY` | Secret — PKCS#8 PEM. Convert a PKCS#1 key with `openssl pkcs8 -topk8 -nocrypt` |
-| `OPENROUTER_CODING_MODEL` | Var, default `moonshotai/kimi-k3` |
+| `WORKERS_AI_CODING_MODEL` | Var, default `@cf/meta/llama-4-scout-17b-16e-instruct` — Workers AI has no dedicated coding model, so this reuses the general-purpose one |
 | `instance_type` | `standard-1` — `lite` cannot hold a clone plus an install |
 
 Create the App with **Contents: read & write**, **Pull requests: read & write**, **Metadata: read**, then install it on the repositories Cadmus may touch.

@@ -85,7 +85,6 @@ import {
   consoleWeatherInputSchema,
 } from '@/console/rpc';
 import { buildConsoleStatusSnapshot, type ConsoleStatusSnapshot } from '@/console/status';
-import { CADMUS_TTS_VOICE } from '@/configuration/identity';
 import {
   clearDeskFocus,
   createInactiveDeskFocusState,
@@ -158,7 +157,7 @@ import {
   type MemorySqlExecutor,
   type MemorySqlRow,
 } from '@/memory/store';
-import { embedTextWithOpenRouter, queryMemoryVectors } from '@/memory/vector';
+import { embedTextWithWorkersAi, queryMemoryVectors } from '@/memory/vector';
 import { PUBLIC_ORIGIN_PREFERENCE_KEY, runFirmwareLifecycle } from '@/ota/lifecycle';
 import { enqueueMemoryIndexJob } from '@/queues/consume';
 import { cycleDeskSpeechMode, resolveDeskSpeechMode } from '@/persona/catalog';
@@ -227,7 +226,8 @@ import type {
   ToolDefinition,
   ToolExecutionResult,
 } from '@/tools/types';
-import { chatWithOpenRouter } from '@/voice/llm';
+import { chatWithWorkersAi } from '@/voice/llm';
+import { resolveCadmusTtsSpeaker } from '@/voice/speech';
 import { geocodeDeskWeatherLocation, type DeskWeatherLocation } from '@/weather/geocode';
 import type { DeskWeatherSnapshot } from '@/weather/fetch';
 import {
@@ -911,7 +911,7 @@ export class Cadmus extends Agent<Env, CadmusState> {
       connectionList: [...this.getConnections(DEVICE_CONNECTION_TAG)],
       sqlExecutor: this.#sqlExecutor(),
       environment: this.env,
-      ttsVoiceId: CADMUS_TTS_VOICE,
+      ttsVoiceId: resolveCadmusTtsSpeaker(this.env),
       isMockVoice: this.env.MOCK_VOICE === '1',
       playChimeEffect: () => this.#broadcastPlayEffect('chime'),
     });
@@ -1238,7 +1238,7 @@ export class Cadmus extends Agent<Env, CadmusState> {
       focusState: this.#currentFocusState(),
       environment: this.env,
       deviceId: this.name ?? 'default',
-      ttsVoiceId: CADMUS_TTS_VOICE,
+      ttsVoiceId: resolveCadmusTtsSpeaker(this.env),
       isMockVoice: this.env.MOCK_VOICE === '1',
     });
   }
@@ -1258,7 +1258,7 @@ export class Cadmus extends Agent<Env, CadmusState> {
       focusState: this.#currentFocusState(),
       environment: this.env,
       deviceId: this.name ?? 'default',
-      ttsVoiceId: CADMUS_TTS_VOICE,
+      ttsVoiceId: resolveCadmusTtsSpeaker(this.env),
       isMockVoice: this.env.MOCK_VOICE === '1',
     });
   }
@@ -1332,7 +1332,7 @@ export class Cadmus extends Agent<Env, CadmusState> {
         focusState: this.#currentFocusState(),
         environment: this.env,
         deviceId: this.name ?? 'default',
-        ttsVoiceId: CADMUS_TTS_VOICE,
+        ttsVoiceId: resolveCadmusTtsSpeaker(this.env),
         isMockVoice: this.env.MOCK_VOICE === '1',
         announceKind: input.priority === 'critical' ? 'critical' : undefined,
       });
@@ -1593,9 +1593,9 @@ export class Cadmus extends Agent<Env, CadmusState> {
       return undefined;
     }
     try {
-      const values = await embedTextWithOpenRouter({
-        openRouterApiKey: this.env.OPENROUTER_API_KEY,
-        modelId: this.env.OPENROUTER_EMBEDDING_MODEL,
+      const values = await embedTextWithWorkersAi({
+        aiBinding: this.env.AI,
+        modelId: this.env.WORKERS_AI_EMBEDDING_MODEL,
         text: query,
       });
       const matchList = await queryMemoryVectors({
@@ -1687,9 +1687,9 @@ export class Cadmus extends Agent<Env, CadmusState> {
         if (this.env.MOCK_VOICE === '1' || transcriptText.length === 0) {
           return undefined;
         }
-        const chatResult = await chatWithOpenRouter({
-          openRouterApiKey: this.env.OPENROUTER_API_KEY,
-          modelId: this.env.OPENROUTER_MODEL,
+        const chatResult = await chatWithWorkersAi({
+          aiBinding: this.env.AI,
+          modelId: this.env.WORKERS_AI_MODEL,
           messageList: buildThreadDigestMessageList(transcriptText),
         });
         return parseThreadDigestResult(chatResult.text);
@@ -1835,7 +1835,7 @@ export class Cadmus extends Agent<Env, CadmusState> {
           connectionList: [connection],
           mediaBucket: this.env.MEDIA,
           environment: this.env,
-          ttsVoiceId: CADMUS_TTS_VOICE,
+          ttsVoiceId: resolveCadmusTtsSpeaker(this.env),
           isMockVoice: this.env.MOCK_VOICE === '1',
           playChimeEffect: () => this.#broadcastPlayEffect('chime'),
         });

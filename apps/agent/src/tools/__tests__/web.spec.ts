@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'bun:test';
 
-import { createFakeCadmusEnvironment } from '@/configuration/testing';
+import {
+  createFakeCadmusEnvironment,
+  createFakeWorkersAiBinding,
+} from '@/configuration/testing';
 import { webSearchTool } from '@/tools/web';
 
 function withMockedFetch(handler: (requestUrl: string) => Response) {
@@ -30,7 +33,7 @@ describe('webSearchTool', () => {
         { query: 'algo inexistente' },
         {
           environment: createFakeCadmusEnvironment({
-            OPENROUTER_API_KEY: 'key',
+            AI: createFakeWorkersAiBinding(async () => ({ response: '' })),
             TAVILY_API_KEY: 'tvly-key',
           }),
           nowMilliseconds: 1,
@@ -44,36 +47,31 @@ describe('webSearchTool', () => {
   });
 
   it('returns synthesized answer when sources are available', async () => {
-    const mocked = withMockedFetch((requestUrl) => {
-      if (requestUrl.includes('openrouter.ai')) {
-        return new Response(
+    const mocked = withMockedFetch(
+      () =>
+        new Response(
           JSON.stringify({
-            choices: [{ message: { content: 'La capital de Francia es París.' } }],
+            results: [
+              {
+                url: 'https://example.com/france',
+                title: 'Francia',
+                content: 'París es la capital de Francia.',
+                raw_content: null,
+              },
+            ],
           }),
           { status: 200 },
-        );
-      }
-      return new Response(
-        JSON.stringify({
-          results: [
-            {
-              url: 'https://example.com/france',
-              title: 'Francia',
-              content: 'París es la capital de Francia.',
-              raw_content: null,
-            },
-          ],
-        }),
-        { status: 200 },
-      );
-    });
+        ),
+    );
 
     try {
       const result = await webSearchTool.handler(
         { query: 'capital de Francia' },
         {
           environment: createFakeCadmusEnvironment({
-            OPENROUTER_API_KEY: 'key',
+            AI: createFakeWorkersAiBinding(async () => ({
+              response: 'La capital de Francia es París.',
+            })),
             TAVILY_API_KEY: 'tvly-key',
           }),
           nowMilliseconds: 1,
@@ -96,7 +94,7 @@ describe('webSearchTool', () => {
         { query: 'algo' },
         {
           environment: createFakeCadmusEnvironment({
-            OPENROUTER_API_KEY: 'key',
+            AI: createFakeWorkersAiBinding(async () => ({ response: '' })),
             TAVILY_API_KEY: 'tvly-invalida',
           }),
           nowMilliseconds: 1,
