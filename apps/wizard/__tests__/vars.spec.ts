@@ -8,7 +8,7 @@ const exampleFileContent = [
   'MOCK_VOICE=1',
   '',
   '# Remote one-time setup (when you deploy):',
-  '# bunx wrangler r2 bucket create apollo-media',
+  '# bunx wrangler r2 bucket create cadmus-media',
 ].join('\n');
 
 describe('upsertDevelopmentVariable', () => {

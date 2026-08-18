@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-Vite + React 19, Tailwind v4 + shadcn/ui, deployed as an assets-only Cloudflare Worker at heyapollo.dev (the agent worker lives at agent.heyapollo.dev; the origin is pinned in `src/landing/origin.ts` and the discovery spec enumerates every touchpoint, so a future migration starts there). Discovery infrastructure — prerendered bilingual landing documents, robots/sitemap/llms.txt, structured data, real 404s — is documented in [Landing](landing.md).
+Vite + React 19, Tailwind v4 + shadcn/ui, deployed as an assets-only Cloudflare Worker at cadmus.dev (the agent worker lives at agent.cadmus.dev; the origin is pinned in `src/landing/origin.ts` and the discovery spec enumerates every touchpoint, so a future migration starts there). Discovery infrastructure — prerendered bilingual landing documents, robots/sitemap/llms.txt, structured data, real 404s — is documented in [Landing](landing.md).
 
 ## Users
 

@@ -6,8 +6,8 @@ import { join } from 'node:path';
 import { parseCreateCommandArgumentList, scaffoldStarterProject } from '@/scaffold';
 
 function createFixtureTemplateDirectory(): string {
-  const fixtureDirectory = mkdtempSync(join(tmpdir(), 'create-heyapollo-fixture-'));
-  writeFileSync(join(fixtureDirectory, 'package.json'), '{"name":"apollo-starter"}');
+  const fixtureDirectory = mkdtempSync(join(tmpdir(), 'create-cadmus-fixture-'));
+  writeFileSync(join(fixtureDirectory, 'package.json'), '{"name":"cadmus-starter"}');
   writeFileSync(join(fixtureDirectory, 'gitignore'), 'node_modules/\n');
   mkdirSync(join(fixtureDirectory, 'setup'));
   writeFileSync(join(fixtureDirectory, 'setup', 'index.ts'), 'export {};');
@@ -18,12 +18,12 @@ describe('scaffoldStarterProject', () => {
   it('copies the template into an empty target', async () => {
     const templateDirectory = createFixtureTemplateDirectory();
     const targetDirectory = join(
-      mkdtempSync(join(tmpdir(), 'create-heyapollo-target-')),
+      mkdtempSync(join(tmpdir(), 'create-cadmus-target-')),
       'cadmus',
     );
     scaffoldStarterProject({ templateDirectory, targetDirectory });
     expect(await Bun.file(join(targetDirectory, 'package.json')).text()).toContain(
-      'apollo-starter',
+      'cadmus-starter',
     );
     expect(await Bun.file(join(targetDirectory, 'setup', 'index.ts')).exists()).toBe(
       true,
@@ -37,7 +37,7 @@ describe('scaffoldStarterProject', () => {
   it('refuses a non-empty target', () => {
     const templateDirectory = createFixtureTemplateDirectory();
     const occupiedTargetDirectory = mkdtempSync(
-      join(tmpdir(), 'create-heyapollo-occupied-'),
+      join(tmpdir(), 'create-cadmus-occupied-'),
     );
     writeFileSync(join(occupiedTargetDirectory, 'existing.txt'), 'already here');
     expect(() =>

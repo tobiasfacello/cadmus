@@ -1,4 +1,4 @@
-// The published bin runs under plain Node (`npm create heyapollo`), so this
+// The published bin runs under plain Node (`npm create cadmus`), so this
 // module and its entry stay on node: APIs only — Bun is required by the
 // scaffolded project, never by the scaffolder.
 import { cpSync, existsSync, readdirSync, renameSync } from 'node:fs';
@@ -10,7 +10,7 @@ export function scaffoldStarterProject(input: {
 }): void {
   if (!existsSync(input.templateDirectory)) {
     throw new Error(
-      'template missing from the package — this create-heyapollo build is broken, please report it',
+      'template missing from the package — this create-cadmus build is broken, please report it',
     );
   }
   if (

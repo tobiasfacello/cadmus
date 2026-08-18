@@ -9,7 +9,7 @@
 
 <br />
 <div align="center">
-  <img src="https://raw.githubusercontent.com/galfrevn/apollo/main/branding/banner.png" alt="Cadmus banner" width="100%">
+  <img src="https://raw.githubusercontent.com/tobiasfacello/cadmus/main/branding/banner.png" alt="Cadmus banner" width="100%">
 
   <h3 align="center">Cadmus Starter</h3>
 
@@ -19,21 +19,21 @@
     Voice turns, tools, memory, reminders, and background research for an ESP32 companion. You bring the body.
     <br />
     <br />
-    <a href="https://github.com/galfrevn/apollo/tree/main/documentation"><strong>Explore the docs »</strong></a>
+    <a href="https://github.com/tobiasfacello/cadmus/tree/main/documentation"><strong>Explore the docs »</strong></a>
     <br />
     <br />
-    <a href="https://heyapollo.dev">heyapollo.dev</a>
+    <a href="https://cadmus.dev">cadmus.dev</a>
     ·
-    <a href="https://github.com/galfrevn/apollo">Upstream monorepo</a>
+    <a href="https://github.com/tobiasfacello/cadmus">Upstream monorepo</a>
     ·
-    <a href="https://github.com/galfrevn/apollo-firmware">Reference firmware</a>
+    <a href="https://github.com/tobiasfacello/cadmus-firmware">Reference firmware</a>
   </p>
 </div>
 
 Fastest way in from nothing:
 
 ```sh
-bun create heyapollo
+bun create cadmus
 ```
 
 This project is the brain, generated from the Cadmus monorepo with the author's personal values stripped out. It speaks Rioplatense Spanish by default; changing the language, voice, or region is a guided task in `.claude/skills/cadmus-persona`.
@@ -93,13 +93,13 @@ bun run probe -- --url wss://cadmus.<you>.workers.dev/agents/cadmus/desk \
 
 ## Point a device at it
 
-Any client that can hold a WebSocket, send 16 kHz PCM up, and play 24 kHz PCM down is a full citizen. The wire contract lives in `.claude/skills/cadmus-protocol` and the [handbook](https://github.com/galfrevn/apollo/tree/main/documentation).
+Any client that can hold a WebSocket, send 16 kHz PCM up, and play 24 kHz PCM down is a full citizen. The wire contract lives in `.claude/skills/cadmus-protocol` and the [handbook](https://github.com/tobiasfacello/cadmus/tree/main/documentation).
 
-The [reference firmware](https://github.com/galfrevn/apollo-firmware) targets the Waveshare ESP32-S3 Touch LCD 1.85C V2. Point it at `wss://<your-worker>/agents/cadmus/desk?token=<DEVICE_SHARED_SECRET>`. For your own hardware, start from `.claude/skills/cadmus-firmware`: a screenless speaker fully converses with about six message types.
+The [reference firmware](https://github.com/tobiasfacello/cadmus-firmware) targets the Waveshare ESP32-S3 Touch LCD 1.85C V2. Point it at `wss://<your-worker>/agents/cadmus/desk?token=<DEVICE_SHARED_SECRET>`. For your own hardware, start from `.claude/skills/cadmus-firmware`: a screenless speaker fully converses with about six message types.
 
 ## Manage it from a browser
 
-The hosted console at [heyapollo.dev/console](https://heyapollo.dev/console) connects directly to your worker. Enter your worker URL, instance name `desk`, and your `DASHBOARD_SHARED_SECRET`. All three stay in your browser's local storage; nothing about your deployment is sent anywhere else.
+The hosted console at [cadmus.dev/console](https://cadmus.dev/console) connects directly to your worker. Enter your worker URL, instance name `desk`, and your `DASHBOARD_SHARED_SECRET`. All three stay in your browser's local storage; nothing about your deployment is sent anywhere else.
 
 ## Where everything is
 
@@ -111,13 +111,13 @@ The hosted console at [heyapollo.dev/console](https://heyapollo.dev/console) con
 
 ## License
 
-MIT. Generated from the [Cadmus monorepo](https://github.com/galfrevn/apollo); issues and contributions belong upstream.
+MIT. Generated from the [Cadmus monorepo](https://github.com/tobiasfacello/cadmus); issues and contributions belong upstream.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <!-- MARKDOWN LINKS & IMAGES -->
-[npm-shield]: https://img.shields.io/npm/v/create-heyapollo?style=for-the-badge&logo=npm&logoColor=white&label=create-heyapollo&color=CB3837
-[npm-url]: https://www.npmjs.com/package/create-heyapollo
+[npm-shield]: https://img.shields.io/npm/v/create-cadmus?style=for-the-badge&logo=npm&logoColor=white&label=create-cadmus&color=CB3837
+[npm-url]: https://www.npmjs.com/package/create-cadmus
 [typescript-shield]: https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white
 [typescript-url]: https://www.typescriptlang.org/
 [bun-shield]: https://img.shields.io/badge/Bun-000000?style=for-the-badge&logo=bun&logoColor=white

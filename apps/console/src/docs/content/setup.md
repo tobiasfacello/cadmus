@@ -15,11 +15,11 @@ No keys yet? Deploy in trial mode (`MOCK_VOICE=1`, preset in `.dev.vars.example`
 ## One command
 
 ```sh
-bun create heyapollo
+bun create cadmus
 ```
 
 ```sh
-npm create heyapollo
+npm create cadmus
 ```
 
 The template is embedded in the package — no cloning, no network fetch. Pass a directory name to scaffold somewhere other than `cadmus/`, and opt out of any step with `--no-install`, `--no-setup`, or `--no-git`. The wizard can be re-run any time from the project root with `bun run setup`.
@@ -63,4 +63,4 @@ bun run probe -- --url wss://cadmus.<you>.workers.dev/agents/cadmus/desk \
   --token <DEVICE_SHARED_SECRET from .dev.vars> --text "hola"
 ```
 
-A physical device points at `wss://<your-worker>/agents/cadmus/desk?token=<DEVICE_SHARED_SECRET>`; the wire contract lives in the Protocol chapter. To manage the deployment from a browser, the hosted console at [heyapollo.dev/console](https://heyapollo.dev/console) connects directly to your worker with the worker URL, the instance name `desk`, and your `DASHBOARD_SHARED_SECRET` — all three stay in your browser's local storage.
+A physical device points at `wss://<your-worker>/agents/cadmus/desk?token=<DEVICE_SHARED_SECRET>`; the wire contract lives in the Protocol chapter. To manage the deployment from a browser, the hosted console at [cadmus.dev/console](https://cadmus.dev/console) connects directly to your worker with the worker URL, the instance name `desk`, and your `DASHBOARD_SHARED_SECRET` — all three stay in your browser's local storage.

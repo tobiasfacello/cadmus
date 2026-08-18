@@ -12,7 +12,7 @@
 <div align="center">
   <img src="branding/banner.png" alt="Cadmus banner" width="100%">
 
-  <h3 align="center">@galfrevn/apollo</h3>
+  <h3 align="center">@tobiasfacello/cadmus</h3>
 
   <p align="center">
     The open-source brain for physical agentic devices, powered by Cloudflare Workers

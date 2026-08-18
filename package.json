@@ -5,7 +5,7 @@
   "packageManager": "bun@1.3.13",
   "workspaces": ["apps/*", "packages/*"],
   "scripts": {
-    "dev": "turbo run dev --filter=!create-heyapollo",
+    "dev": "turbo run dev --filter=!create-cadmus",
     "dev:agent": "turbo run dev --filter=@cadmus/agent",
     "dev:console": "turbo run dev --filter=@cadmus/console",
     "dev:wizard": "bun run --cwd apps/wizard dev",

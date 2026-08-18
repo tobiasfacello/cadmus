@@ -5,7 +5,7 @@ description: Day-2 operations for a deployed Cadmus starter — debugging a live
 
 # Cadmus — operating a live deployment
 
-Worker name: `cadmus`. Agent WebSocket: `wss://<host>/agents/cadmus/<instance>` (the hosted console at https://heyapollo.dev/console connects with your worker URL + instance name + dashboard secret — the instance name must match exactly, e.g. `desk`). Auth is always a `?token=` query parameter: `DEVICE_SHARED_SECRET` for the device role, `DASHBOARD_SHARED_SECRET` for browsers (see `documentation/operations/auth.md`).
+Worker name: `cadmus`. Agent WebSocket: `wss://<host>/agents/cadmus/<instance>` (the hosted console at https://cadmus.dev/console connects with your worker URL + instance name + dashboard secret — the instance name must match exactly, e.g. `desk`). Auth is always a `?token=` query parameter: `DEVICE_SHARED_SECRET` for the device role, `DASHBOARD_SHARED_SECRET` for browsers (see `documentation/operations/auth.md`).
 
 ## The doctor loop
 
@@ -17,9 +17,9 @@ Verify is the doctor: it hits `GET /health` and runs a WebSocket hello→ui_stat
 
 | Failure | Meaning | Fix |
 |---|---|---|
-| R2 bucket missing | `MEDIA` binding has no bucket | `bunx wrangler r2 bucket create apollo-media` (and `apollo-media-preview` for `wrangler dev`); R2 needs a card on file even on the free tier |
-| Vectorize dimensions wrong | Index exists but does not match the embedding model (`@cf/baai/bge-m3` → 1024 dims) | Dimensions are immutable — delete and recreate: `bunx wrangler vectorize delete apollo-memory && bunx wrangler vectorize create apollo-memory --dimensions=1024 --metric=cosine`. This erases stored embeddings (see Memory maintenance below) |
-| Queue missing | `apollo-jobs` not created | `bunx wrangler queues create apollo-jobs` |
+| R2 bucket missing | `MEDIA` binding has no bucket | `bunx wrangler r2 bucket create cadmus-media` (and `cadmus-media-preview` for `wrangler dev`); R2 needs a card on file even on the free tier |
+| Vectorize dimensions wrong | Index exists but does not match the embedding model (`@cf/baai/bge-m3` → 1024 dims) | Dimensions are immutable — delete and recreate: `bunx wrangler vectorize delete cadmus-memory && bunx wrangler vectorize create cadmus-memory --dimensions=1024 --metric=cosine`. This erases stored embeddings (see Memory maintenance below) |
+| Queue missing | `cadmus-jobs` not created | `bunx wrangler queues create cadmus-jobs` |
 | Secret unset | A required secret was never put | `bunx wrangler secret put <NAME>` or re-run `bun run bootstrap secrets` |
 | Invalid speaker override | `CADMUS_TTS_VOICE_OVERRIDE` set to something other than an Aura-2 ES speaker name | Fix it to one of `sirio`, `nestor`, `carina`, `celeste`, `alvaro`, `diana`, `aquila`, `selena`, `estrella`, `javier`, or unset it to fall back to the `CADMUS_TTS_VOICE` default (`carina`), redeploy |
 | 401 on the probe | Token mismatch | The probe token must equal the deployed `DEVICE_SHARED_SECRET` byte-for-byte; re-run `bun run bootstrap secrets` and probe again |
@@ -43,7 +43,7 @@ Observability is already on in `wrangler.jsonc` (`"observability": { "enabled": 
 
 ## OTA publishing runbook
 
-The device self-updates from the `MEDIA` R2 bucket. Reference firmware: https://github.com/galfrevn/apollo-firmware. Layout:
+The device self-updates from the `MEDIA` R2 bucket. Reference firmware: https://github.com/tobiasfacello/cadmus-firmware. Layout:
 
 - `firmware/latest.json` — the manifest, parsed by `src/ota/manifest.ts`: `{ "version": "2.5.0", "key": "firmware/cadmus-2.5.0.bin" }` plus an optional `"changelog"` (1–500 chars, spoken verbatim by Cadmus after the update)
 - `firmware/cadmus-<version>.bin` — the app image
@@ -55,9 +55,9 @@ Rules that keep devices alive:
 3. **Binary before manifest**, so a check never resolves a manifest whose binary is not there yet:
 
 ```sh
-bunx wrangler r2 object put apollo-media/firmware/cadmus-2.5.0.bin \
+bunx wrangler r2 object put cadmus-media/firmware/cadmus-2.5.0.bin \
   --file build/app.bin --content-type application/octet-stream --remote
-bunx wrangler r2 object put apollo-media/firmware/latest.json \
+bunx wrangler r2 object put cadmus-media/firmware/latest.json \
   --file latest.json --content-type application/json --remote
 ```
 
@@ -98,9 +98,9 @@ Everything shipped runs on the Cloudflare free plan (as of Aug 2026), except the
 | Resource | Free plan | Symptom when the ceiling hits |
 |---|---|---|
 | Durable Objects (SQLite) | Included | — |
-| R2 (`apollo-media`) | Included, card on file required | TTS cache / OTA / media writes fail |
-| Vectorize (`apollo-memory`) | Included | Memory recall / store errors |
-| Queues (`apollo-jobs`) | 10k ops/day, 24 h retention | Enqueues throw → reminders and background jobs stop landing |
+| R2 (`cadmus-media`) | Included, card on file required | TTS cache / OTA / media writes fail |
+| Vectorize (`cadmus-memory`) | Included | Memory recall / store errors |
+| Queues (`cadmus-jobs`) | 10k ops/day, 24 h retention | Enqueues throw → reminders and background jobs stop landing |
 | Workflows | 3,000 steps/day | Deep research / coding workflows fail mid-run |
 | Containers (coding opt-in) | **Workers Paid only** | `coding` absent from `/health` features |
 
@@ -122,7 +122,7 @@ Your copy is a **generated snapshot** (degit/template), not a fork — there is 
 
 ## Memory maintenance
 
-Where data lives: everything conversational is on the `Cadmus` Durable Object's SQLite (`memories`, `session_prefs`, `pending_device_messages`, `list_items` — created in `onStart`), plus embeddings in the Vectorize index `apollo-memory`, namespaced by device id (`src/memory/vector.ts`).
+Where data lives: everything conversational is on the `Cadmus` Durable Object's SQLite (`memories`, `session_prefs`, `pending_device_messages`, `list_items` — created in `onStart`), plus embeddings in the Vectorize index `cadmus-memory`, namespaced by device id (`src/memory/vector.ts`).
 
 Nightly consolidation (`src/memory/consolidate.ts`, cron `'0 6 * * *'` UTC registered on the DO scheduler): reads a 48 KB tail of the transcript, asks the conversation model to extract/reinforce/retire owner facts, merges (dedupe by content, 60-day decay for unconfirmed facts, capped at 50 evicting the weakest), and rewrites the `memory` context block. The `memories` table and Vectorize stay append-only as the provenance log `recall_memory` searches — decayed facts are not deleted from them. An idle day (unchanged transcript leaf) skips the LLM call; `MOCK_VOICE=1` skips the run entirely. State lives in `session_prefs` under `ownerMemoryState`; failures log `owner_memory_extraction_invalid` and retry the same window the next night.
 

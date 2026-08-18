@@ -30,7 +30,7 @@ Ask before touching anything:
 3. **Owner email?** `CADMUS_OWNER_EMAIL` is where `send_email` and research reports deliver. With the default Resend sandbox sender (`Cadmus <onboarding@resend.dev>` in `src/configuration/identity.ts`), delivery **only reaches the address the Resend account was signed up with** — so it must be that address, or skip email entirely.
 4. **Keep or adapt the persona?** Cadmus ships as a Rioplatense-Spanish desk companion. Keeping it is zero work. Adapting voice, language, or register routes to the **`cadmus-persona`** skill — it is not a setup blocker; deploy first, adapt later.
 5. **Device situation?**
-   - **Reference board** — Waveshare ESP32-S3 Touch LCD 1.85C V2; firmware reference implementation at https://github.com/galfrevn/apollo-firmware.
+   - **Reference board** — Waveshare ESP32-S3 Touch LCD 1.85C V2; firmware reference implementation at https://github.com/tobiasfacello/cadmus-firmware.
    - **Custom hardware** — anything that speaks the protocol in `documentation/runtime/protocol.md` over WebSocket.
    - **No device yet** — deploy in **trial mode**: keep `MOCK_VOICE=1`. This ships a protocol-correct brain with **no paid keys at all**: STT returns the typed text (or `'hola'`), the LLM answers `Mock: <your text>`, TTS "audio" is literally the UTF-8 bytes of the reply text, and vector recall + memory consolidation are skipped. Probe it with `bun run probe`; swap to real keys later and re-run `bootstrap secrets deploy`.
 
@@ -69,7 +69,7 @@ After any edit, run `bun run types` and `bun run check`.
 `bun run bootstrap <preflight|provision|secrets|deploy|verify|all>` — run steps individually the first time so each success is visible; `all` is for reruns.
 
 1. **`preflight`** — checks bun and `wrangler whoami`. Success: an account identity prints. **Stop here, state the account to the human, get explicit confirmation.**
-2. **`provision`** — idempotently creates: R2 buckets `apollo-media` + `apollo-media-preview` (dev uses the preview bucket), Vectorize index `apollo-memory` with `--dimensions=1024 --metric=cosine`, queue `apollo-jobs`. The dimension count is **pinned to `WORKERS_AI_EMBEDDING_MODEL` = `@cf/baai/bge-m3`** (1024-dim vectors). This coupling fails **silently** if broken: a wrong-dims index rejects every insert and query, memory writes vanish and recall returns nothing, but turns keep working — Cadmus just never remembers. Success: all four resources exist (rerunning is a no-op).
+2. **`provision`** — idempotently creates: R2 buckets `cadmus-media` + `cadmus-media-preview` (dev uses the preview bucket), Vectorize index `cadmus-memory` with `--dimensions=1024 --metric=cosine`, queue `cadmus-jobs`. The dimension count is **pinned to `WORKERS_AI_EMBEDDING_MODEL` = `@cf/baai/bge-m3`** (1024-dim vectors). This coupling fails **silently** if broken: a wrong-dims index rejects every insert and query, memory writes vanish and recall returns nothing, but turns keep working — Cadmus just never remembers. Success: all four resources exist (rerunning is a no-op).
 3. **`secrets`** — generates `DEVICE_SHARED_SECRET` / `DASHBOARD_SHARED_SECRET` into `.dev.vars` when empty, then pipes **every non-empty `.dev.vars` entry except `MOCK_VOICE`** through `wrangler secret put`. Success: each pushed secret named (values never printed).
 4. **`deploy`** — `wrangler deploy`. The starter config is `workers_dev` only (no custom routes, no Containers). Success: a `https://cadmus.<subdomain>.workers.dev` URL.
 5. **`verify`** — hits `GET /health`, expecting `{ ok: true, name: 'cadmus', features: ['session','vectorize','r2','queues','workflows'] }`, then opens a WebSocket and performs a `hello` → `ui_state` probe exactly as a device would. Success: both pass.
@@ -81,7 +81,7 @@ Hand the user, explicitly:
 - **Worker URL**: `https://cadmus.<subdomain>.workers.dev`
 - **Device WebSocket URL**: `wss://cadmus.<subdomain>.workers.dev/agents/cadmus/desk?token=<DEVICE_SHARED_SECRET>` — the instance name is `desk`; this is what goes into firmware config.
 - **Where the secrets live**: both shared secrets are in `.dev.vars` locally and as Worker secrets remotely.
-- **Hosted console**: https://heyapollo.dev/console connects to any deployment — enter the worker URL, instance name `desk`, and `DASHBOARD_SHARED_SECRET`; all three are stored locally in the browser, nothing is sent to heyapollo.dev's backend.
+- **Hosted console**: https://cadmus.dev/console connects to any deployment — enter the worker URL, instance name `desk`, and `DASHBOARD_SHARED_SECRET`; all three are stored locally in the browser, nothing is sent to cadmus.dev's backend.
 - **One real turn**, spoken from the device if one is flashed, otherwise:
 
 ```sh
@@ -94,7 +94,7 @@ sends `hello` plus a `text_input` turn and prints every frame. Under `MOCK_VOICE
 ## Troubleshooting
 
 - **`provision` fails on R2** — the account has not enabled R2 yet. Enable it in the Cloudflare dashboard (requires a payment card on file even for free usage), rerun `bun run bootstrap provision`.
-- **Memory never sticks / Vectorize errors in logs** — the index exists with wrong dimensions (dims cannot be changed in place). Fix: `bunx wrangler vectorize delete apollo-memory` — the one sanctioned raw-wrangler mutation, since provision never deletes — then `bun run bootstrap provision` to recreate it at 1024/cosine. Stored memories are lost; conversation history (Durable Object SQLite) is not.
+- **Memory never sticks / Vectorize errors in logs** — the index exists with wrong dimensions (dims cannot be changed in place). Fix: `bunx wrangler vectorize delete cadmus-memory` — the one sanctioned raw-wrangler mutation, since provision never deletes — then `bun run bootstrap provision` to recreate it at 1024/cosine. Stored memories are lost; conversation history (Durable Object SQLite) is not.
 - **Turns fail with "No pude procesar ese pedido, intentá de nuevo."** — with `MOCK_VOICE` off, check that the `ai` binding in `wrangler.jsonc` deployed correctly and that `CADMUS_TTS_VOICE_OVERRIDE` (if set) is one of Aura-2 ES's ten speaker names — an invalid override throws immediately rather than reaching Cloudflare. Fix the value, rerun `bootstrap deploy`.
 - **401 on connect** — token mismatch: the device must present `DEVICE_SHARED_SECRET`, the console `DASHBOARD_SHARED_SECRET`, as the `?token=` query parameter. They are not interchangeable.
 - **`/health` feature list** — `session`, `vectorize`, `r2`, `queues`, `workflows` always; **`coding` appears only when the `Sandbox` Durable Object binding exists**, i.e. after the Containers opt-in from `cadmus-tooling`. Its absence is the expected starter state, and coding tools answer with the spoken summary "No puedo programar en este despliegue: el sandbox de Cloudflare Containers no está habilitado."

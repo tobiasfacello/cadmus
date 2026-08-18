@@ -9,7 +9,7 @@ See the root `CLAUDE.md` for naming conventions, code quality rules, import grou
 Run from this directory, or from the repo root via `turbo run <task> --filter=@cadmus/agent`:
 
 ```bash
-bun run dev          # wrangler dev — uses the *preview* R2 bucket (apollo-media-preview)
+bun run dev          # wrangler dev — uses the *preview* R2 bucket (cadmus-media-preview)
 bun test             # bun test, rooted at ./src
 bun run typecheck    # tsc --noEmit
 bun run types        # regenerate worker-configuration.d.ts from wrangler.jsonc
@@ -23,4 +23,4 @@ Durable Objects hold all state: `Cadmus` (the agent, SQLite-backed), `CadmusBack
 
 Tests live beside the code they cover as `__tests__/*.spec.ts`.
 
-The device firmware is a submodule at `apps/firmware/apollo-firmware`; the contract between the two repos is `documentation/runtime/protocol.md`.
+The device firmware is a submodule at `apps/firmware/cadmus-firmware`; the contract between the two repos is `documentation/runtime/protocol.md`.

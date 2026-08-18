@@ -1,4 +1,4 @@
-The body is the half you can hold: firmware for a small always-on device that captures your voice, renders a face, and plays Cadmus's replies. The reference implementation lives at [github.com/galfrevn/apollo-firmware](https://github.com/galfrevn/apollo-firmware) — but the doctrine comes first: **the firmware adapts to Cadmus, never the reverse.** The brain's wire contract is fixed, and any hardware that speaks the Protocol chapter's subset is a legitimate body, screen or no screen.
+The body is the half you can hold: firmware for a small always-on device that captures your voice, renders a face, and plays Cadmus's replies. The reference implementation lives at [github.com/tobiasfacello/cadmus-firmware](https://github.com/tobiasfacello/cadmus-firmware) — but the doctrine comes first: **the firmware adapts to Cadmus, never the reverse.** The brain's wire contract is fixed, and any hardware that speaks the Protocol chapter's subset is a legitimate body, screen or no screen.
 
 ![Exploded view of the round device: glass, display, circuit board, speaker mesh, shell](/handbook/firmware.jpg)
 
@@ -45,9 +45,9 @@ WiFi needs no build-time secret: on first boot, or whenever its credentials stop
 Updates flow through the brain. Publish a release by uploading the app image and then the manifest — binary first, so no device ever reads a manifest pointing at a missing file — to the worker's R2 bucket:
 
 ```sh
-bunx wrangler r2 object put apollo-media/firmware/cadmus-2.5.0.bin \
+bunx wrangler r2 object put cadmus-media/firmware/cadmus-2.5.0.bin \
   --file build/xiaozhi.bin --content-type application/octet-stream --remote
-bunx wrangler r2 object put apollo-media/firmware/latest.json \
+bunx wrangler r2 object put cadmus-media/firmware/latest.json \
   --file latest.json --content-type application/json --remote
 ```
 

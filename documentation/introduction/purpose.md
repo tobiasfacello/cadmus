@@ -13,7 +13,7 @@ Cadmus is a personal agent with a body: instead of a chat window, it lives in a 
 
 - A general chat web app or dashboard product
 - A metrics / DORA analytics system
-- The firmware itself — that lives in `apps/firmware/apollo-firmware`, a git submodule with its own handbook. This one covers the Workers side and the wire protocol the device speaks.
+- The firmware itself — that lives in `apps/firmware/cadmus-firmware`, a git submodule with its own handbook. This one covers the Workers side and the wire protocol the device speaks.
 
 ## Why ESP32
 

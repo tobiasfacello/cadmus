@@ -21,7 +21,7 @@ function isPlainLeftClick(event: MouseEvent<HTMLAnchorElement>): boolean {
   );
 }
 
-const REPOSITORY_API_URL = 'https://api.github.com/repos/galfrevn/apollo';
+const REPOSITORY_API_URL = 'https://api.github.com/repos/tobiasfacello/cadmus';
 const STAR_COUNT_STORAGE_KEY = 'cadmus:github-star-count';
 const repositorySchema = z.object({ stargazers_count: z.number() });
 const storedStarCountSchema = z.coerce.number().int().nonnegative();

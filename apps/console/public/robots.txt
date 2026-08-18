@@ -26,4 +26,4 @@ Allow: /
 User-agent: CCBot
 Allow: /
 
-Sitemap: https://heyapollo.dev/sitemap.xml
+Sitemap: https://cadmus.dev/sitemap.xml

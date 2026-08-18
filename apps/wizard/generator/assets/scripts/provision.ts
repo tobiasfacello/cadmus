@@ -1,13 +1,13 @@
 import { reportStep, runWrangler } from './shell';
 
-export const R2_BUCKET_NAME = 'apollo-media';
-export const R2_PREVIEW_BUCKET_NAME = 'apollo-media-preview';
-export const VECTORIZE_INDEX_NAME = 'apollo-memory';
+export const R2_BUCKET_NAME = 'cadmus-media';
+export const R2_PREVIEW_BUCKET_NAME = 'cadmus-media-preview';
+export const VECTORIZE_INDEX_NAME = 'cadmus-memory';
 // Pinned to WORKERS_AI_EMBEDDING_MODEL (@cf/baai/bge-m3): a wrong-dims index
 // rejects every upsert silently and Cadmus never remembers.
 export const VECTORIZE_DIMENSION_COUNT = 1024;
 export const VECTORIZE_METRIC = 'cosine';
-export const QUEUE_NAME = 'apollo-jobs';
+export const QUEUE_NAME = 'cadmus-jobs';
 
 function ensureResourceExists(input: {
   readonly resourceLabel: string;

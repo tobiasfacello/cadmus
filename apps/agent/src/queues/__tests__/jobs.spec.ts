@@ -19,7 +19,7 @@ describe('cadmus queue jobs', () => {
   it('defaults deviceId for background job', () => {
     const job = parseCadmusQueueJob({
       type: 'run_background',
-      workflowName: 'apollo-background',
+      workflowName: 'cadmus-background',
       prompt: 'investigá el clima',
     });
     expect(job.type).toBe('run_background');

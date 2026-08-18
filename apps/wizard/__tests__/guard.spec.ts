@@ -6,20 +6,20 @@ import { parseJsoncDocument } from '@/jsonc';
 describe('findForbiddenPatternViolationList', () => {
   const ruleList = [
     { pattern: 'galfre.vn', allowedPathPrefixList: [] },
-    { pattern: 'heyapollo', allowedPathPrefixList: ['README.md', 'documentation/'] },
+    { pattern: 'cadmus.dev', allowedPathPrefixList: ['README.md', 'documentation/'] },
   ];
 
   it('flags a forbidden pattern outside its allowed paths', () => {
     const violationList = findForbiddenPatternViolationList({
       fileContentByRelativePath: new Map([
         ['src/configuration/identity.ts', "const email = 'galfre.vn@gmail.com';"],
-        ['src/index.ts', 'const consoleOrigin = "https://heyapollo.dev";'],
+        ['src/index.ts', 'const consoleOrigin = "https://cadmus.dev";'],
       ]),
       ruleList,
     });
     expect(violationList).toEqual([
       { relativePath: 'src/configuration/identity.ts', pattern: 'galfre.vn' },
-      { relativePath: 'src/index.ts', pattern: 'heyapollo' },
+      { relativePath: 'src/index.ts', pattern: 'cadmus.dev' },
     ]);
   });
 
@@ -27,7 +27,7 @@ describe('findForbiddenPatternViolationList', () => {
     const violationList = findForbiddenPatternViolationList({
       fileContentByRelativePath: new Map([
         ['README.md', 'the hosted console at HeyCadmus.dev/console'],
-        ['documentation/console/product.md', 'deployed at heyapollo.dev'],
+        ['documentation/console/product.md', 'deployed at cadmus.dev'],
       ]),
       ruleList,
     });

@@ -41,7 +41,7 @@ export function buildOutroMessage(input: {
     '',
     `   ${picocolors.dim('Worker'.padEnd(10))}${picocolors.cyan(input.workerUrl)}`,
     `   ${picocolors.dim('Device'.padEnd(10))}${picocolors.cyan(input.deviceWebSocketUrl)}`,
-    `   ${picocolors.dim('Console'.padEnd(10))}${picocolors.cyan('https://heyapollo.dev/console')} ${picocolors.dim('→ worker URL + instance `desk` + DASHBOARD_SHARED_SECRET')}`,
+    `   ${picocolors.dim('Console'.padEnd(10))}${picocolors.cyan('https://cadmus.dev/console')} ${picocolors.dim('→ worker URL + instance `desk` + DASHBOARD_SHARED_SECRET')}`,
     `   ${picocolors.dim('Secrets'.padEnd(10))}DEVICE_SHARED_SECRET and DASHBOARD_SHARED_SECRET are in .dev.vars`,
     '',
   ];

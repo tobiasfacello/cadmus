@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - **ESP-IDF v6.0.2**, at `~/esp/esp-idf`. Activate with `. ~/esp/esp-idf/export.sh` in every shell that builds.
-- Build command: `python3 scripts/build.py cadmus/esp32-s3-pico-headless`, from `/Users/tobiasfacello/src/cadmus/apps/firmware/apollo-firmware`.
+- Build command: `python3 scripts/build.py cadmus/esp32-s3-pico-headless`, from `/Users/tobiasfacello/src/cadmus/apps/firmware/cadmus-firmware`.
 - **`scripts/build.py` exits 0 even when the build fails.** A build passed only if the output contains neither `[ERROR]` nor `FAILED:` **and** `build/merged-binary.bin` has a newer mtime than before the run. Record the mtime before and after. Never report a build as passing on exit code alone.
 - **This firmware has no unit-test suite.** The verification cycle is: build clean → report app image size → controller flashes and checks hardware. Implementers **must not flash the device**; the controller owns hardware verification.
 - **App size budget:** the app image must fit the 3,080,192-byte OTA slot. It was 2,678,688 bytes (13% headroom) before this work. **Every task reports the app image size and remaining headroom.** Below ~5% headroom is a stop-and-report signal, not something to push through.
@@ -22,7 +22,7 @@
 - Core code depends on `Board` interfaces, never on a concrete board class or its `config.h`. Board-specific behaviour stays inside the board directory.
 - Do not modify the `waveshare/esp32-s3-touch-lcd-1.85c` board or `partitions/`.
 - Format only the C/C++ files you touch, with the repository `.clang-format`. No mass reformatting.
-- Follow this firmware's existing C++ style (the xiaozhi fork's conventions: `snake_case` filenames, `PascalCase` types, `Initialize*` helper methods), **not** the TypeScript conventions in the repo-root `CLAUDE.md`. `apps/firmware/apollo-firmware/AGENTS.md` binds here.
+- Follow this firmware's existing C++ style (the xiaozhi fork's conventions: `snake_case` filenames, `PascalCase` types, `Initialize*` helper methods), **not** the TypeScript conventions in the repo-root `CLAUDE.md`. `apps/firmware/cadmus-firmware/AGENTS.md` binds here.
 - Exact hardware pin values, all load-bearing:
   - e-Paper: `SPI3_HOST`, DC 10, CS 11, SCK 12, MOSI 13, RST 9, BUSY 8, 200×200
   - Power: e-Paper enable GPIO6 (active **low**), audio rail GPIO42 (active **low**), battery latch GPIO17 (**high = stay on**)
@@ -164,7 +164,7 @@ the comment above it saying so — until Task 2 lands there is no display to wai
 
 ```bash
 . ~/esp/esp-idf/export.sh
-cd /Users/tobiasfacello/src/cadmus/apps/firmware/apollo-firmware
+cd /Users/tobiasfacello/src/cadmus/apps/firmware/cadmus-firmware
 stat -f '%Sm %z' -t '%H:%M:%S' build/merged-binary.bin   # record BEFORE
 python3 scripts/build.py cadmus/esp32-s3-pico-headless 2>&1 | tee /tmp/task1-build.log
 grep -c '\[ERROR\]' /tmp/task1-build.log   # must be 0

@@ -140,7 +140,7 @@ function runCommandInDirectory(
 }
 
 function runSmokeBuild(): void {
-  const smokeDirectory = mkdtempSync(join(tmpdir(), 'apollo-starter-smoke-'));
+  const smokeDirectory = mkdtempSync(join(tmpdir(), 'cadmus-starter-smoke-'));
   cpSync(outputDirectory, smokeDirectory, { recursive: true });
   console.log(`smoke: ${smokeDirectory}`);
   runCommandInDirectory(['bun', 'install'], smokeDirectory);

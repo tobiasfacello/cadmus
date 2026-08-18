@@ -106,7 +106,7 @@ export async function enqueueBackgroundJob(
 ): Promise<void> {
   await environment.CADMUS_QUEUE.send({
     type: 'run_background',
-    workflowName: 'apollo-background',
+    workflowName: 'cadmus-background',
     prompt: input.prompt,
     deviceId: input.deviceId,
   });

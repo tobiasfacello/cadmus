@@ -7,16 +7,16 @@ describe('copyTextUsingWriter', () => {
     const writtenTextList: string[] = [];
     const didCopy = await copyTextUsingWriter(async (text) => {
       writtenTextList.push(text);
-    }, 'bun create heyapollo');
+    }, 'bun create cadmus');
 
     expect(didCopy).toBe(true);
-    expect(writtenTextList).toEqual(['bun create heyapollo']);
+    expect(writtenTextList).toEqual(['bun create cadmus']);
   });
 
   it('resolves false when the writer rejects', async () => {
     const didCopy = await copyTextUsingWriter(
       () => Promise.reject(new Error('clipboard denied')),
-      'bun create heyapollo',
+      'bun create cadmus',
     );
 
     expect(didCopy).toBe(false);
@@ -25,7 +25,7 @@ describe('copyTextUsingWriter', () => {
   it('resolves false when the writer throws synchronously', async () => {
     const didCopy = await copyTextUsingWriter(() => {
       throw new Error('no clipboard in this context');
-    }, 'npm create heyapollo');
+    }, 'npm create cadmus');
 
     expect(didCopy).toBe(false);
   });

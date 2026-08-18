@@ -67,26 +67,26 @@
   "r2_buckets": [
     {
       "binding": "MEDIA",
-      "bucket_name": "apollo-media",
-      "preview_bucket_name": "apollo-media-preview",
+      "bucket_name": "cadmus-media",
+      "preview_bucket_name": "cadmus-media-preview",
     },
   ],
   "vectorize": [
     {
       "binding": "VECTORIZE",
-      "index_name": "apollo-memory",
+      "index_name": "cadmus-memory",
     },
   ],
   "queues": {
     "producers": [
       {
         "binding": "CADMUS_QUEUE",
-        "queue": "apollo-jobs",
+        "queue": "cadmus-jobs",
       },
     ],
     "consumers": [
       {
-        "queue": "apollo-jobs",
+        "queue": "cadmus-jobs",
         "max_batch_size": 10,
         "max_batch_timeout": 5,
       },
@@ -94,12 +94,12 @@
   },
   "workflows": [
     {
-      "name": "apollo-background",
+      "name": "cadmus-background",
       "binding": "BACKGROUND",
       "class_name": "CadmusBackground",
     },
     {
-      "name": "apollo-coding",
+      "name": "cadmus-coding",
       "binding": "CODING",
       "class_name": "CadmusCoding",
     },

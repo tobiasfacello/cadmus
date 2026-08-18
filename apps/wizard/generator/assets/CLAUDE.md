@@ -13,12 +13,12 @@ A personal agent with a body: this Cloudflare Worker handles voice turns, tools,
 | Add/remove tools, MCP servers, enable coding | `cadmus-tooling` |
 | Debug a live deployment, OTA, costs, upgrades | `cadmus-operate` |
 
-For depth, the handbook lives in the upstream monorepo at https://github.com/galfrevn/apollo/tree/main/documentation and is meant to be read in order; its `reference/mapping.md` maps each topic to its `src/` folder.
+For depth, the handbook lives in the upstream monorepo at https://github.com/tobiasfacello/cadmus/tree/main/documentation and is meant to be read in order; its `reference/mapping.md` maps each topic to its `src/` folder.
 
 ## Commands
 
 ```bash
-bun run dev          # wrangler dev — uses the *preview* R2 bucket (apollo-media-preview)
+bun run dev          # wrangler dev — uses the *preview* R2 bucket (cadmus-media-preview)
 bun run check        # the quality gate: types + typecheck + test — must pass before a change is done
 bun run types        # regenerate worker-configuration.d.ts from wrangler.jsonc
 bun run bootstrap    # provision / secrets / deploy / verify (see cadmus-setup)

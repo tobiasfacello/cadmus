@@ -195,7 +195,7 @@ export const LANDING_MESSAGES: LandingMessages = {
     terminalCaption: 'About five minutes. Trial mode works with zero API keys.',
     agentPromptLabel: 'Paste into any agent that reads AGENTS.md',
     agentPrompt:
-      'Run `bun create heyapollo`, open the new folder, read AGENTS.md, and follow the cadmus-setup skill to provision my account and deploy. I will paste API keys into .dev.vars myself; never ask for them in chat.',
+      'Run `bun create cadmus`, open the new folder, read AGENTS.md, and follow the cadmus-setup skill to provision my account and deploy. I will paste API keys into .dev.vars myself; never ask for them in chat.',
     agentCaption: 'Keys never enter the chat; they go straight into .dev.vars.',
     copyCommandLabel: 'Copy the command',
     copyPromptLabel: 'Copy the prompt',

@@ -18,7 +18,7 @@ Two hard rules for every client:
 wss://<worker-host>/agents/cadmus/<instance-name>?token=<DEVICE_SHARED_SECRET>
 ```
 
-- The instance name in the path **is** the device identity — each name is its own Durable Object with its own memory. `desk` is the convention; the hosted console at `https://heyapollo.dev/console` connects to any worker URL + instance name + dashboard secret.
+- The instance name in the path **is** the device identity — each name is its own Durable Object with its own memory. `desk` is the convention; the hosted console at `https://cadmus.dev/console` connects to any worker URL + instance name + dashboard secret.
 - Auth is the `?token=` query parameter, checked with a timing-safe byte compare (`src/auth/token.ts`) **before** the WebSocket upgrade; a bad or missing token gets a plain `401 Unauthorized`. An unset `DEVICE_SHARED_SECRET` secret rejects every connection rather than throwing.
 - The token decides the role (`src/auth/role.ts`): `DEVICE_SHARED_SECRET` → `device`, `DASHBOARD_SHARED_SECRET` → `dashboard`. Only device-role connections receive protocol frames or have their protocol frames honored; dashboard connections get state sync and RPC only.
 - `GET /health` (no auth, CORS `*`) returns `{ ok, name: "cadmus", features: [...] }` — `features` includes `"coding"` only when the optional Sandbox binding exists.
@@ -159,4 +159,4 @@ And always: tolerate unknown message types and unknown optional fields.
 
 ## Device-agnostic vs reference board
 
-Everything above is device-agnostic: any hardware that can hold a WebSocket, ship 16 kHz PCM up, and play 24 kHz PCM down is a full citizen. The reference implementation — https://github.com/galfrevn/apollo-firmware — targets one specific board, the Waveshare ESP32-S3 Touch LCD 1.85C V2 (round 360×360 touch LCD), and is where board-specific behavior lives: the ~6.8 s frame queue, gesture detection, the emote engine that renders `emotion`/`accentColor`, flash-baked earcons, and the OTA downloader whose quirks (integer JSON-RPC ids, the version regex, mandatory `Content-Length`) this contract encodes. The firmware adapts to Cadmus, not the reverse: the server may grow the vocabulary; devices decide what it looks and sounds like.
+Everything above is device-agnostic: any hardware that can hold a WebSocket, ship 16 kHz PCM up, and play 24 kHz PCM down is a full citizen. The reference implementation — https://github.com/tobiasfacello/cadmus-firmware — targets one specific board, the Waveshare ESP32-S3 Touch LCD 1.85C V2 (round 360×360 touch LCD), and is where board-specific behavior lives: the ~6.8 s frame queue, gesture detection, the emote engine that renders `emotion`/`accentColor`, flash-baked earcons, and the OTA downloader whose quirks (integer JSON-RPC ids, the version regex, mandatory `Content-Length`) this contract encodes. The firmware adapts to Cadmus, not the reverse: the server may grow the vocabulary; devices decide what it looks and sounds like.

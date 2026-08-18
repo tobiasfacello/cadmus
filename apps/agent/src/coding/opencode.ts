@@ -8,7 +8,7 @@ export const OPENCODE_TOKEN_ENVIRONMENT_NAME = 'CADMUS_LLM_TOKEN';
 // Outside the repo on purpose: nothing here may dirty the tree that
 // extract-changes turns into the pull request.
 export const OPENCODE_CONFIG_PATH = '/workspace/cadmus-opencode.json';
-export const OPENCODE_SUMMARY_PATH = '/workspace/apollo-coding-summary.txt';
+export const OPENCODE_SUMMARY_PATH = '/workspace/cadmus-coding-summary.txt';
 const OPENCODE_RUN_TIMEOUT_MILLISECONDS = 2_700_000;
 const TRANSCRIPT_MAX_CHARACTER_COUNT = 100_000;
 

@@ -39,7 +39,7 @@ if (argumentList[0] === 'setup') {
 const optionSet = parseCreateCommandArgumentList(argumentList);
 const targetDirectory = resolve(process.cwd(), optionSet.targetDirectoryName);
 
-console.log(`\ncreate-heyapollo — scaffolding into ${optionSet.targetDirectoryName}/`);
+console.log(`\ncreate-cadmus — scaffolding into ${optionSet.targetDirectoryName}/`);
 try {
   scaffoldStarterProject({ templateDirectory, targetDirectory });
 } catch (error) {

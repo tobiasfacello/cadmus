@@ -3,14 +3,14 @@ import { useEffect } from 'react';
 import { LANDING_MESSAGES } from '@/landing/copy/text';
 
 export const LANDING_LINK_MAP = {
-  github: 'https://github.com/galfrevn/apollo',
+  github: 'https://github.com/tobiasfacello/cadmus',
   documentation: '/docs',
   console: '/console',
 };
 
 export const LANDING_COMMAND_MAP = {
-  bun: 'bun create heyapollo',
-  npm: 'npm create heyapollo',
+  bun: 'bun create cadmus',
+  npm: 'npm create cadmus',
 } as const;
 
 export const LANDING_START_ANCHOR_ID = 'start';

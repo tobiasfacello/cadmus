@@ -1,4 +1,4 @@
-# Publishes create-heyapollo to npm. Normal trigger: tag.yml cuts the
+# Publishes create-cadmus to npm. Normal trigger: tag.yml cuts the
 # `create-v<version>` tag when a version bump lands on main and dispatches this
 # workflow against it (a GITHUB_TOKEN tag push cannot fire the tag trigger
 # itself). Pushing the tag by hand still publishes through the tag trigger.
@@ -6,9 +6,9 @@
 #
 # Auth is npm Trusted Publishing (OIDC) — no long-lived npm token secret.
 # One-time setup, after the FIRST manual publish from a logged-in machine:
-# npmjs.com → create-heyapollo → Settings → Trusted Publisher →
-# GitHub Actions, repository galfrevn/apollo, workflow publish.yml.
-name: Publish create-heyapollo
+# npmjs.com → create-cadmus → Settings → Trusted Publisher →
+# GitHub Actions, repository tobiasfacello/cadmus, workflow publish.yml.
+name: Publish create-cadmus
 
 on:
   push:
@@ -22,7 +22,7 @@ permissions:
 jobs:
   publish:
     name: Publish to npm
-    if: github.repository == 'galfrevn/apollo'
+    if: github.repository == 'tobiasfacello/cadmus'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions:

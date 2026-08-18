@@ -5,7 +5,7 @@ description: Build a body for Cadmus — write firmware or any client (a differe
 
 # Building a body for Cadmus
 
-Doctrine: **the firmware adapts to Cadmus, never the reverse.** The worker's wire contract is fixed; every body — whatever its hardware — implements some subset of it. The reference implementation is https://github.com/galfrevn/apollo-firmware, firmware for one specific board (Waveshare ESP32-S3 Touch LCD 1.85C V2). It is a reference, not a dependency: nothing in this starter requires that board, that screen, or a screen at all.
+Doctrine: **the firmware adapts to Cadmus, never the reverse.** The worker's wire contract is fixed; every body — whatever its hardware — implements some subset of it. The reference implementation is https://github.com/tobiasfacello/cadmus-firmware, firmware for one specific board (Waveshare ESP32-S3 Touch LCD 1.85C V2). It is a reference, not a dependency: nothing in this starter requires that board, that screen, or a screen at all.
 
 The full wire contract (every message, every field) lives in the `cadmus-protocol` skill (`.claude/skills/cadmus-protocol`) and `documentation/runtime/protocol.md`; the executable truth is `src/protocol/schema.ts`. This skill does not repeat those tables — it tells you which subset to implement and in what order.
 

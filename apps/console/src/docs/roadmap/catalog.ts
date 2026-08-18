@@ -87,7 +87,7 @@ export const ROADMAP_TRACK_LIST: readonly RoadmapTrack[] = [
       brand('Docker', siDocker),
     ],
     itemList: [
-      'One starter, many targets: pick the provider during `create heyapollo`',
+      'One starter, many targets: pick the provider during `create cadmus`',
       'A storage adapter so memory, media, and vectors are not tied to one vendor',
       'A self-hosted image for people who want the brain on their own hardware',
       'A migration path that moves a live agent between providers without losing its memory',

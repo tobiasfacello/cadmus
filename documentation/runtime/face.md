@@ -40,7 +40,7 @@ from a server-computed signal.
 ## Where rendering lives
 
 Rendering is a device-side concern, implemented in the firmware repo
-(`apps/firmware/apollo-firmware`, a git submodule of this one), which has its own handbook and
+(`apps/firmware/cadmus-firmware`, a git submodule of this one), which has its own handbook and
 its own emote engine. This chapter defines only what the server promises to send. The
 division to preserve: the server may add emotions to the vocabulary, the firmware decides
 what they look like.

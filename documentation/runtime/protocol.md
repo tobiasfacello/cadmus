@@ -125,7 +125,7 @@ to know when a clip ends. After an abort that total never arrives, so without
 `tts_aborted` the device would wait forever for speech that was cancelled. See
 [Voice](voice.md#interruption).
 
-The device-side implementation lives in the firmware repo (`apps/firmware/apollo-firmware`,
+The device-side implementation lives in the firmware repo (`apps/firmware/cadmus-firmware`,
 a submodule); this chapter is the authoritative wire contract for both sides.
 
 ## Navigation

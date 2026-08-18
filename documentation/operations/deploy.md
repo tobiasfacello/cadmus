@@ -8,10 +8,10 @@ Cadmus deploys as a Cloudflare Worker named `cadmus` with several bindings.
 |---------|---------|
 | `Cadmus` Durable Object | Per-desk agent session (SQLite) |
 | `MEDIA` R2 | Media objects, TTS cache, research reports |
-| `VECTORIZE` | Memory embeddings index (`apollo-memory`) |
-| `CADMUS_QUEUE` | Background job queue (`apollo-jobs`) |
-| `BACKGROUND` | Workflow binding for `apollo-background` (deep research) |
-| `CODING` | Workflow binding for `apollo-coding` (coding tasks) |
+| `VECTORIZE` | Memory embeddings index (`cadmus-memory`) |
+| `CADMUS_QUEUE` | Background job queue (`cadmus-jobs`) |
+| `BACKGROUND` | Workflow binding for `cadmus-background` (deep research) |
+| `CODING` | Workflow binding for `cadmus-coding` (coding tasks) |
 | `Sandbox` | Container-backed durable object for sandbox tools (see [Sandbox](../capabilities/sandbox.md)) |
 | `AI` | Workers AI binding — LLM, STT, TTS, embeddings, no separate key |
 
@@ -70,10 +70,10 @@ Rules that keep devices alive:
   binary is not there yet.
 
 ```sh
-bunx wrangler r2 object put apollo-media/firmware/cadmus-2.5.0.bin \
-  --file apps/firmware/apollo-firmware/build/xiaozhi.bin \
+bunx wrangler r2 object put cadmus-media/firmware/cadmus-2.5.0.bin \
+  --file apps/firmware/cadmus-firmware/build/xiaozhi.bin \
   --content-type application/octet-stream --remote
-bunx wrangler r2 object put apollo-media/firmware/latest.json \
+bunx wrangler r2 object put cadmus-media/firmware/latest.json \
   --file latest.json --content-type application/json --remote
 ```
 

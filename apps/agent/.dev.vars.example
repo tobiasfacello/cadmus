@@ -10,9 +10,9 @@ GITHUB_APP_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY--
 MOCK_VOICE=1
 
 # Remote one-time setup (when you deploy):
-# bunx wrangler vectorize create apollo-memory --dimensions=1024 --metric=cosine
-# bunx wrangler r2 bucket create apollo-media
-# bunx wrangler queues create apollo-jobs
+# bunx wrangler vectorize create cadmus-memory --dimensions=1024 --metric=cosine
+# bunx wrangler r2 bucket create cadmus-media
+# bunx wrangler queues create cadmus-jobs
 #
 # Every value above is a secret in production: pipe each one through
 # `bunx wrangler secret put <NAME>` (except MOCK_VOICE, which is dev-only).

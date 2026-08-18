@@ -1,17 +1,17 @@
 {
-  "name": "create-heyapollo",
+  "name": "create-cadmus",
   "version": "0.3.1",
   "description": "Scaffold your own Cadmus — a personal agent with a physical body, on your Cloudflare account — and walk through its setup wizard.",
   "license": "MIT",
   "author": "Valentín Galfre",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/galfrevn/apollo.git",
+    "url": "git+https://github.com/tobiasfacello/cadmus.git",
     "directory": "apps/wizard"
   },
   "type": "module",
   "bin": {
-    "create-heyapollo": "dist/index.js"
+    "create-cadmus": "dist/index.js"
   },
   "files": ["dist", "template"],
   "engines": {

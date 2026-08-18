@@ -4,14 +4,14 @@ export type ForbiddenPatternRule = {
 };
 
 export const starterManifest = {
-  starterName: 'apollo-starter',
+  starterName: 'cadmus-starter',
   agentDirectory: 'apps/agent',
   agentCopyList: ['src', 'Dockerfile', 'bunfig.toml', '.dev.vars.example'],
   rootCopyList: ['LICENSE'],
   skillsDirectory: 'documentation/skills',
   // The handbook stays in the monorepo; skill references to it become links.
   skillsDocumentationLinkPrefix:
-    'https://github.com/galfrevn/apollo/blob/main/documentation/',
+    'https://github.com/tobiasfacello/cadmus/blob/main/documentation/',
   identityPlaceholderSwap: {
     relativePath: 'src/configuration/identity.ts',
     from: "export const CADMUS_TTS_VOICE = 'ByVRQtaK1WDOvTmP1PKO';",
@@ -21,9 +21,9 @@ export const starterManifest = {
   forbiddenPatternList: [
     { pattern: 'galfre.vn', allowedPathPrefixList: [] },
     { pattern: 'ByVRQtaK1WDOvTmP1PKO', allowedPathPrefixList: [] },
-    { pattern: 'agent.heyapollo.dev', allowedPathPrefixList: [] },
+    { pattern: 'agent.cadmus.dev', allowedPathPrefixList: [] },
     {
-      pattern: 'heyapollo',
+      pattern: 'cadmus.dev',
       allowedPathPrefixList: [
         'README.md',
         'CLAUDE.md',

@@ -1,4 +1,4 @@
-The console at [heyapollo.dev/console](https://heyapollo.dev/console) is the instrument panel around the desk: a browser view of what your agent knows, sees, and plans. It connects straight from your browser to your own worker — the hosted page is static, stores nothing server-side, and never sees your data.
+The console at [cadmus.dev/console](https://cadmus.dev/console) is the instrument panel around the desk: a browser view of what your agent knows, sees, and plans. It connects straight from your browser to your own worker — the hosted page is static, stores nothing server-side, and never sees your data.
 
 ## Connecting
 

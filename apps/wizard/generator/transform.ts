@@ -64,7 +64,7 @@ export function buildStarterWranglerDocument(monorepoConfigurationText: string):
       ),
   };
   const headerCommentText = [
-    '// apollo-starter wrangler configuration — generated from the Cadmus monorepo.',
+    '// cadmus-starter wrangler configuration — generated from the Cadmus monorepo.',
     '// Containers and the Sandbox binding (the coding opt-in) are deliberately absent;',
     '// the re-enable runbook lives in .claude/skills/cadmus-tooling/SKILL.md.',
   ].join('\n');
@@ -90,7 +90,7 @@ export function buildStarterPackageDocument(input: {
     wizardVersion === undefined
   ) {
     throw new Error(
-      'package manifest drift: expected wrangler, typescript, @types/bun, and create-heyapollo versions upstream',
+      'package manifest drift: expected wrangler, typescript, @types/bun, and create-cadmus versions upstream',
     );
   }
   const starterPackage = {
@@ -109,7 +109,7 @@ export function buildStarterPackageDocument(input: {
       probe: 'bun scripts/probe.ts',
       // Pinned so a rerun uses the wizard release that generated this scaffold,
       // not whatever the registry serves as latest.
-      setup: `bunx create-heyapollo@${wizardVersion} setup`,
+      setup: `bunx create-cadmus@${wizardVersion} setup`,
     },
     dependencies: agentPackage.dependencies,
     devDependencies: {

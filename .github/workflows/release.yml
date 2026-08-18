@@ -1,8 +1,8 @@
 # Publishes a tagged snapshot of the generated starter to the public
-# apollo-starter repository. Trigger: push a tag like `starter-v1.0.0`.
+# cadmus-starter repository. Trigger: push a tag like `starter-v1.0.0`.
 #
 # Requires the STARTER_DEPLOY_TOKEN secret: a fine-grained PAT with Contents
-# read/write on galfrevn/apollo-starter. The starter repo's main branch is
+# read/write on tobiasfacello/cadmus-starter. The starter repo's main branch is
 # force-pushed on every release (users consume tagged snapshots, not history).
 name: Release starter
 
@@ -17,7 +17,7 @@ permissions:
 jobs:
   release:
     name: Publish starter snapshot
-    if: github.repository == 'galfrevn/apollo'
+    if: github.repository == 'tobiasfacello/cadmus'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -32,18 +32,18 @@ jobs:
       - name: Generate starter and smoke-build it
         run: bun apps/wizard/generator/build.ts --smoke
 
-      - name: Push snapshot to apollo-starter
+      - name: Push snapshot to cadmus-starter
         env:
           STARTER_DEPLOY_TOKEN: ${{ secrets.STARTER_DEPLOY_TOKEN }}
         run: |
           starterVersionTag="${GITHUB_REF_NAME#starter-}"
           cd apps/wizard/generator/out
           git init --initial-branch=main
-          git config user.name 'apollo-starter-bot'
+          git config user.name 'cadmus-starter-bot'
           git config user.email 'noreply@users.noreply.github.com'
           git add --all
-          git commit --message "apollo-starter ${starterVersionTag} (from cadmus@${GITHUB_SHA})"
+          git commit --message "cadmus-starter ${starterVersionTag} (from cadmus@${GITHUB_SHA})"
           git tag "${starterVersionTag}"
           git push --force \
-            "https://x-access-token:${STARTER_DEPLOY_TOKEN}@github.com/galfrevn/apollo-starter.git" \
+            "https://x-access-token:${STARTER_DEPLOY_TOKEN}@github.com/tobiasfacello/cadmus-starter.git" \
             main "refs/tags/${starterVersionTag}"

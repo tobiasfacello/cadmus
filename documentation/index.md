@@ -54,9 +54,9 @@ This handbook is meant to be read in order. Later chapters assume the concepts i
 
 30. [Mapping](reference/mapping.md) — Handbook topics to `apps/agent/src/` folders
 31. [Roadmap](reference/roadmap.md) — Confirmed work, proposals, and open ideas
-32. [Starter](reference/starter.md) — How the public `apollo-starter` snapshot is generated and released
+32. [Starter](reference/starter.md) — How the public `cadmus-starter` snapshot is generated and released
 
 ## The firmware
 
-The device side lives in `apps/firmware/apollo-firmware`, a git submodule with its own
+The device side lives in `apps/firmware/cadmus-firmware`, a git submodule with its own
 handbook. The contract between the two repos is [Protocol](runtime/protocol.md).

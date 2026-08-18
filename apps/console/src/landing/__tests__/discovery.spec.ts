@@ -105,8 +105,8 @@ describe('landing document generation', () => {
       expect(staticBlock).toContain(`${ownershipCard.label}</h3>`);
     }
     expect(staticBlock).toContain(`${landingMessages.start.title}</h3>`);
-    expect(staticBlock).toContain('$ bun create heyapollo');
-    expect(staticBlock).toContain('$ npm create heyapollo');
+    expect(staticBlock).toContain('$ bun create cadmus');
+    expect(staticBlock).toContain('$ npm create cadmus');
     expect(staticBlock).toContain(landingMessages.start.terminalCaption);
     expect(staticBlock).toContain(landingMessages.start.agentPrompt);
     expect(staticBlock).toContain(landingMessages.start.agentCaption);

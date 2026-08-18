@@ -14,7 +14,7 @@ Cadmus ships the brain, not the body. You bring the device, flash open firmware 
 ## What Cadmus is not
 
 - **Not a chat web app.** There is no message thread to scroll. The management console exists, but it is the instrument panel around the device, not the product — the body is where Cadmus lives.
-- **Not a hosted service.** heyapollo.dev serves this handbook and a stateless console; your worker never reports back to it. Cadmus is MIT licensed, and the brain deploys from one command into an account you control.
+- **Not a hosted service.** cadmus.dev serves this handbook and a stateless console; your worker never reports back to it. Cadmus is MIT licensed, and the brain deploys from one command into an account you control.
 - **Not the firmware.** The body lives in its own repository with its own handbook. The brain fixes the wire contract and every body adapts to it — the firmware adapts to Cadmus, never the reverse.
 
 ## Who it is for

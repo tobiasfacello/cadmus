@@ -86,7 +86,7 @@ describe('docs crawl control', () => {
     const llmsDocument = await readApplicationFile('public/llms.txt');
     expect(llmsDocument).toContain(`${LANDING_PUBLIC_ORIGIN}/docs`);
     expect(llmsDocument).not.toContain(
-      'github.com/galfrevn/apollo/tree/main/documentation',
+      'github.com/tobiasfacello/cadmus/tree/main/documentation',
     );
     for (const chapterEntry of DOCS_CHAPTER_LIST) {
       expect(llmsDocument).toContain(
